@@ -9537,7 +9537,7 @@
           html += `<tr class="${selected}" data-id="${s.id}">
             <td class="stock-name-cell">${escapeHtml(s.name)}</td>
             <td class="stock-unit-cell">${s.size ? escapeHtml(s.size + ' ' + s.sizeUnit) : '—'}</td>
-            <td class="stock-mrp-cell mrp-col">${s.mrp ? '₹' + formatQty(s.mrp) : '—'}</td>
+            <td class="stock-mrp-cell mrp-col">${s.mrp ? '₹' + formatQty(s.mrp) : '<span style="color:#7a8aa8; font-weight:600; font-size:0.72rem;">No MRP</span>'}</td>
             <td class="stock-num-cell">${s.pcsPerBag || '—'}${bagKgText(s.size, s.sizeUnit, s.pcsPerBag) ? `<div class="stock-sub">${bagKgText(s.size, s.sizeUnit, s.pcsPerBag)}</div>` : ''}</td>
             <td class="stock-num-cell">${s.bags || '-'}</td>
             <td class="stock-num-cell">${s.pcs || '-'}</td>
@@ -10215,7 +10215,7 @@
             </div>
           </div>
           <div class="stock-mini-row">
-            <div class="modal-field"><label>MRP ₹</label><div class="input-wrap"><input type="number" id="stockMrp" min="0" step="0.01" placeholder="0" value="${isEdit && s.mrp ? s.mrp : ''}"></div></div>
+            <div class="modal-field"><label>MRP ₹</label><div class="input-wrap"><input type="number" id="stockMrp" min="0" step="0.01" placeholder="0" value="${isEdit && s.mrp ? s.mrp : ''}"${isEdit && !s.mrp ? ' disabled' : ''}></div><label class="stock-nomrp" style="display:flex; align-items:center; gap:4px; font-size:0.68rem; font-weight:700; color:#15419c; margin-top:3px; cursor:pointer; white-space:nowrap;"><input type="checkbox" id="stockNoMrp"${isEdit && !s.mrp ? ' checked' : ''} style="width:auto; margin:0;"> No MRP</label></div>
             <div class="modal-field"><label>Pcs/Bag</label><div class="input-wrap"><input type="number" id="stockPpb" min="0" step="1" placeholder="40" value="${isEdit && s.pcsPerBag ? s.pcsPerBag : ''}"></div><div class="stock-hint" id="stockBagKg" style="text-align:center; min-height:1em;"></div></div>
             <div class="modal-field"><label>Bag</label><div class="input-wrap"><input type="number" id="stockBags" min="0" step="1" placeholder="0" value="${isEdit ? s.bags : ''}"></div></div>
             <div class="modal-field"><label>Pcs</label><div class="input-wrap"><input type="number" id="stockPcs" min="0" step="1" placeholder="0" value="${isEdit ? s.pcs : ''}"></div></div>
@@ -10237,7 +10237,7 @@
           const sizeRaw = content.querySelector('#stockSize').value.trim();
           const sizeUnitSel = content.querySelector('#stockSizeUnit').value;
           const num = (id) => { const v = content.querySelector(id).value.trim(); return v === '' ? 0 : Number(v); };
-          const mrp = num('#stockMrp'), ppb = num('#stockPpb'), bags = num('#stockBags'), pcs = num('#stockPcs'), kg = isLiquidUnit(sizeUnitSel) ? parseFloat((((bags * ppb) + pcs) * sizeToKg(sizeRaw, sizeUnitSel)).toFixed(3)) : num('#stockKg');
+          const mrp = body.querySelector('#stockNoMrp').checked ? 0 : num('#stockMrp'), ppb = num('#stockPpb'), bags = num('#stockBags'), pcs = num('#stockPcs'), kg = isLiquidUnit(sizeUnitSel) ? parseFloat((((bags * ppb) + pcs) * sizeToKg(sizeRaw, sizeUnitSel)).toFixed(3)) : num('#stockKg');
           if (name === '') return fail('⚠️ Item name is required.', nameEl);
           if ([mrp, ppb, bags, pcs, kg].some(v => isNaN(v) || v < 0)) return fail('⚠️ Numbers must be 0 or more.', null);
           if (!Number.isInteger(ppb) || !Number.isInteger(bags) || !Number.isInteger(pcs)) return fail('⚠️ Pcs/Bag, Bag and Pcs must be whole numbers.', null);
@@ -10301,7 +10301,7 @@
         };
         const pickProduct = (p, focusNext) => {
           stockPicked = p;
-          { const mEl = body.querySelector('#stockMrp'); const pm = Number(p.mrp) || 0; if (mEl && pm && !mEl.value) mEl.value = pm; }
+          { const mEl = body.querySelector('#stockMrp'); const pm = Number(p.mrp) || 0; if (mEl && pm && !mEl.value && !mEl.disabled) mEl.value = pm; }
           nameEl.value = p.name.toUpperCase();
           sizeEl.value = p.size || '';
           sizeUnitEl.value = ['gm', 'kg', 'ml', 'ltr', 'pcs'].includes(p.sizeUnit) ? p.sizeUnit : 'kg';
@@ -10340,14 +10340,23 @@
         sizeEl.addEventListener('input', showStockDup);
         sizeUnitEl.addEventListener('change', showStockDup);
         setTimeout(() => (isEdit ? sizeEl : nameEl).focus(), 50);   // product search ready for typing / arrow keys
+        // "No MRP" tick: clears and disables the MRP box (saved as no MRP)
+        const noMrpEl = body.querySelector('#stockNoMrp'), mrpEl = body.querySelector('#stockMrp');
+        noMrpEl.addEventListener('change', () => {
+          mrpEl.disabled = noMrpEl.checked;
+          if (noMrpEl.checked) mrpEl.value = ''; else mrpEl.focus();
+        });
+        mrpEl.addEventListener('input', () => { if (mrpEl.value !== '' && noMrpEl.checked) { noMrpEl.checked = false; mrpEl.disabled = false; } });
         // Enter moves to the next box; Enter on the last box saves
         const enterOrder = [nameEl, sizeEl, body.querySelector('#stockMrp'), ppbEl, bagsEl, pcsEl, kgEl];
         enterOrder.forEach((el, i) => el.addEventListener('keydown', (e) => {
           if (e.key !== 'Enter') return;
           e.preventDefault();
           hideStockSuggest();
-          if (i < enterOrder.length - 1) {
-            const next = enterOrder[i + 1];
+          let ni = i + 1;
+          while (ni < enterOrder.length && enterOrder[ni].disabled) ni++;
+          if (ni < enterOrder.length) {
+            const next = enterOrder[ni];
             next.focus();
             if (next.tagName === 'INPUT') next.select();
           } else {
@@ -10473,7 +10482,7 @@
           rows += `<tr>
             <td>${i + 1}</td><td>${escapeHtml(s.name)}</td>
             <td style="text-align:center;">${s.size ? escapeHtml(s.size + ' ' + s.sizeUnit) : '—'}</td>
-            ${showMrp ? `<td style="text-align:right;">${s.mrp ? '₹' + formatQty(s.mrp) : '—'}</td>` : ''}
+            ${showMrp ? `<td style="text-align:right;">${s.mrp ? '₹' + formatQty(s.mrp) : 'No MRP'}</td>` : ''}
             <td style="text-align:center;">${s.pcsPerBag || '—'}${bagKgText(s.size, s.sizeUnit, s.pcsPerBag) ? `<br><small style="color:#4a6a8a;">${bagKgText(s.size, s.sizeUnit, s.pcsPerBag)}</small>` : ''}</td>
             <td style="text-align:center;">${s.bags || '-'}</td>
             <td style="text-align:center;">${s.pcs || '-'}</td>
@@ -10596,7 +10605,7 @@
           return [
             i + 1, s.name,
             s.size ? `${s.size} ${s.sizeUnit}` : '',
-            s.mrp || '',
+            s.mrp || 'No MRP',
             s.pcsPerBag || '',
             s.bags, s.pcs,
             liquid ? stockTotalPcs(s) : Number(parseFloat((Number(s.totalKg) || 0).toFixed(3))),
