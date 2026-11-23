@@ -2588,14 +2588,16 @@
     .window-sreturn .sr-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
     .window-sreturn .sr-tabs .aero-btn { flex: 1; justify-content: center; }
     .window-sreturn .sr-tabs #srSavedCount { background: #15419c; color: #fff; border-radius: 9px; padding: 0 7px; font-size: 0.66rem; margin-left: 4px; }
-    .window-sreturn .sr-date { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.78rem; font-weight: 700; color: #15419c; }
-    .window-sreturn .sr-date input { border: 1px solid #7f9db9; border-radius: 3px; padding: 3px 6px; font: inherit; font-weight: 600; color: #0a2a7a; background: #fff; }
+    .window-sreturn .sr-date { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 0.78rem; font-weight: 700; color: #15419c; }
+    .window-sreturn .sr-date label { flex: 0 0 auto; white-space: nowrap; }
+    .window-sreturn .sr-date input { flex: 1 1 0; min-width: 0; border: 1px solid #7f9db9; border-radius: 3px; padding: 3px 6px; font: inherit; font-weight: 600; color: #0a2a7a; background: #fff; }
     .sr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .sr-chip { border: 1px solid #7f9db9; background: #f4f8ff; color: #0a2862; border-radius: 14px; padding: 3px 12px; font: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
     .sr-chip.active { background: linear-gradient(180deg, #3f7ae0 0%, #15419c 100%); color: #fff; border-color: #0a2862; }
     .sr-badge { background: #15419c; color: #fff; border-radius: 4px; padding: 0 7px; font-size: 0.72rem; margin-right: 6px; }
     html.mobile-app .sr-chip { padding: 7px 14px; font-size: 0.82rem; }
-    html.mobile-app .window-sreturn .sr-date { flex-wrap: wrap; }
+    html.mobile-app .window-sreturn .sr-date .sr-lbl { display: none; }
+    html.mobile-app .window-sreturn .sr-date input { padding: 3px 4px; font-size: 0.85rem; }
     .sr-card {  background: #f4f8ff; border: 1px solid #a8c8f0; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
     .sr-card-head { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #0a2862; font-size: 0.8rem; }
     .sr-card-head .sr-card-title { flex: 1; min-width: 0; }
@@ -2609,7 +2611,9 @@
     html.mobile-app .window-sreturn .sr-date input { height: 40px; }
     html.mobile-app .sr-card-head .aero-btn { min-height: 36px; padding: 4px 12px; }
     .window-sreturn .sr-content { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px; }
-    .window-sreturn .sr-foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 10px; }
+    .window-sreturn .sr-foot { margin-top: 10px; }
+    .window-sreturn .sr-sum { min-height: 1.2em; font-size: 0.78rem; font-weight: 700; color: #15419c; margin-bottom: 6px; }
+    .window-sreturn .sr-btns { display: flex; gap: 8px; justify-content: flex-end; }
     .window-sreturn .sr-msg { min-height: 1.1em; font-size: 0.74rem; font-weight: 700; margin-top: 6px; }
     .window-sreturn .sr-msg.ok { color: #1a7a2a; }
     .window-sreturn .sr-msg.err { color: #b3261e; }
@@ -2619,8 +2623,6 @@
     html.mobile-app .sr-row .input-wrap input { height: 40px; }
     html.mobile-app .sr-row .sr-total { text-align: left; font-size: 0.9rem; }
     html.mobile-app .sr-row .sr-del { width: 40px; height: 40px; }
-    html.mobile-app .window-sreturn .sr-foot .aero-btn, html.mobile-app .window-sreturn #srAddRow { min-height: 42px; }
-    html.mobile-app .window-sreturn .sr-foot { position: sticky; bottom: 0; background: #ece9d8; padding: 8px 0 2px; }
     .sr-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 92px 26px; gap: 6px; align-items: center; margin-bottom: 6px; }
     .sr-row .input-wrap { width: 100%; }
     .sr-row .sr-total { text-align: right; font-weight: 700; color: #0a2862; font-size: 0.78rem; white-space: nowrap; }
@@ -3330,6 +3332,41 @@
     html.mobile-app .window-content { overflow-x: hidden; }
     /* 16px inputs stop iOS from zooming the page when a box is tapped */
     html.mobile-app input, html.mobile-app select, html.mobile-app textarea { font-size: 16px !important; }
+
+    /* ---------- SALES RETURN: phone layout ---------- */
+    html.mobile-app .window-sreturn .sr-content { padding: 10px 10px 0; }
+    html.mobile-app .window-sreturn .sr-tabs { gap: 0; margin-bottom: 10px; border: 1px solid #7f9db9; border-radius: 10px; overflow: hidden; background: #f4f8ff; }
+    html.mobile-app .window-sreturn .sr-tabs .aero-btn { min-height: 46px; border-radius: 0; border: 0; font-size: 0.95rem; font-weight: 700; }
+    html.mobile-app .window-sreturn .sr-date { gap: 8px; margin-bottom: 10px; font-size: 1.15rem; }
+    html.mobile-app .window-sreturn .sr-date input { height: 46px; border-radius: 8px; padding: 0 10px; }
+    html.mobile-app .window-sreturn .sr-date #srListName { flex: 0.8 1 0; font-weight: 800; letter-spacing: 1px; }
+    html.mobile-app .sr-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 46px; gap: 8px; padding: 10px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 1px 3px rgba(10, 40, 98, 0.12); align-items: center; }
+    html.mobile-app .sr-row .input-wrap { min-height: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
+    html.mobile-app .sr-row .input-wrap input { height: 46px; width: 100%; box-sizing: border-box; border: 1px solid #7f9db9; border-radius: 8px; padding: 0 12px; background: #fff; font-weight: 700; }
+    html.mobile-app .sr-row .sr-pcs { text-align: center; }
+    html.mobile-app .sr-row .sr-total { text-align: center; font-size: 1.05rem; background: #e3eefc; border: 1px dashed #7f9db9; border-radius: 8px; height: 46px; line-height: 46px; padding: 0 6px; }
+    html.mobile-app .sr-row .sr-del { width: 46px; height: 46px; border-radius: 8px; font-size: 1rem; }
+    html.mobile-app .window-sreturn #srAddRow { width: 100%; min-height: 46px; border-radius: 10px; border-style: dashed; font-size: 0.95rem; }
+    html.mobile-app .window-sreturn .sr-note { display: none; }
+    html.mobile-app .window-sreturn .sr-foot { position: sticky; bottom: 0; z-index: 5; margin: 10px -10px 0; padding: 8px 10px 10px; background: #ece9d8; border-top: 1px solid #a8c8f0; box-shadow: 0 -4px 10px rgba(10, 40, 98, 0.15); }
+    html.mobile-app .window-sreturn .sr-msg { margin: 0 0 4px; font-size: 0.82rem; }
+    html.mobile-app .window-sreturn .sr-msg:empty { display: none; }
+    html.mobile-app .window-sreturn .sr-sum { font-size: 1rem; margin-bottom: 8px; text-align: center; }
+    html.mobile-app .window-sreturn .sr-btns .aero-btn { min-height: 50px; border-radius: 10px; font-size: 1rem; font-weight: 700; justify-content: center; }
+    html.mobile-app .window-sreturn #srClear { flex: 1; }
+    html.mobile-app .window-sreturn #srSave { flex: 2; }
+    html.mobile-app .sr-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; margin: 0 -10px 8px; padding-left: 10px; padding-right: 10px; scrollbar-width: none; }
+    html.mobile-app .sr-chips::-webkit-scrollbar { display: none; }
+    html.mobile-app .sr-chip { flex: 0 0 auto; padding: 9px 16px; font-size: 0.9rem; border-radius: 20px; }
+    html.mobile-app .sr-card { padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 1px 3px rgba(10, 40, 98, 0.12); }
+    html.mobile-app .sr-card-head { font-size: 0.95rem; flex-wrap: wrap; }
+    html.mobile-app .sr-card-head .sr-card-title { flex: 1 1 60%; }
+    html.mobile-app .sr-card-head .aero-btn { min-height: 40px; min-width: 44px; border-radius: 8px; }
+    html.mobile-app .sr-card ul { font-size: 0.9rem; margin-top: 8px; }
+    html.mobile-app .sr-card li { padding: 6px 0; }
+    html.mobile-app .sr-badge { font-size: 0.85rem; padding: 1px 9px; border-radius: 6px; }
+    html.mobile-app #srListTotal { font-size: 0.95rem; text-align: center; }
+    html.mobile-app .sr-empty { padding: 40px 10px; font-size: 1rem; }
     /* bottom tab bar */
     html.mobile-app #mobileNav {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
@@ -5219,16 +5256,18 @@
       <div id="srFormView">
         <datalist id="srStockList"></datalist>
         <datalist id="srListNames"></datalist>
-        <div class="sr-date"><label for="srListName">📋 List</label><input type="text" id="srListName" list="srListNames" placeholder="e.g. BB" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase; width:110px;"><label for="srDate" style="margin-left:6px;">📅 Date</label><input type="date" id="srDate"></div>
+        <div class="sr-date"><label for="srListName">📋<span class="sr-lbl"> List</span></label><input type="text" id="srListName" list="srListNames" placeholder="e.g. BB" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;"><label for="srDate">📅<span class="sr-lbl"> Date</span></label><input type="date" id="srDate"></div>
         <div class="sr-head"><span>Product</span><span>Pcs</span><span>Total</span><span></span></div>
         <div id="srRows"></div>
         <div style="margin:6px 0 8px;"><button class="aero-btn" id="srAddRow" type="button">➕ Add Product</button></div>
-        <div class="stock-hint" id="srSummary" style="min-height:1.2em; font-weight:700; color:#15419c;"></div>
-        <div class="stock-hint">Product names come from the Stock List. Saving a return does not change the stock.</div>
-        <div class="sr-msg" id="srMsg"></div>
+        <div class="stock-hint sr-note">Product names come from the Stock List. Saving a return does not change the stock.</div>
         <div class="sr-foot">
-          <button class="aero-btn" id="srClear" type="button">🧹 Clear</button>
-          <button class="aero-btn primary" id="srSave" type="button">💾 Save Return</button>
+          <div class="sr-msg" id="srMsg"></div>
+          <div class="sr-sum" id="srSummary"></div>
+          <div class="sr-btns">
+            <button class="aero-btn" id="srClear" type="button">🧹 Clear</button>
+            <button class="aero-btn primary" id="srSave" type="button">💾 Save Return</button>
+          </div>
         </div>
       </div>
 
@@ -9614,7 +9653,7 @@
       // ---- Update Stock: add (stock in) / remove (stock out) on an existing item ----
       // ==================== SALES RETURN WINDOW ====================
       // Pick products from the stock list, enter Pcs -> total kg (or total pcs for ml/ltr/pcs items) is worked out
-      // automatically. Saving only records the return (stock is NOT changed). Records live in app_settings 'sales_returns'.
+      // automatically. Saving only records the return (stock is NOT changed). Records are saved in the Supabase table 'sales_returns'.
       function srSetup() {
         const win = document.getElementById('salesReturnWindow');
         const $ = (id) => document.getElementById(id);
@@ -9681,19 +9720,35 @@
           const names = [...new Set(returns.map(listOf).filter(Boolean))].sort();
           namesDl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
         };
+        // table: sales_returns (see the SQL in the chat) — one row per saved return
+        const fromRow = (r) => ({
+          id: String(r.id), list: r.list_name || '', date: r.return_date || '', createdAt: r.created_at || '',
+          items: Array.isArray(r.items) ? r.items : [], totalKg: Number(r.total_kg) || 0, totalPcs: Number(r.total_pcs) || 0
+        });
+        const dbHint = (err) => {
+          const m = (err && (err.message || err.details)) || 'Unknown error';
+          return (err && (err.code === '42P01' || err.code === 'PGRST205' || /sales_returns/i.test(m) && /not|exist|find/i.test(m)))
+            ? 'Table "sales_returns" is missing — create it in Supabase first (SQL editor).' : m;
+        };
         async function fetchReturns() {
           try {
-            const res = await withTimeout(supabase.from('app_settings').select('setting_value').eq('setting_key', KEY).maybeSingle(), 6000);
+            const res = await withTimeout(supabase.from('sales_returns').select('*').order('return_date', { ascending: false }).order('created_at', { ascending: false }), 6000);
             if (!res || res.error) throw (res && res.error) || new Error('Timed out');
-            const list = res.data && res.data.setting_value ? (JSON.parse(res.data.setting_value).returns || []) : [];
+            const list = (res.data || []).map(fromRow);
             try { localStorage.setItem(CACHE, JSON.stringify(list)); } catch (e) {}
             return { list, ok: true };
-          } catch (err) { return { list: returns, ok: false }; }
+          } catch (err) { return { list: returns, ok: false, error: err }; }
         }
-        async function writeReturns(list) {
-          const { error } = await supabase.from('app_settings').upsert({ setting_key: KEY, setting_value: JSON.stringify({ returns: list }), updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
+        async function insertReturn(rec) {
+          const { data, error } = await supabase.from('sales_returns').insert([{
+            list_name: rec.list, return_date: rec.date, items: rec.items, total_kg: rec.totalKg, total_pcs: rec.totalPcs
+          }]).select().single();
           if (error) throw error;
-          try { localStorage.setItem(CACHE, JSON.stringify(list)); } catch (e) {}
+          return fromRow(data);
+        }
+        async function deleteReturn(id) {
+          const { error } = await supabase.from('sales_returns').delete().eq('id', id);
+          if (error) throw error;
         }
         const sortReturns = (list) => list.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
 
@@ -9728,7 +9783,7 @@
           const res = await fetchReturns();
           returns = res.list;
           renderSaved();
-          if (!res.ok) setMsg(listMsg, '⚠️ Could not reach the database — showing the last saved copy on this device.', 'err');
+          if (!res.ok) setMsg(listMsg, '⚠️ Could not load from the database: ' + dbHint(res.error) + ' (showing the last copy on this device)', 'err');
         }
         const showView = (v) => {
           const list = v === 'list';
@@ -9750,10 +9805,11 @@
           const ok = await showConfirm({ title: '🗑️ Delete return', message: `Delete the return of ${escapeHtml(dmy(rec.date))}?`, confirmLabel: 'Yes, Delete', type: 'danger', icon: '🗑️', parentWindow: win });
           if (!ok) return;
           try {
-            const fresh = (await fetchReturns()).list.filter(r => r.id !== id);
-            await writeReturns(fresh);
-            returns = fresh; renderSaved(); setMsg(listMsg, '🗑️ Return deleted.', 'ok');
-          } catch (err) { setMsg(listMsg, '❌ Failed to delete: ' + (err.message || 'Unknown error'), 'err'); }
+            await deleteReturn(id);
+            returns = returns.filter(r => r.id !== id);
+            try { localStorage.setItem(CACHE, JSON.stringify(returns)); } catch (e) {}
+            renderSaved(); setMsg(listMsg, '🗑️ Return deleted.', 'ok');
+          } catch (err) { setMsg(listMsg, '❌ Failed to delete: ' + dbHint(err), 'err'); }
         });
 
         // ----- form events -----
@@ -9770,6 +9826,7 @@
         $('srAddRow').addEventListener('click', () => {
           rowsEl.insertAdjacentHTML('beforeend', rowHtml());
           rowsEl.lastElementChild.querySelector('.sr-item').focus();
+          try { rowsEl.lastElementChild.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
         });
         $('srClear').addEventListener('click', () => { reset(); setMsg(msgEl, ''); });
         // Enter on the product moves to Pcs; Enter on Pcs goes to the next row (or adds one)
@@ -9809,15 +9866,14 @@
           };
           saveBtn.disabled = true; saveBtn.textContent = '⏳ Saving…';
           try {
-            const fresh = (await fetchReturns()).list;
-            fresh.push(rec);
-            await writeReturns(fresh);
-            returns = fresh; updateCount();
+            const saved = await insertReturn(rec);
+            returns = [saved, ...returns]; updateCount();
+            try { localStorage.setItem(CACHE, JSON.stringify(returns)); } catch (e) {}
             reset();
             curFilter = listName;
             setMsg(msgEl, `✅ Return saved in list ${listName}.`, 'ok');
           } catch (err) {
-            setMsg(msgEl, '❌ Failed to save: ' + (err.message || 'Unknown error'), 'err');
+            setMsg(msgEl, '❌ Failed to save: ' + dbHint(err), 'err');
           } finally {
             saveBtn.disabled = false; saveBtn.textContent = '💾 Save Return';
           }
