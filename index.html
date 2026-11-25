@@ -3,7 +3,7 @@
 <head>
   <script>try{if(sessionStorage.getItem("kcst_auth_token")||localStorage.getItem("kcst_auth_token"))document.documentElement.classList.add("authed");}catch(e){}try{var _t=localStorage.getItem("ui_theme_cache");if(_t==="win7"||_t==="win98"||_t==="xp")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a3a9c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2623,12 +2623,12 @@
     html.mobile-app .sr-row .input-wrap input { height: 40px; }
     html.mobile-app .sr-row .sr-total { text-align: left; font-size: 0.9rem; }
     html.mobile-app .sr-row .sr-del { width: 40px; height: 40px; }
-    .sr-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 92px 26px; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .sr-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 84px 84px 26px; gap: 6px; align-items: center; margin-bottom: 6px; }
     .sr-row .input-wrap { width: 100%; }
     .sr-row .sr-total { text-align: right; font-weight: 700; color: #0a2862; font-size: 0.78rem; white-space: nowrap; }
     .sr-row .sr-del { width: 26px; height: 26px; padding: 0; line-height: 1; }
-    .sr-head { display: grid; grid-template-columns: minmax(0, 1fr) 72px 92px 26px; gap: 6px; font-size: 0.68rem; font-weight: 700; color: #15419c; margin-bottom: 2px; }
-    .sr-head span:nth-child(3) { text-align: right; }
+    .sr-head { display: grid; grid-template-columns: minmax(0, 1fr) 64px 84px 84px 26px; gap: 6px; font-size: 0.68rem; font-weight: 700; color: #15419c; margin-bottom: 2px; }
+    .sr-head span:nth-child(4) { text-align: center; }
     /* ---------- STOCK LIST: top buttons collapsed into a menu ---------- */
     .window-stock .stock-menu-wrap { position: relative; }
     .stock-menu-panel {
@@ -3367,6 +3367,35 @@
     html.mobile-app .sr-badge { font-size: 0.85rem; padding: 1px 9px; border-radius: 6px; }
     html.mobile-app #srListTotal { font-size: 0.95rem; text-align: center; }
     html.mobile-app .sr-empty { padding: 40px 10px; font-size: 1rem; }
+
+    /* ---------- SALES RETURN: suggestions, received / status, entry layout ---------- */
+    .sr-prod { min-width: 0; }
+    .sr-sugg { display: none; margin-top: 2px; border: 1px solid #7f9db9; background: #fff; border-radius: 6px; max-height: 190px; overflow-y: auto; -webkit-overflow-scrolling: touch; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+    #srListSugg { margin: -4px 0 8px; }
+    .sr-sugg-item { padding: 6px 10px; font-size: 0.78rem; font-weight: 600; color: #0a2862; cursor: pointer; border-bottom: 1px solid #e3eefc; }
+    .sr-sugg-item:last-child { border-bottom: 0; }
+    .sr-sugg-item:hover, .sr-sugg-item.active { background: #cfe0fb; }
+    .sr-status { text-align: center; }
+    .sr-st { display: inline-block; min-width: 62px; text-align: center; border-radius: 10px; padding: 2px 8px; font-size: 0.68rem; font-weight: 800; border: 1px solid transparent; }
+    .sr-st.pending { background: #fff1d6; color: #8a5a00; border-color: #f0c978; }
+    .sr-st.partial { background: #dfeaff; color: #15419c; border-color: #9db9ec; }
+    .sr-st.received { background: #dff5e3; color: #1a7a2a; border-color: #94d6a1; }
+    .sr-card li { flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 10px; }
+    .sr-card li .sr-li-name { flex: 1 1 150px; min-width: 0; font-weight: 600; }
+    .sr-card li .sr-li-qty { font-weight: 700; white-space: nowrap; }
+    .sr-card li .sr-li-recv { display: flex; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 700; color: #15419c; }
+    .sr-card li .sr-li-recv input { width: 58px; border: 1px solid #7f9db9; border-radius: 4px; padding: 2px 4px; font: inherit; font-weight: 700; text-align: center; background: #fff; }
+    html.mobile-app .sr-row { grid-template-columns: minmax(0, 1fr) 46px; }
+    html.mobile-app .sr-row .sr-prod { grid-column: 1 / -1; }
+    html.mobile-app .sr-row .sr-recv-wrap, html.mobile-app .sr-row .sr-status { display: none; }
+    html.mobile-app .sr-sugg { max-height: 38vh; border-radius: 8px; margin-top: 4px; }
+    html.mobile-app .sr-sugg-item { padding: 14px 12px; font-size: 1rem; }
+    html.mobile-app #srListSugg { margin: -2px 0 10px; }
+    html.mobile-app .window-sreturn.sr-kb .sr-foot { display: none; }
+    html.mobile-app .sr-card li .sr-li-name { flex: 1 1 100%; }
+    html.mobile-app .sr-card li .sr-li-recv { font-size: 0.82rem; }
+    html.mobile-app .sr-card li .sr-li-recv input { width: 70px; height: 38px; border-radius: 8px; }
+    html.mobile-app .sr-st { font-size: 0.8rem; padding: 5px 12px; min-width: 76px; }
     /* bottom tab bar */
     html.mobile-app #mobileNav {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
@@ -5254,10 +5283,9 @@
       </div>
 
       <div id="srFormView">
-        <datalist id="srStockList"></datalist>
-        <datalist id="srListNames"></datalist>
-        <div class="sr-date"><label for="srListName">📋<span class="sr-lbl"> List</span></label><input type="text" id="srListName" list="srListNames" placeholder="e.g. BB" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;"><label for="srDate">📅<span class="sr-lbl"> Date</span></label><input type="date" id="srDate"></div>
-        <div class="sr-head"><span>Product</span><span>Pcs</span><span>Total</span><span></span></div>
+        <div class="sr-date"><label for="srListName">📋<span class="sr-lbl"> List</span></label><input type="text" id="srListName" placeholder="e.g. BB" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;"><label for="srDate">📅<span class="sr-lbl"> Date</span></label><input type="date" id="srDate"></div>
+        <div class="sr-sugg" id="srListSugg"></div>
+        <div class="sr-head"><span>Product</span><span>Qty</span><span>Received</span><span>Status</span><span></span></div>
         <div id="srRows"></div>
         <div style="margin:6px 0 8px;"><button class="aero-btn" id="srAddRow" type="button">➕ Add Product</button></div>
         <div class="stock-hint sr-note">Product names come from the Stock List. Saving a return does not change the stock.</div>
@@ -9657,10 +9685,11 @@
       function srSetup() {
         const win = document.getElementById('salesReturnWindow');
         const $ = (id) => document.getElementById(id);
-        const rowsEl = $('srRows'), listEl = $('srStockList'), sumEl = $('srSummary'), msgEl = $('srMsg');
-        const saveBtn = $('srSave'), dateEl = $('srDate'), listNameEl = $('srListName'), namesDl = $('srListNames');
+        const rowsEl = $('srRows'), sumEl = $('srSummary'), msgEl = $('srMsg');
+        const saveBtn = $('srSave'), dateEl = $('srDate'), listNameEl = $('srListName'), listSuggEl = $('srListSugg');
         let curFilter = 'ALL';
-        const KEY = 'sales_returns', CACHE = 'sales_returns_cache';
+        const CACHE = 'sales_returns_cache';
+        const isMobile = () => document.documentElement.classList.contains('mobile-app');
         const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
         const dmy = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || ''); };
         const label = (i) => i.name.toUpperCase() + (i.size ? ` – ${formatQty(i.size)} ${i.sizeUnit}` : '');
@@ -9672,12 +9701,36 @@
           const byName = stockItems.filter(i => i.name.toLowerCase() === t);
           return byName.length === 1 ? byName[0] : null;
         };
-        const refreshOptions = () => { listEl.innerHTML = stockItems.map(i => `<option value="${escapeHtml(label(i))}"></option>`).join(''); };
+        // status from Qty and Received
+        const statusOf = (qty, recv) => (recv >= qty && qty > 0) ? 'received' : (recv > 0 ? 'partial' : 'pending');
+        const STATUS_TEXT = { pending: 'Pending', partial: 'Partial', received: 'Received' };
+        const stHtml = (st) => `<span class="sr-st ${st}">${STATUS_TEXT[st]}</span>`;
+
+        // ----- suggestion list (shown in the page flow, so the phone keypad never hides it) -----
+        const hideSugg = (c) => { c.innerHTML = ''; c.style.display = 'none'; c._pick = null; };
+        const hideAllSugg = (except) => win.querySelectorAll('.sr-sugg').forEach(c => { if (c !== except) hideSugg(c); });
+        const showSugg = (c, values, onPick) => {
+          if (!values.length) { hideSugg(c); return; }
+          c._pick = onPick;
+          c.innerHTML = values.map(v => `<div class="sr-sugg-item" data-v="${escapeHtml(v)}">${escapeHtml(v)}</div>`).join('');
+          c.style.display = 'block';
+        };
+        const stockMatches = (q) => {
+          const toks = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+          return stockItems.map(label).filter(l => { const ll = l.toLowerCase(); return toks.every(t => ll.includes(t)); }).slice(0, 12);
+        };
+        const listNames = () => [...new Set(returns.map(listOf).filter(Boolean))].sort();
+        const listMatches = (q) => { const t = q.trim().toLowerCase(); return listNames().filter(n => n.toLowerCase().includes(t) && n.toLowerCase() !== t).slice(0, 12); };
+
         const rowHtml = () => `
           <div class="sr-row">
-            <div class="input-wrap sr-item-wrap"><input type="text" class="sr-item" list="srStockList" placeholder="Product…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="text-transform:uppercase;"></div>
-            <div class="input-wrap"><input type="number" class="sr-pcs" inputmode="numeric" min="1" step="1" placeholder="Pcs"></div>
-            <div class="sr-total">—</div>
+            <div class="sr-prod">
+              <div class="input-wrap sr-item-wrap"><input type="text" class="sr-item" placeholder="Product…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="text-transform:uppercase;"></div>
+              <div class="sr-sugg"></div>
+            </div>
+            <div class="input-wrap"><input type="number" class="sr-pcs" inputmode="numeric" min="1" step="1" placeholder="Qty"></div>
+            <div class="input-wrap sr-recv-wrap"><input type="number" class="sr-recv" inputmode="numeric" min="0" step="1" placeholder="Received"></div>
+            <div class="sr-status">${stHtml('pending')}</div>
             <button class="aero-btn sr-del" type="button" title="Remove row">✕</button>
           </div>`;
         const setMsg = (el, text, kind) => { el.textContent = text || ''; el.className = 'sr-msg' + (kind ? ' ' + kind : ''); };
@@ -9691,8 +9744,9 @@
         };
         const readRows = () => [...rowsEl.querySelectorAll('.sr-row')].map(r => {
           const raw = r.querySelector('.sr-pcs').value.trim();
+          const recvRaw = r.querySelector('.sr-recv').value.trim();
           const typed = r.querySelector('.sr-item').value.trim();
-          return { row: r, typed, item: findItem(typed), pcs: raw === '' ? 0 : Number(raw), raw };
+          return { row: r, typed, item: findItem(typed), pcs: raw === '' ? 0 : Number(raw), raw, recv: recvRaw === '' ? 0 : Number(recvRaw), recvRaw };
         });
         const totalText = (kg, pcs) => { const p = []; if (kg > 0) p.push(`${formatQty(parseFloat(kg.toFixed(3)))} kg`); if (pcs > 0) p.push(`${pcs} pcs`); return p.join(' + '); };
         const refresh = () => {
@@ -9700,27 +9754,21 @@
           readRows().forEach(x => {
             const valid = x.item && Number.isInteger(x.pcs) && x.pcs > 0;
             const c = valid ? calcRow(x.item, x.pcs) : null;
-            const t = x.row.querySelector('.sr-total');
-            t.textContent = c ? c.text : '—';
-            t.title = c && c.noSize ? 'This item has no Size set, so kg cannot be worked out' : '';
             if (c) { totKg += c.kg; if (c.liquid) totPcs += c.pcs; }
+            x.row.querySelector('.sr-status').innerHTML = stHtml(statusOf(x.pcs, x.recv));
           });
           const tt = totalText(totKg, totPcs);
           sumEl.textContent = tt ? 'Total return: ' + tt : '';
         };
-        const reset = () => { rowsEl.innerHTML = rowHtml(); dateEl.value = todayIso(); refresh(); };
-        reset();
+        const reset = () => { rowsEl.innerHTML = rowHtml(); dateEl.value = todayIso(); hideAllSugg(); refresh(); };
 
         // ----- storage -----
         let returns = [];
         try { returns = JSON.parse(localStorage.getItem(CACHE) || '[]'); } catch (e) { returns = []; }
         const listOf = (r) => (r.list || '').trim().toUpperCase();
-        const updateCount = () => {
-          $('srSavedCount').textContent = returns.length;
-          const names = [...new Set(returns.map(listOf).filter(Boolean))].sort();
-          namesDl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
-        };
-        // table: sales_returns (see the SQL in the chat) — one row per saved return
+        const updateCount = () => { $('srSavedCount').textContent = returns.length; };
+        reset();
+        // table: sales_returns — one row per saved return
         const fromRow = (r) => ({
           id: String(r.id), list: r.list_name || '', date: r.return_date || '', createdAt: r.created_at || '',
           items: Array.isArray(r.items) ? r.items : [], totalKg: Number(r.total_kg) || 0, totalPcs: Number(r.total_pcs) || 0
@@ -9730,6 +9778,7 @@
           return (err && (err.code === '42P01' || err.code === 'PGRST205' || /sales_returns/i.test(m) && /not|exist|find/i.test(m)))
             ? 'Table "sales_returns" is missing — create it in Supabase first (SQL editor).' : m;
         };
+        const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify(returns)); } catch (e) {} };
         async function fetchReturns() {
           try {
             const res = await withTimeout(supabase.from('sales_returns').select('*').order('return_date', { ascending: false }).order('created_at', { ascending: false }), 6000);
@@ -9746,6 +9795,10 @@
           if (error) throw error;
           return fromRow(data);
         }
+        async function updateItems(id, items) {
+          const { error } = await supabase.from('sales_returns').update({ items }).eq('id', id);
+          if (error) throw error;
+        }
         async function deleteReturn(id) {
           const { error } = await supabase.from('sales_returns').delete().eq('id', id);
           if (error) throw error;
@@ -9756,7 +9809,7 @@
         const listMsg = $('srListMsg'), savedEl = $('srSavedList');
         function renderSaved() {
           updateCount();
-          const names = [...new Set(returns.map(listOf).filter(Boolean))].sort();
+          const names = listNames();
           const hasNone = returns.some(r => !listOf(r));
           if (curFilter !== 'ALL' && curFilter !== '__NONE__' && !names.includes(curFilter)) curFilter = 'ALL';
           if (curFilter === '__NONE__' && !hasNone) curFilter = 'ALL';
@@ -9770,7 +9823,10 @@
           $('srListTotal').textContent = shown.length && curFilter !== 'ALL' ? `Total of this list: ${totalText(k, p) || '—'}` : '';
           if (!shown.length) { savedEl.innerHTML = '<div class="sr-empty">📂 No saved returns yet</div>'; return; }
           savedEl.innerHTML = sortReturns(shown).map(r => {
-            const lines = (r.items || []).map(i => `<li><span>${escapeHtml(i.label)}</span><span>${escapeHtml(String(i.pcs))} pcs${i.liquid ? '' : (i.kg ? ' = ' + escapeHtml(formatQty(i.kg)) + ' kg' : '')}</span></li>`).join('');
+            const lines = (r.items || []).map((i, idx) => {
+              const recv = Number(i.received) || 0;
+              return `<li data-i="${idx}"><span class="sr-li-name">${escapeHtml(i.label)}</span><span class="sr-li-qty">${escapeHtml(String(i.pcs))} pcs${i.liquid ? '' : (i.kg ? ' = ' + escapeHtml(formatQty(i.kg)) + ' kg' : '')}</span><span class="sr-li-recv"><span>Received</span><input type="number" class="sr-recv-edit" inputmode="numeric" min="0" step="1" value="${recv}"></span><span class="sr-li-st">${stHtml(statusOf(Number(i.pcs) || 0, recv))}</span></li>`;
+            }).join('');
             const nm = listOf(r);
             return `<div class="sr-card" data-id="${escapeHtml(r.id)}">
               <div class="sr-card-head"><span class="sr-card-title">${nm ? `<span class="sr-badge">${escapeHtml(nm)}</span>` : ''}📅 ${escapeHtml(dmy(r.date))} · ${(r.items || []).length} item${(r.items || []).length === 1 ? '' : 's'}</span><span class="sr-card-total">${escapeHtml(totalText(r.totalKg || 0, r.totalPcs || 0))}</span><button class="aero-btn danger sr-card-del" type="button" title="Delete this return">🗑️</button></div>
@@ -9791,6 +9847,7 @@
           $('srListView').style.display = list ? '' : 'none';
           $('srTabNew').classList.toggle('primary', !list);
           $('srTabList').classList.toggle('primary', list);
+          hideAllSugg();
           if (list) loadSaved();
         };
         $('srChips').addEventListener('click', (e) => { const c = e.target.closest('.sr-chip'); if (!c) return; curFilter = c.dataset.f; renderSaved(); });
@@ -9807,68 +9864,149 @@
           try {
             await deleteReturn(id);
             returns = returns.filter(r => r.id !== id);
-            try { localStorage.setItem(CACHE, JSON.stringify(returns)); } catch (e) {}
+            saveCache();
             renderSaved(); setMsg(listMsg, '🗑️ Return deleted.', 'ok');
           } catch (err) { setMsg(listMsg, '❌ Failed to delete: ' + dbHint(err), 'err'); }
         });
+        // update Received on a saved return -> status follows automatically
+        savedEl.addEventListener('change', async (e) => {
+          const inp = e.target.closest('.sr-recv-edit');
+          if (!inp) return;
+          const li = inp.closest('li'), card = inp.closest('.sr-card');
+          const rec = returns.find(r => r.id === card.dataset.id);
+          const idx = Number(li.dataset.i);
+          if (!rec || !rec.items[idx]) return;
+          const item = rec.items[idx];
+          const prev = Number(item.received) || 0;
+          const v = inp.value.trim() === '' ? 0 : Number(inp.value);
+          if (!Number.isInteger(v) || v < 0 || v > (Number(item.pcs) || 0)) {
+            inp.value = prev;
+            setMsg(listMsg, `⚠️ Received must be a whole number from 0 to ${item.pcs}.`, 'err');
+            return;
+          }
+          item.received = v;
+          item.status = statusOf(Number(item.pcs) || 0, v);
+          li.querySelector('.sr-li-st').innerHTML = stHtml(item.status);
+          try {
+            await updateItems(rec.id, rec.items);
+            saveCache();
+            setMsg(listMsg, '✅ Received updated.', 'ok');
+          } catch (err) {
+            item.received = prev; item.status = statusOf(Number(item.pcs) || 0, prev);
+            inp.value = prev; li.querySelector('.sr-li-st').innerHTML = stHtml(item.status);
+            setMsg(listMsg, '❌ Failed to update: ' + dbHint(err), 'err');
+          }
+        });
 
         // ----- form events -----
-        rowsEl.addEventListener('input', () => { setMsg(msgEl, ''); refresh(); });
+        const pickProduct = (row, value) => {
+          row.querySelector('.sr-item').value = value;
+          hideSugg(row.querySelector('.sr-sugg'));
+          row.querySelector('.sr-pcs').focus();
+          refresh();
+        };
+        const updateProductSugg = (inp) => {
+          const row = inp.closest('.sr-row'), c = row.querySelector('.sr-sugg');
+          hideAllSugg(c);
+          const q = inp.value;
+          const exact = findItem(q);
+          showSugg(c, exact && label(exact).toLowerCase() === q.trim().toLowerCase() ? [] : stockMatches(q), (v) => pickProduct(row, v));
+        };
+        rowsEl.addEventListener('input', (e) => {
+          setMsg(msgEl, '');
+          if (e.target.classList.contains('sr-item')) updateProductSugg(e.target);
+          refresh();
+        });
         rowsEl.addEventListener('change', refresh);
-        rowsEl.addEventListener('focusin', (e) => { if (e.target.classList.contains('sr-item')) refreshOptions(); });
+        rowsEl.addEventListener('focusin', (e) => {
+          if (!e.target.classList.contains('sr-item')) return;
+          updateProductSugg(e.target);
+          // bring the row to the top of the screen so the list sits above the phone keypad
+          if (isMobile()) setTimeout(() => { try { e.target.closest('.sr-row').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (er) {} }, 320);
+        });
         rowsEl.addEventListener('click', (e) => {
           const del = e.target.closest('.sr-del');
           if (!del) return;
           if (rowsEl.querySelectorAll('.sr-row').length > 1) del.closest('.sr-row').remove();
-          else { rowsEl.querySelector('.sr-item').value = ''; rowsEl.querySelector('.sr-pcs').value = ''; }
+          else { rowsEl.querySelector('.sr-item').value = ''; rowsEl.querySelector('.sr-pcs').value = ''; rowsEl.querySelector('.sr-recv').value = ''; hideAllSugg(); }
           refresh();
         });
+        // list name: quick suggestions of names already used
+        const pickListName = (v) => { listNameEl.value = v; hideSugg(listSuggEl); };
+        listNameEl.addEventListener('input', () => { setMsg(msgEl, ''); showSugg(listSuggEl, listMatches(listNameEl.value), pickListName); });
+        listNameEl.addEventListener('focus', () => { hideAllSugg(listSuggEl); showSugg(listSuggEl, listMatches(listNameEl.value), pickListName); });
+        // tap on a suggestion; tap anywhere else closes the lists
+        win.addEventListener('click', (e) => {
+          const it = e.target.closest('.sr-sugg-item');
+          if (it) { const c = it.parentElement; if (c._pick) c._pick(it.dataset.v); return; }
+          if (!e.target.closest('.sr-item, #srListName')) hideAllSugg();
+        });
         $('srAddRow').addEventListener('click', () => {
+          hideAllSugg();
           rowsEl.insertAdjacentHTML('beforeend', rowHtml());
           rowsEl.lastElementChild.querySelector('.sr-item').focus();
-          try { rowsEl.lastElementChild.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+          try { rowsEl.lastElementChild.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
         });
         $('srClear').addEventListener('click', () => { reset(); setMsg(msgEl, ''); });
-        // Enter on the product moves to Pcs; Enter on Pcs goes to the next row (or adds one)
+        // keyboard (web): arrows move in the list, Enter picks / moves on
         rowsEl.addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter') return;
           const row = e.target.closest('.sr-row');
           if (!row) return;
+          if (e.target.classList.contains('sr-item')) {
+            const c = row.querySelector('.sr-sugg');
+            const items = [...c.querySelectorAll('.sr-sugg-item')];
+            if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) {
+              e.preventDefault();
+              let cur = items.findIndex(x => x.classList.contains('active'));
+              items.forEach(x => x.classList.remove('active'));
+              cur = e.key === 'ArrowDown' ? (cur + 1) % items.length : (cur <= 0 ? items.length - 1 : cur - 1);
+              items[cur].classList.add('active'); items[cur].scrollIntoView({ block: 'nearest' });
+              return;
+            }
+            if (e.key === 'Escape') { hideSugg(c); return; }
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const act = items.find(x => x.classList.contains('active')) || (items.length ? items[0] : null);
+              if (act) pickProduct(row, act.dataset.v); else row.querySelector('.sr-pcs').focus();
+              return;
+            }
+          }
+          if (e.key !== 'Enter') return;
           e.preventDefault();
-          if (e.target.classList.contains('sr-item')) row.querySelector('.sr-pcs').focus();
-          else if (e.target.classList.contains('sr-pcs')) {
+          if (e.target.classList.contains('sr-pcs')) row.querySelector('.sr-recv').focus();
+          else if (e.target.classList.contains('sr-recv')) {
             if (row.nextElementSibling) row.nextElementSibling.querySelector('.sr-item').focus();
             else $('srAddRow').click();
           }
         });
 
         saveBtn.addEventListener('click', async () => {
-          setMsg(msgEl, '');
+          setMsg(msgEl, ''); hideAllSugg();
           const listName = listNameEl.value.trim().toUpperCase();
           if (!listName) { setMsg(msgEl, '⚠️ Enter the list name (for example BB).', 'err'); listNameEl.focus(); return; }
           if (!dateEl.value) { setMsg(msgEl, '⚠️ Choose a date.', 'err'); dateEl.focus(); return; }
-          const rows = readRows().filter(x => x.typed !== '' || x.raw !== '');
+          const rows = readRows().filter(x => x.typed !== '' || x.raw !== '' || x.recvRaw !== '');
           if (!rows.length) { setMsg(msgEl, '⚠️ Add at least one product.', 'err'); return; }
           for (const x of rows) {
             if (!x.item) { setMsg(msgEl, '⚠️ Pick each product from the stock list.', 'err'); x.row.querySelector('.sr-item').focus(); return; }
-            if (!Number.isInteger(x.pcs) || x.pcs <= 0) { setMsg(msgEl, '⚠️ Pcs must be a whole number greater than 0.', 'err'); x.row.querySelector('.sr-pcs').focus(); return; }
+            if (!Number.isInteger(x.pcs) || x.pcs <= 0) { setMsg(msgEl, '⚠️ Qty must be a whole number greater than 0.', 'err'); x.row.querySelector('.sr-pcs').focus(); return; }
+            if (!Number.isInteger(x.recv) || x.recv < 0 || x.recv > x.pcs) { setMsg(msgEl, '⚠️ Received must be a whole number from 0 up to the Qty.', 'err'); x.row.querySelector('.sr-recv').focus(); return; }
           }
           let totKg = 0, totPcs = 0;
           const items = rows.map(x => {
             const c = calcRow(x.item, x.pcs);
             totKg += c.kg; if (c.liquid) totPcs += c.pcs;
-            return { label: label(x.item), pcs: x.pcs, kg: c.kg, liquid: !!c.liquid };
+            return { label: label(x.item), pcs: x.pcs, kg: c.kg, liquid: !!c.liquid, received: x.recv, status: statusOf(x.pcs, x.recv) };
           });
           const rec = {
-            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-            list: listName, date: dateEl.value, createdAt: new Date().toISOString(),
+            list: listName, date: dateEl.value,
             items, totalKg: parseFloat(totKg.toFixed(3)), totalPcs: totPcs
           };
           saveBtn.disabled = true; saveBtn.textContent = '⏳ Saving…';
           try {
             const saved = await insertReturn(rec);
             returns = [saved, ...returns]; updateCount();
-            try { localStorage.setItem(CACHE, JSON.stringify(returns)); } catch (e) {}
+            saveCache();
             reset();
             curFilter = listName;
             setMsg(msgEl, `✅ Return saved in list ${listName}.`, 'ok');
@@ -9879,13 +10017,36 @@
           }
         });
 
+        // ----- phone keypad: keep the window inside the visible area and hide the bottom bar while typing -----
+        const kbState = () => {
+          const typing = isMobile() && win.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+          win.classList.toggle('sr-kb', !!typing);
+        };
+        win.addEventListener('focusin', kbState);
+        win.addEventListener('focusout', () => setTimeout(kbState, 120));
+        if (window.visualViewport) {
+          const fit = () => {
+            if (!isMobile() || !win.classList.contains('mobile-active')) return;
+            const vv = window.visualViewport;
+            const covered = window.innerHeight - vv.height - vv.offsetTop;
+            if (covered > 80) {
+              win.style.setProperty('top', vv.offsetTop + 'px', 'important');
+              win.style.setProperty('bottom', 'auto', 'important');
+              win.style.setProperty('height', vv.height + 'px', 'important');
+            } else {
+              ['top', 'bottom', 'height'].forEach(p => win.style.removeProperty(p));
+            }
+          };
+          window.visualViewport.addEventListener('resize', fit);
+          window.visualViewport.addEventListener('scroll', fit);
+        }
+
         window.srOnOpen = () => {
-          refreshOptions();
           updateCount();
           fetchReturns().then(r => { returns = r.list; updateCount(); if ($('srListView').style.display !== 'none') renderSaved(); });
-          if (!document.documentElement.classList.contains('mobile-app')) setTimeout(() => { const f = rowsEl.querySelector('.sr-item'); if ($('srFormView').style.display !== 'none' && f) f.focus(); }, 50);
+          if (!isMobile()) setTimeout(() => { const f = rowsEl.querySelector('.sr-item'); if ($('srFormView').style.display !== 'none' && f) f.focus(); }, 50);
         };
-        refreshOptions(); updateCount();
+        updateCount();
       }
       srSetup();
       function openSalesReturnWindow() {
