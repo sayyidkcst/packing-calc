@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>try{if(sessionStorage.getItem("kcst_auth_token")||localStorage.getItem("kcst_auth_token"))document.documentElement.classList.add("authed");}catch(e){}try{var _t=localStorage.getItem("ui_theme_cache");if(_t==="win7"||_t==="win98"||_t==="xp")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+  <script>window.kcstBlocked=new Set();window.kcstPerm={add:true,edit:true,del:true};try{if(sessionStorage.getItem("kcst_auth_token")||localStorage.getItem("kcst_auth_token"))document.documentElement.classList.add("authed");}catch(e){}try{var _t=localStorage.getItem("ui_theme_cache");if(_t==="win7"||_t==="win98"||_t==="xp")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a3a9c">
@@ -3470,6 +3470,17 @@
     #loginGate .lg-msg.ok { color: #14803f; }
     #loginGate .lg-msg.info { color: #3b5fa8; }
     #loginGate .lg-shell.shake { animation: lgShake 0.35s; }
+    /* sign-up closed notice */
+    #loginGate .lg-blocked { position: relative; text-align: center; padding: 26px 18px 22px; border-radius: 16px; overflow: hidden;
+      background: linear-gradient(160deg, #fff5f5 0%, #ffecec 100%); border: 1.5px solid #f3b9b9; box-shadow: 0 10px 28px rgba(200, 40, 40, 0.14); margin-bottom: 14px; animation: lgBlkIn 0.4s cubic-bezier(.3,.9,.3,1); }
+    #loginGate .lg-blocked::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, #e5484d, #ff8a5c, #e5484d); }
+    #loginGate .lg-blk-ic { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem;
+      background: radial-gradient(circle at 30% 25%, #fff 0%, #ffd9d9 100%); box-shadow: 0 0 0 6px rgba(229, 72, 77, 0.12), 0 6px 16px rgba(229, 72, 77, 0.3); animation: lgBlkPulse 2.2s ease-in-out infinite; }
+    #loginGate .lg-blk-t { font-size: 1.12rem; font-weight: 800; color: #b3261e; letter-spacing: -0.01em; }
+    #loginGate .lg-blk-s { margin: 8px auto 0; max-width: 300px; font-size: 0.84rem; line-height: 1.45; color: #7a4a4a; }
+    @keyframes lgBlkIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+    @keyframes lgBlkPulse { 0%, 100% { box-shadow: 0 0 0 6px rgba(229, 72, 77, 0.12), 0 6px 16px rgba(229, 72, 77, 0.3); } 50% { box-shadow: 0 0 0 12px rgba(229, 72, 77, 0.06), 0 6px 20px rgba(229, 72, 77, 0.4); } }
+    @media (prefers-reduced-motion: reduce) { #loginGate .lg-blocked, #loginGate .lg-blk-ic { animation: none !important; } }
     @keyframes lgShake { 20%,60% { transform: translateX(-9px); } 40%,80% { transform: translateX(9px); } }
     @media (max-width: 720px) {
       #loginGate .lg-brand { display: none; }
@@ -3585,6 +3596,14 @@
     html[data-theme="win7"] .st-nav { background: linear-gradient(180deg, rgba(88,130,190,0.95) 0%, rgba(24,46,86,0.97) 100%); }
     html[data-theme="win7"] .st-content { background: #e6eef9; }
 
+    /* ---------- admin switched off Add / Edit / Delete for this user ---------- */
+    html.perm-no-add :is(#addProductBtn, #addStaffBtn, #addVehicleBtn, #addStockBtn, #addInvoiceBtn, #rgAdd, #remNewBtn, #notepadNewBtn, #srSave, #cashSaveBtn, #tpNew) { display: none !important; }
+    html.perm-no-addedit :is(#tpSave, #notepadSaveBtn) { display: none !important; }
+    html.perm-no-edit :is(.row-edit-btn, #editStaffBtn, #updateStockBtn, #bulkStockBtn, .ct-icon-btn[data-act="edit"]) { display: none !important; }
+    html.perm-no-edit .sr-recv-edit { pointer-events: none; opacity: 0.6; }
+    html.perm-no-del :is(.row-delete-btn, .note-del-btn, .rv-i-del, #deleteStaffBtn, #clearAllBtn, #clearAllVehiclesBtn, #clearAllStockBtn, #clearAllInvoicesBtn, #notepadDeleteBtn, .sr-card-del, .ct-icon-btn[data-act="del"], #rvClearAll, #remClearDone) { display: none !important; }
+    html.perm-no-del #stockMenuPanel .stock-menu-sep { display: none; }
+
     /* ==================== ADMIN PANEL ==================== */
     #adminPanel { position: fixed; inset: 0; z-index: 150000; display: none; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;
       background: rgba(5,15,40,0.58); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); font-family: 'Segoe UI', system-ui, Tahoma, Arial, sans-serif; }
@@ -3635,6 +3654,21 @@
     #adminPanel .ap-null { color: #aab; }
     #adminPanel .ap-bd { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 0.68rem; font-weight: 800; color: #fff; }
     #adminPanel .ap-bd.admin { background: #6a3fc8; } #adminPanel .ap-bd.user { background: #4a78d0; } #adminPanel .ap-bd.active { background: #1f9a4d; } #adminPanel .ap-bd.disabled { background: #8a8a8a; }
+    #adminPanel .ap-wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+    #adminPanel .ap-wcard { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #dbe5f5; border-radius: 12px; padding: 10px 12px; cursor: pointer; box-shadow: 0 2px 8px rgba(30,70,150,0.06); }
+    #adminPanel .ap-wcard.off { background: #f6f3f3; border-color: #e4d3d3; }
+    #adminPanel .ap-wcard.off .ap-wnm { color: #8a6a6a; }
+    #adminPanel .ap-wic { font-size: 1.3rem; }
+    #adminPanel .ap-wnm { flex: 1; min-width: 0; font-size: 0.84rem; font-weight: 700; color: #1b1f4a; }
+    #adminPanel .ap-wnm small { display: block; font-size: 0.66rem; font-weight: 600; color: #c0302f; }
+    #adminPanel .ap-sw { position: relative; flex: none; width: 44px; height: 24px; }
+    #adminPanel .ap-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+    #adminPanel .ap-sw i { position: absolute; inset: 0; border-radius: 12px; background: #c9cfe0; transition: background 0.15s; }
+    #adminPanel .ap-sw i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.35); transition: transform 0.15s; }
+    #adminPanel .ap-sw input:checked + i { background: #1f9a4d; }
+    #adminPanel .ap-sw input:checked + i::after { transform: translateX(20px); }
+    #adminPanel .ap-sw input:disabled { cursor: not-allowed; }
+    #adminPanel .ap-sw input:disabled + i { opacity: 0.45; }
     #adminPanel .ap-note { font-size: 0.74rem; color: #6a7898; margin: 8px 2px 0; }
     #adminPanel .ap-dw { position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(10,15,40,0.5); }
     #adminPanel .ap-dw.open { display: flex; animation: stFade 0.15s; }
@@ -10050,6 +10084,7 @@
       }
       srSetup();
       function openSalesReturnWindow() {
+        if (window.kcstBlocked.has('salesReturnWindow')) { try { showToast('🔒 This window has been turned off by the admin', 'warning'); } catch (e) {} return; }
         if (document.documentElement.classList.contains('mobile-app')) { mobileShowTab('salesReturnWindow'); if (window.srOnOpen) window.srOnOpen(); }
         else restoreWindowFromTaskbar('salesReturnWindow');
       }
@@ -12053,6 +12088,7 @@
       }
 
       function restoreWindowFromTaskbar(winId) {
+        if (window.kcstBlocked.has(winId)) { try { showToast('🔒 This window has been turned off by the admin', 'warning'); } catch (e) {} return; }
         const winEl = document.getElementById(winId);
         if (!winEl) return;
         const state = windowState[winId];
@@ -12074,6 +12110,111 @@
           setTimeout(() => { rvFromInput && rvFromInput.focus(); }, 50);
         }
       }
+
+      // ==================== WINDOW ACCESS (the admin can switch windows on / off for each user) ====================
+      // Settings: app_settings key 'window_access' = { all: [windowId…], users: { "<mobile>": [windowId…] } }  (ids listed = switched OFF)
+      window.KCST_WINDOW_DEFS = [
+        ['calcWindow', '📦', 'Packing Calculator'], ['priceWindow', '💰', 'Price List'], ['loadWindow', '🚚', 'Load Calculator'],
+        ['cashWindow', '💵', 'Cash Collection'], ['vehicleWindow', '🚛', 'Vehicle Manager'], ['invoiceWindow', '🧾', 'Invoice'],
+        ['stockWindow', '📋', 'Stock List'], ['salesReturnWindow', '↩️', 'Sales Return'], ['contactWindow', '📇', 'Contacts'],
+        ['tripWindow', '🗒️', 'Trip Sheet'], ['numberWordWindow', '🧾', 'Receipt Voucher'], ['notepadWindow', '📝', 'Notepad'],
+        ['rateWindow', '🧮', 'Rate Calculator'], ['reminderWindow', '🔔', 'Reminders']
+      ];
+      (function () {
+        const blocked = window.kcstBlocked;
+        const RIGHT = { startNumberWord: 'numberWordWindow', startNotepad: 'notepadWindow', startRate: 'rateWindow', startReminder: 'reminderWindow' };
+        let curKey = null;
+        // ----- Add / Edit / Delete switches -----
+        const MSG = { add: '🔒 Adding is turned off by the admin', edit: '🔒 Editing is turned off by the admin', del: '🔒 Deleting is turned off by the admin' };
+        function setPerm(actions, key) {
+          const P = window.kcstPerm, off = new Set(actions ? [...(actions.all || []), ...((actions.users || {})[key] || [])] : []);
+          P.add = !off.has('add'); P.edit = !off.has('edit'); P.del = !off.has('del');
+          const c = document.documentElement.classList;
+          c.toggle('perm-no-add', !P.add); c.toggle('perm-no-edit', !P.edit); c.toggle('perm-no-del', !P.del); c.toggle('perm-no-addedit', !P.add && !P.edit);
+        }
+        let lastToast = 0;
+        const say = (m) => { if (Date.now() - lastToast < 1500) return; lastToast = Date.now(); try { showToast(m, 'warning'); } catch (e) {} };
+        // a query that answers "blocked" to every chained call, so the screens show their normal error handling
+        function blockedQuery(msg) {
+          const done = Promise.resolve({ data: null, error: { message: msg, code: 'ADMIN_BLOCKED' } });
+          const q = new Proxy(function () {}, {
+            get(_, k) { if (k === 'then' || k === 'catch' || k === 'finally') return done[k].bind(done); return () => q; },
+            apply() { return q; }
+          });
+          return q;
+        }
+        function denied(table, m, args) {
+          const P = window.kcstPerm;
+          if (P.add && P.edit && P.del) return null;
+          if (table === 'app_settings') {                          // only the data lists are guarded; settings, theme, login etc. always work
+            if (m === 'insert' || m === 'upsert') {
+              const row = Array.isArray(args[0]) ? args[0][0] : args[0], k = row && row.setting_key;
+              if ((k === 'reminders' || k === 'trip_sheets') && !P.add && !P.edit) return MSG.edit;
+            }
+            return null;
+          }
+          if (m === 'insert') return P.add ? null : MSG.add;
+          if (m === 'update') return P.edit ? null : MSG.edit;
+          if (m === 'delete') return P.del ? null : MSG.del;
+          if (m === 'upsert') return (P.add || P.edit) ? null : MSG.add;
+          return null;
+        }
+        function installGuard() {
+          const sb = window.supabase;
+          if (!sb || sb.__kcstGuard) return;
+          sb.__kcstGuard = true;
+          const origFrom = sb.from.bind(sb);
+          sb.from = function (table) {
+            const qb = origFrom(table);
+            ['insert', 'update', 'delete', 'upsert'].forEach(m => {
+              const o = qb[m]; if (typeof o !== 'function') return;
+              qb[m] = function (...args) {
+                const why = denied(table, m, args);
+                if (why) { say(why); return blockedQuery(why); }
+                return o.apply(this, args);
+              };
+            });
+            return qb;
+          };
+        }
+        installGuard(); window.addEventListener('supabase-ready', installGuard);
+        function apply() {
+          document.querySelectorAll('.xp-app-item[data-restore]').forEach(el => { el.style.display = blocked.has(el.dataset.restore) ? 'none' : ''; });
+          document.querySelectorAll('.xp-right-item[data-xp-action]').forEach(el => { const w = RIGHT[el.dataset.xpAction]; if (w) el.style.display = blocked.has(w) ? 'none' : ''; });
+          document.querySelectorAll('#mobileNav [data-mtab]').forEach(b => { b.style.display = blocked.has(b.dataset.mtab) ? 'none' : ''; });
+          const srb = document.getElementById('salesReturnBtn'); if (srb) srb.style.display = blocked.has('salesReturnWindow') ? 'none' : '';
+          blocked.forEach(id => {
+            const el = document.getElementById(id); if (!el) return;
+            const tb = document.querySelector(`.taskbar-item[data-restore="${id}"]`);
+            const open = el.classList.contains('mobile-active') || (tb && tb.style.display !== 'none');
+            if (!open) return;
+            const cb = document.querySelector(`.caption-btn.close[data-close="${id}"]`);
+            if (cb) cb.click();
+            else { el.classList.add('minimized'); if (tb) tb.style.display = 'none'; }
+          });
+          if (document.documentElement.classList.contains('mobile-app')) {
+            const act = document.querySelector('#mobileNav [data-mtab].active');
+            if (act && blocked.has(act.dataset.mtab)) mobileShowTab(act.dataset.mtab);
+          }
+        }
+        async function load(key) {
+          curKey = key; installGuard();
+          if (!key) { blocked.clear(); setPerm(null); apply(); return; }
+          let cfg = null;
+          try {
+            const r = await withTimeout(supabase.from('app_settings').select('setting_value').eq('setting_key', 'window_access').maybeSingle(), 6000);
+            if (r && !r.error) { cfg = r.data && r.data.setting_value ? JSON.parse(r.data.setting_value) : {}; try { localStorage.setItem('window_access_cache', JSON.stringify(cfg)); } catch (e) {} }
+          } catch (e) {}
+          if (!cfg) { try { cfg = JSON.parse(localStorage.getItem('window_access_cache') || 'null'); } catch (e) {} }
+          if (!cfg) return;                                   // nothing known (offline, first time) — leave as is
+          const off = new Set([...(cfg.all || []), ...((cfg.users || {})[key] || [])]);
+          blocked.clear(); off.forEach(id => blocked.add(id)); setPerm(cfg.actions, key); apply();
+        }
+        window.kcstAccess = { load, apply };
+        // pick up admin changes without a new sign-in
+        setInterval(() => { if (curKey) load(curKey); }, 60000);
+        document.addEventListener('visibilitychange', () => { if (curKey && document.visibilityState === 'visible') load(curKey); });
+      })();
 
       document.querySelectorAll('.caption-btn.minimize').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -12846,6 +12987,7 @@
           const nv = $('stNavUsers'); if (nv) nv.style.display = user.role === 'admin' ? '' : 'none';
           if ($('stWhoName')) { $('stWhoName').textContent = user.u; $('stWhoRole').textContent = user.role; $('stWhoAv').textContent = /^\d+$/.test(user.u) ? '📱' : user.u.charAt(0).toUpperCase(); }
           if (user.role === 'admin') renderUsers();
+          if (window.kcstAccess) window.kcstAccess.load(user.role === 'admin' ? null : keyOf(user.u));
         }
 
         function showError() {
@@ -12882,8 +13024,18 @@
         }
 
         function strengthOf(p) { let n = 0; if (p.length >= 8) n++; if (/[a-z]/.test(p) && /[A-Z]/.test(p)) n++; if (/\d/.test(p)) n++; if (/[^A-Za-z0-9]/.test(p)) n++; return p.length ? Math.max(1, n) : 0; }
+        // Sign-up is closed once an account exists (the very first account still becomes the admin)
+        function showRegisterDisabled() {
+          mode = 'register'; setTabs('register', false);
+          $('lgTitle').textContent = 'Sign up is closed';
+          $('lgSub').textContent = 'New accounts can’t be created from this page.';
+          $('lgBody').innerHTML = `<div class="lg-blocked"><div class="lg-blk-ic">🛡️</div><div class="lg-blk-t">Disabled by KCST Security Team</div><div class="lg-blk-s">Self-registration has been switched off. Please contact your administrator to get an account.</div></div><button class="lg-btn ghost" id="lgBackSignin" type="button">← Back to Sign in</button>`;
+          msg('');
+          $('lgBackSignin').addEventListener('click', () => showLogin());
+        }
         function showRegister() {
           mode = 'register'; const first = users.length === 0;
+          if (!first) return showRegisterDisabled();
           setTabs('register', first);
           $('lgTitle').textContent = first ? 'Create admin account' : 'Create account';
           $('lgSub').textContent = first ? 'First time here — you will be the administrator.' : 'Sign up with your mobile number and a password.';
@@ -12906,6 +13058,7 @@
             try {
               let created = null, wasFirst = false;
               await mutate(async list => {
+                if (list.length > 0) throw new Error('Disabled by KCST Security Team');
                 if (findUser(list, name)) throw new Error('That mobile number is already registered.');
                 wasFirst = list.length === 0;
                 created = await makeUser(name, p, wasFirst ? 'admin' : 'user', 'active');
@@ -13022,7 +13175,8 @@
         const TABLES = [['contacts', '👥 Contacts'], ['employees', '🧑‍💼 Employees'], ['invoices', '🧾 Invoices'], ['vehicles', '🚚 Vehicles'], ['stock_items', '📦 Stock items'],
                         ['products', '🏷️ Products'], ['notes', '📝 Notes'], ['cash_collections', '💰 Cash collections'], ['packing_records', '📦 Packing records'], ['app_settings', '⚙️ App settings']];
         const PROTECTED_KEYS = ['login_users', 'login_credentials'];       // account data is managed in the Users tab only
-        const TITLES = { dashboard: '📊 Dashboard', users: '👥 Users', data: '🗄️ Data manager' };
+        const TITLES = { dashboard: '📊 Dashboard', users: '👥 Users', windows: '🪟 Windows & actions', data: '🗄️ Data manager' };
+        let wScope = '__all__';
         let tab = 'dashboard', dTable = 'contacts', dRows = [], dPk = null, dQ = '', uQ = '';
 
         panel.innerHTML = `
@@ -13031,6 +13185,7 @@
               <div class="ap-brand"><span>🛡️</span><div>Admin Panel<small>KCST Skylight Pro</small></div></div>
               <button type="button" data-tab="dashboard" class="active"><span class="ic">📊</span>Dashboard</button>
               <button type="button" data-tab="users"><span class="ic">👥</span>Users</button>
+              <button type="button" data-tab="windows"><span class="ic">🪟</span>Windows &amp; actions</button>
               <button type="button" data-tab="data"><span class="ic">🗄️</span>Data</button>
               <div class="ap-who"><b id="apWho">—</b>Administrator</div>
             </nav>
@@ -13198,6 +13353,80 @@
           } catch (e) { toast('⚠️ ' + (e.message || e), 'warning'); }
         }
 
+
+        // ----- WINDOWS (switch windows on / off for users) -----
+        async function readAccess() {
+          const r = await supabase.from('app_settings').select('setting_value').eq('setting_key', 'window_access').maybeSingle();
+          if (r.error) throw r.error;
+          let v = {}; try { v = r.data && r.data.setting_value ? JSON.parse(r.data.setting_value) : {}; } catch (e) {}
+          const ac = v.actions && typeof v.actions === 'object' ? v.actions : {};
+          return { all: Array.isArray(v.all) ? v.all : [], users: v.users && typeof v.users === 'object' ? v.users : {},
+                   actions: { all: Array.isArray(ac.all) ? ac.all : [], users: ac.users && typeof ac.users === 'object' ? ac.users : {} } };
+        }
+        async function writeAccess(cfg) {
+          const { error } = await supabase.from('app_settings').upsert({ setting_key: 'window_access', setting_value: JSON.stringify(cfg), updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
+          if (error) throw error;
+        }
+        async function viewWindows() {
+          body().innerHTML = '<div class="ap-load">Loading…</div>';
+          let cfg, users;
+          try { cfg = await readAccess(); users = (await A().fetchUsers()).filter(u => u.role !== 'admin'); }
+          catch (e) { body().innerHTML = '<div class="ap-empty">Could not load: ' + esc(e.message || e) + '</div>'; return; }
+          if (tab !== 'windows') return;
+          const keyOf = A().keyOf;
+          if (wScope !== '__all__' && !users.some(u => keyOf(u.u) === wScope)) wScope = '__all__';
+          const isAll = wScope === '__all__';
+          const own = new Set(isAll ? cfg.all : (cfg.users[wScope] || []));
+          const allOff = new Set(cfg.all);
+          const defs = window.KCST_WINDOW_DEFS;
+          const ACTIONS = [['add', '➕', 'Add', 'Create new products, stock, returns, contacts…'], ['edit', '✏️', 'Edit', 'Change existing records and quantities'], ['del', '🗑️', 'Delete', 'Remove records, clear lists']];
+          const actOwn = new Set(isAll ? cfg.actions.all : (cfg.actions.users[wScope] || [])), actAll = new Set(cfg.actions.all);
+          const offCount = defs.filter(([id]) => own.has(id) || (!isAll && allOff.has(id))).length;
+          body().innerHTML = `
+            <div class="ap-tools">
+              <label style="margin:0;font-weight:700;font-size:0.8rem;color:#4a5788;">Applies to</label>
+              <select class="ap-select" id="apWScope" style="min-width:220px;">
+                <option value="__all__"${isAll ? ' selected' : ''}>👥 All users</option>
+                ${users.map(u => `<option value="${esc(keyOf(u.u))}"${keyOf(u.u) === wScope ? ' selected' : ''}>📱 ${esc(u.u)}</option>`).join('')}
+              </select>
+              <span class="sp"></span>
+              <button type="button" class="ap-btn sm" id="apWOn">✅ Enable all</button>
+              <button type="button" class="ap-btn sm dng" id="apWOff">⛔ Disable all</button>
+            </div>
+            <div class="ap-wgrid">${defs.map(([id, ic, nm]) => {
+              const forced = !isAll && allOff.has(id), on = !own.has(id) && !forced;
+              return `<label class="ap-wcard${on ? '' : ' off'}"><span class="ap-wic">${ic}</span><span class="ap-wnm">${esc(nm)}${forced ? '<small>Off for all users</small>' : ''}</span><span class="ap-sw"><input type="checkbox" class="ap-wtog" data-w="${id}"${on ? ' checked' : ''}${forced ? ' disabled' : ''}><i></i></span></label>`;
+            }).join('')}</div>
+            <h3 class="ap-h" style="margin-top:20px;">✋ Actions <span style="font-weight:500;color:#6a7898;">— what ${isAll ? 'users' : 'this user'} can do inside the windows</span></h3>
+            <div class="ap-wgrid">${ACTIONS.map(([id, ic, nm, ds]) => {
+              const forced = !isAll && actAll.has(id), on = !actOwn.has(id) && !forced;
+              return `<label class="ap-wcard${on ? '' : ' off'}"><span class="ap-wic">${ic}</span><span class="ap-wnm">${esc(nm)}<small style="color:#6a7898;font-weight:600;">${esc(ds)}</small>${forced ? '<small>Off for all users</small>' : ''}</span><span class="ap-sw"><input type="checkbox" class="ap-atog" data-a="${id}"${on ? ' checked' : ''}${forced ? ' disabled' : ''}><i></i></span></label>`;
+            }).join('')}</div>
+            <div class="ap-note">${offCount ? offCount + ' window' + (offCount > 1 ? 's are' : ' is') + ' switched off' : 'All windows are enabled'} ${isAll ? 'for every user' : 'for this user'}. Admins always see every window. Changes reach users within a minute (or the next time they sign in). ${users.length ? '' : 'No normal users have registered yet — “All users” still applies to new ones.'}</div>`;
+        }
+        async function setActions(ids, enabled) {
+          try {
+            const cfg = await readAccess();
+            const set = new Set(wScope === '__all__' ? cfg.actions.all : (cfg.actions.users[wScope] || []));
+            ids.forEach(id => enabled ? set.delete(id) : set.add(id));
+            if (wScope === '__all__') cfg.actions.all = [...set]; else if (set.size) cfg.actions.users[wScope] = [...set]; else delete cfg.actions.users[wScope];
+            await writeAccess(cfg);
+            toast(enabled ? '✅ Action enabled' : '⛔ Action disabled');
+          } catch (e) { toast('⚠️ Could not save: ' + (e.message || e), 'warning'); }
+          viewWindows();
+        }
+        async function setWindows(ids, enabled) {
+          try {
+            const cfg = await readAccess();
+            const set = new Set(wScope === '__all__' ? cfg.all : (cfg.users[wScope] || []));
+            ids.forEach(id => enabled ? set.delete(id) : set.add(id));
+            if (wScope === '__all__') cfg.all = [...set]; else if (set.size) cfg.users[wScope] = [...set]; else delete cfg.users[wScope];
+            await writeAccess(cfg);
+            toast(enabled ? '✅ Window enabled' : '⛔ Window disabled');
+          } catch (e) { toast('⚠️ Could not save: ' + (e.message || e), 'warning'); }
+          viewWindows();
+        }
+
         // ----- DATA MANAGER -----
         async function loadRows() {
           let r = await supabase.from(dTable).select('*').order('id', { ascending: false }).limit(300);
@@ -13300,7 +13529,7 @@
           tab = t; $('apTitle').textContent = TITLES[t];
           panel.querySelectorAll('.ap-nav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
           closeDialog();
-          (t === 'users' ? viewUsers : t === 'data' ? viewData : viewDashboard)();
+          (t === 'users' ? viewUsers : t === 'windows' ? viewWindows : t === 'data' ? viewData : viewDashboard)();
         }
         async function open(t) {
           const au = A();
@@ -13328,6 +13557,8 @@
           if (t.closest('#apDCsv')) return exportTable('csv');
           if (t.closest('#apDJson')) return exportTable('json');
           if (t.closest('#apDClear')) return clearTable();
+          if (t.closest('#apWOn')) return setWindows(window.KCST_WINDOW_DEFS.map(d => d[0]), true);
+          if (t.closest('#apWOff')) return setWindows(window.KCST_WINDOW_DEFS.map(d => d[0]), false);
           const b = t.closest('button[data-a]'); if (!b) return;
           const tr = b.closest('tr');
           if (b.dataset.a === 'edit' || b.dataset.a === 'del') {
@@ -13342,7 +13573,12 @@
           if (e.target.id === 'apUQ') { uQ = e.target.value; clearTimeout(window.__apUT); window.__apUT = setTimeout(() => { const el = $('apUQ'); viewUsers().then(() => { const n = $('apUQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); }
           if (e.target.id === 'apDQ') { dQ = e.target.value; clearTimeout(window.__apDT); window.__apDT = setTimeout(() => { viewData().then(() => { const n = $('apDQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); }
         });
-        panel.addEventListener('change', e => { if (e.target.id === 'apDT') { dTable = e.target.value; dQ = ''; viewData(); } });
+        panel.addEventListener('change', e => {
+          if (e.target.id === 'apDT') { dTable = e.target.value; dQ = ''; viewData(); }
+          if (e.target.id === 'apWScope') { wScope = e.target.value; viewWindows(); }
+          if (e.target.classList.contains('ap-wtog')) setWindows([e.target.dataset.w], e.target.checked);
+          if (e.target.classList.contains('ap-atog')) setActions([e.target.dataset.a], e.target.checked);
+        });
       })();
 
       // ==================== TRIP SHEET (same layout as the paper form; saved in app_settings 'trip_sheets') ====================
@@ -13954,6 +14190,7 @@ create policy "contacts_open_access" on public.contacts
       const MOBILE_TABS = ['priceWindow', 'stockWindow', 'salesReturnWindow', 'loadWindow', 'calcWindow', 'contactWindow'];
       function mobileShowTab(winId) {
         if (!MOBILE_TABS.includes(winId)) winId = MOBILE_TABS[0];
+        if (window.kcstBlocked.has(winId)) winId = MOBILE_TABS.find(id => !window.kcstBlocked.has(id)) || winId;   // switched off by the admin
         MOBILE_TABS.forEach(id => {
           const el = document.getElementById(id);
           if (!el) return;
