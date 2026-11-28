@@ -2629,6 +2629,37 @@
     .sr-row .sr-del { width: 26px; height: 26px; padding: 0; line-height: 1; }
     .sr-head { display: grid; grid-template-columns: minmax(0, 1fr) 64px 84px 84px 26px; gap: 6px; font-size: 0.68rem; font-weight: 700; color: #15419c; margin-bottom: 2px; }
     .sr-head span:nth-child(4) { text-align: center; }
+    /* ---------- PENDING ORDER window ---------- */
+    .window-pending { width: 640px; max-width: calc(100vw - 40px); z-index: 26; height: min(540px, calc(100vh - var(--taskbar-height) - 20px)); }
+    .window-pending .pd-content { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 12px; overflow: hidden; }
+    .pd-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .pd-tools .pd-search { flex: 1; min-width: 0; }
+    .pd-tools .aero-btn { flex: none; }
+    .pd-msg { min-height: 1.1em; font-size: 0.74rem; font-weight: 700; margin: 2px 0 6px; }
+    .pd-msg.ok { color: #1a7a2a; }
+    .pd-msg.err { color: #b3261e; }
+    .pd-tablewrap { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid #a8c8f0; border-radius: 6px; background: #fff; }
+    .pd-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .pd-table th { position: sticky; top: 0; z-index: 2; background: linear-gradient(180deg, #e6f0ff 0%, #c9dcf7 100%); color: #0a2862; font-weight: 800; padding: 7px 6px; border-bottom: 1px solid #7f9db9; text-align: center; font-size: 0.74rem; }
+    .pd-table th:nth-child(2) { text-align: left; }
+    .pd-table td { padding: 6px; border-bottom: 1px solid #e3eefc; color: #0a2a5a; vertical-align: middle; }
+    .pd-table tbody tr:nth-child(even) { background: #f6faff; }
+    .pd-table .pd-c { text-align: center; font-weight: 700; }
+    .pd-table .pd-prod { font-weight: 700; word-break: break-word; }
+    .pd-table .pd-act { white-space: nowrap; text-align: right; }
+    .pd-table .pd-act .aero-btn { padding: 1px 7px; min-height: 24px; margin-left: 3px; }
+    .pd-table .pd-sent-input { width: 56px; text-align: center; font: inherit; font-weight: 800; border: 1px solid #7f9db9; border-radius: 4px; padding: 2px 3px; background: #fff; color: #0a2a7a; }
+    .pd-table tfoot td { position: sticky; bottom: 0; background: #e6f0ff; font-weight: 800; border-top: 2px solid #7f9db9; }
+    html.perm-no-edit .pd-sent-input { pointer-events: none; opacity: 0.7; }
+    html.mobile-app .window-pending .pd-content { padding: 10px 8px 8px; }
+    html.mobile-app .pd-tools .aero-btn { min-height: 44px; border-radius: 10px; font-size: 0.95rem; }
+    html.mobile-app .pd-tools .pd-search input { height: 44px; border-radius: 10px; }
+    html.mobile-app .pd-table { font-size: 0.9rem; }
+    html.mobile-app .pd-table th { padding: 9px 4px; font-size: 0.72rem; }
+    html.mobile-app .pd-table td { padding: 8px 4px; }
+    html.mobile-app .pd-table .pd-sent-input { width: 54px; height: 38px; font-size: 1rem; border-radius: 8px; }
+    html.mobile-app .pd-table .pd-act .aero-btn { min-height: 38px; min-width: 38px; border-radius: 8px; margin-left: 2px; }
+    html.mobile-app .pd-table .sr-st { min-width: 0; padding: 4px 9px; font-size: 0.85rem; }
     /* ---------- STOCK LIST: top buttons collapsed into a menu ---------- */
     .window-stock .stock-menu-wrap { position: relative; }
     .stock-menu-panel {
@@ -3319,7 +3350,7 @@
     /* the one visible app screen */
     html.mobile-app #priceWindow.mobile-active, html.mobile-app #stockWindow.mobile-active,
     html.mobile-app #loadWindow.mobile-active,  html.mobile-app #calcWindow.mobile-active,
-    html.mobile-app #contactWindow.mobile-active, html.mobile-app #salesReturnWindow.mobile-active {
+    html.mobile-app #contactWindow.mobile-active, html.mobile-app #salesReturnWindow.mobile-active, html.mobile-app #pendingWindow.mobile-active {
       display: flex !important; flex-direction: column;
       position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
       bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
@@ -3328,7 +3359,7 @@
       border: none !important; border-radius: 0 !important; box-shadow: none !important;
     }
     html.mobile-app #loadWindow.mobile-active > .window-content,
-    html.mobile-app #calcWindow.mobile-active > .window-content, html.mobile-app #salesReturnWindow.mobile-active > .window-content { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    html.mobile-app #calcWindow.mobile-active > .window-content, html.mobile-app #salesReturnWindow.mobile-active > .window-content, html.mobile-app #pendingWindow.mobile-active > .window-content { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     html.mobile-app .window-content { overflow-x: hidden; }
     /* 16px inputs stop iOS from zooming the page when a box is tapped */
     html.mobile-app input, html.mobile-app select, html.mobile-app textarea { font-size: 16px !important; }
@@ -3597,7 +3628,7 @@
     html[data-theme="win7"] .st-content { background: #e6eef9; }
 
     /* ---------- admin switched off Add / Edit / Delete for this user ---------- */
-    html.perm-no-add :is(#addProductBtn, #addStaffBtn, #addVehicleBtn, #addStockBtn, #addInvoiceBtn, #rgAdd, #remNewBtn, #notepadNewBtn, #srSave, #cashSaveBtn, #tpNew) { display: none !important; }
+    html.perm-no-add :is(#addProductBtn, #addPendingBtn, #addStaffBtn, #addVehicleBtn, #addStockBtn, #addInvoiceBtn, #rgAdd, #remNewBtn, #notepadNewBtn, #srSave, #cashSaveBtn, #tpNew) { display: none !important; }
     html.perm-no-addedit :is(#tpSave, #notepadSaveBtn) { display: none !important; }
     html.perm-no-edit :is(.row-edit-btn, #editStaffBtn, #updateStockBtn, #bulkStockBtn, .ct-icon-btn[data-act="edit"]) { display: none !important; }
     html.perm-no-edit .sr-recv-edit { pointer-events: none; opacity: 0.6; }
@@ -5342,6 +5373,33 @@
     </div>
   </div>
 
+  <div class="window window-pending" id="pendingWindow">
+    <div class="title-bar" id="pdTitleBar">
+      <div class="title-text"><span>📦</span> Pending Order</div>
+      <div class="caption-buttons">
+        <div class="caption-btn minimize" data-minimize="pendingWindow" title="Minimize">_</div>
+        <div class="caption-btn maximize" data-maximize="pendingWindow" title="Maximize">□</div>
+        <div class="caption-btn close" data-close="pendingWindow" title="Close (remove from taskbar)">✕</div>
+      </div>
+    </div>
+    <div class="window-content pd-content">
+      <div class="pd-tools">
+        <div class="input-wrap pd-search"><input type="text" id="pdSearch" placeholder="🔍 Search product…" autocomplete="off" spellcheck="false"></div>
+        <button class="aero-btn primary" id="addPendingBtn" type="button"><span>➕</span> Add</button>
+        <button class="aero-btn" id="pdPrintBtn" type="button"><span>🖨️</span> Print</button>
+      </div>
+      <div class="sr-chips" id="pdChips"></div>
+      <div class="pd-msg" id="pdMsg"></div>
+      <div class="pd-tablewrap">
+        <table class="pd-table">
+          <thead><tr><th style="width:46px;">Sl.No</th><th>Product</th><th style="width:72px;">Needed</th><th style="width:78px;">Sent</th><th style="width:76px;">Pending</th><th style="width:78px;"></th></tr></thead>
+          <tbody id="pdBody"></tbody>
+          <tfoot id="pdFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="window window-trip" id="tripWindow">
     <div class="title-bar" id="tripTitleBar">
       <div class="title-text"><span>🗒️</span> Trip Sheet</div>
@@ -5555,6 +5613,10 @@
       <span class="tb-icon">📋</span>
       <span class="tb-label">Stock List</span>
     </div>
+    <div class="taskbar-item" id="taskbarPending" data-restore="pendingWindow" style="display:none;">
+      <span class="tb-icon">📦</span>
+      <span class="tb-label">Pending Order</span>
+    </div>
     <div class="taskbar-item" id="taskbarSalesReturn" data-restore="salesReturnWindow" style="display:none;">
       <span class="tb-icon">↩️</span>
       <span class="tb-label">Sales Return</span>
@@ -5653,6 +5715,7 @@
     <button type="button" data-mtab="priceWindow"><span class="mn-icon">💰</span><span>Price List</span></button>
     <button type="button" data-mtab="stockWindow"><span class="mn-icon">📋</span><span>Stock List</span></button>
     <button type="button" data-mtab="salesReturnWindow"><span class="mn-icon">↩️</span><span>Return</span></button>
+    <button type="button" data-mtab="pendingWindow"><span class="mn-icon">📦</span><span>Pending</span></button>
     <button type="button" data-mtab="loadWindow"><span class="mn-icon">🚚</span><span>Load Calc</span></button>
     <button type="button" data-mtab="calcWindow"><span class="mn-icon">📦</span><span>Packing Calc</span></button>
     <button type="button" data-mtab="contactWindow"><span class="mn-icon">📇</span><span>Contacts</span></button>
@@ -7233,6 +7296,8 @@
       makeDraggable(tripWindow, document.getElementById('tripTitleBar'));
       const salesReturnWindow = document.getElementById('salesReturnWindow');
       makeDraggable(salesReturnWindow, document.getElementById('srTitleBar'));
+      const pendingWindow = document.getElementById('pendingWindow');
+      makeDraggable(pendingWindow, document.getElementById('pdTitleBar'));
       makeDraggable(priceWindow, priceTitleBar);
       makeDraggable(loadWindow, loadTitleBar);
       makeDraggable(cashWindow, cashTitleBar);
@@ -7242,7 +7307,7 @@
       makeDraggable(settingsWindow, settingsTitleBar);
       makeDraggable(stockWindow, stockTitleBar);
 
-      [calcWindow, numberWordWindow, priceWindow, loadWindow, cashWindow, notepadWindow, vehicleWindow, invoiceWindow, stockWindow, settingsWindow, rateWindow, reminderWindow, contactWindow, tripWindow, salesReturnWindow].forEach(addResizeHandles);
+      [calcWindow, numberWordWindow, priceWindow, loadWindow, cashWindow, notepadWindow, vehicleWindow, invoiceWindow, stockWindow, settingsWindow, rateWindow, reminderWindow, contactWindow, tripWindow, salesReturnWindow, pendingWindow].forEach(addResizeHandles);
 
       calcWindow.addEventListener('mousedown', () => bringToFront(calcWindow));
       numberWordWindow.addEventListener('mousedown', () => bringToFront(numberWordWindow));
@@ -7251,6 +7316,7 @@
       contactWindow.addEventListener('mousedown', () => bringToFront(contactWindow));
       tripWindow.addEventListener('mousedown', () => bringToFront(tripWindow));
       salesReturnWindow.addEventListener('mousedown', () => bringToFront(salesReturnWindow));
+      pendingWindow.addEventListener('mousedown', () => bringToFront(pendingWindow));
       priceWindow.addEventListener('mousedown', () => bringToFront(priceWindow));
       loadWindow.addEventListener('mousedown', () => bringToFront(loadWindow));
       cashWindow.addEventListener('mousedown', () => bringToFront(cashWindow));
@@ -7283,6 +7349,7 @@
         contactWindow: { minimized: false, maximized: false, origRect: null },
         tripWindow: { minimized: false, maximized: false, origRect: null },
         salesReturnWindow: { minimized: false, maximized: false, origRect: null },
+        pendingWindow: { minimized: false, maximized: false, origRect: null },
         priceWindow: { minimized: false, maximized: false, origRect: null },
         loadWindow: { minimized: false, maximized: false, origRect: null },
         cashWindow: { minimized: false, maximized: false, origRect: null },
@@ -10083,6 +10150,189 @@
         updateCount();
       }
       srSetup();
+      // ==================== PENDING ORDER WINDOW ====================
+      // Sl.No · Product · Needed · Sent · Pending (= Needed − Sent). Saved in the Supabase table 'pending_orders'.
+      function pdSetup() {
+        const win = document.getElementById('pendingWindow');
+        const $ = (id) => document.getElementById(id);
+        const bodyEl = $('pdBody'), footEl = $('pdFoot'), msgEl = $('pdMsg'), searchEl = $('pdSearch'), chipsEl = $('pdChips');
+        const CACHE = 'pending_orders_cache';
+        let items = [], filter = 'PENDING', query = '';
+        try { items = JSON.parse(localStorage.getItem(CACHE) || '[]'); } catch (e) { items = []; }
+        const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify(items)); } catch (e) {} };
+        const setMsg = (text, kind) => { msgEl.textContent = text || ''; msgEl.className = 'pd-msg' + (kind ? ' ' + kind : ''); };
+        const pendOf = (x) => Math.max(0, (Number(x.needed) || 0) - (Number(x.sent) || 0));
+        const fromRow = (r) => ({ id: String(r.id), product: r.product || '', needed: Number(r.needed) || 0, sent: Number(r.sent) || 0 });
+        const dbHint = (err) => {
+          const m = (err && (err.message || err.details)) || 'Unknown error';
+          return (err && (err.code === '42P01' || err.code === 'PGRST205' || /pending_orders/i.test(m) && /not|exist|find/i.test(m)))
+            ? 'Table "pending_orders" is missing — create it in Supabase first (SQL editor).' : m;
+        };
+        async function fetchItems() {
+          try {
+            const res = await withTimeout(supabase.from('pending_orders').select('*').order('created_at', { ascending: true }), 6000);
+            if (!res || res.error) throw (res && res.error) || new Error('Timed out');
+            items = (res.data || []).map(fromRow); saveCache();
+            return { ok: true };
+          } catch (err) { return { ok: false, error: err }; }
+        }
+        const shown = () => {
+          const q = query.trim().toLowerCase();
+          return items.filter(x => (!q || x.product.toLowerCase().includes(q)) &&
+            (filter === 'ALL' || (filter === 'PENDING' ? pendOf(x) > 0 : pendOf(x) === 0)));
+        };
+        const stCell = (x) => { const p = pendOf(x); return p > 0 ? `<span class="sr-st pending">${p}</span>` : '<span class="sr-st received">✓ Done</span>'; };
+        function renderFoot(list) {
+          let n = 0, s = 0, p = 0; list.forEach(x => { n += x.needed; s += x.sent; p += pendOf(x); });
+          footEl.innerHTML = list.length ? `<tr class="pd-total"><td></td><td style="text-align:right;">Total</td><td class="pd-c">${n}</td><td class="pd-c">${s}</td><td class="pd-c">${p}</td><td></td></tr>` : '';
+        }
+        function render() {
+          const open = items.filter(x => pendOf(x) > 0).length;
+          chipsEl.innerHTML = [['PENDING', `Pending (${open})`], ['DONE', `Done (${items.length - open})`], ['ALL', `All (${items.length})`]]
+            .map(([k, t]) => `<button type="button" class="sr-chip${filter === k ? ' active' : ''}" data-f="${k}">${t}</button>`).join('');
+          const list = shown();
+          if (!list.length) {
+            bodyEl.innerHTML = `<tr><td colspan="6"><div class="sr-empty">${items.length ? '🔍 Nothing matches' : '📦 No orders yet — tap ➕ Add'}</div></td></tr>`;
+          } else {
+            bodyEl.innerHTML = list.map((x, i) => `<tr data-id="${escapeHtml(x.id)}">
+              <td class="pd-c">${i + 1}</td>
+              <td class="pd-prod">${escapeHtml(x.product)}</td>
+              <td class="pd-c">${x.needed}</td>
+              <td class="pd-c"><input type="number" class="pd-sent-input" inputmode="numeric" min="0" max="${x.needed}" step="1" value="${x.sent}"></td>
+              <td class="pd-c pd-pend">${stCell(x)}</td>
+              <td class="pd-act"><button class="aero-btn row-edit-btn" type="button" title="Edit">✎</button><button class="aero-btn danger row-delete-btn" type="button" title="Delete">🗑️</button></td>
+            </tr>`).join('');
+          }
+          renderFoot(list);
+        }
+        chipsEl.addEventListener('click', (e) => { const c = e.target.closest('.sr-chip'); if (!c) return; filter = c.dataset.f; render(); });
+        searchEl.addEventListener('input', () => { query = searchEl.value; render(); });
+
+        // quick update of "Sent" straight in the table
+        bodyEl.addEventListener('change', async (e) => {
+          const inp = e.target.closest('.pd-sent-input'); if (!inp) return;
+          const tr = inp.closest('tr'), x = items.find(i => i.id === tr.dataset.id); if (!x) return;
+          const prev = x.sent, v = inp.value.trim() === '' ? 0 : Number(inp.value);
+          if (!Number.isInteger(v) || v < 0 || v > x.needed) { inp.value = prev; setMsg(`⚠️ Sent must be a whole number from 0 to ${x.needed}.`, 'err'); return; }
+          x.sent = v;
+          tr.querySelector('.pd-pend').innerHTML = stCell(x); renderFoot(shown());
+          try {
+            const { error } = await supabase.from('pending_orders').update({ sent: v }).eq('id', x.id);
+            if (error) throw error;
+            saveCache(); setMsg('✅ Sent updated.', 'ok');
+          } catch (err) {
+            x.sent = prev; inp.value = prev; tr.querySelector('.pd-pend').innerHTML = stCell(x); renderFoot(shown());
+            setMsg('❌ Failed to update: ' + dbHint(err), 'err');
+          }
+        });
+        bodyEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('pd-sent-input')) e.target.blur(); });
+
+        // ----- add / edit -----
+        const stockLabels = () => stockItems.map(i => i.name.toUpperCase() + (i.size ? ` – ${formatQty(i.size)} ${i.sizeUnit}` : ''));
+        function openForm(id) {
+          const x = id ? items.find(i => i.id === id) : null, isEdit = !!x;
+          const html = `
+            <div class="modal-error" id="pdError"></div>
+            <div class="modal-field"><label>Product</label><div class="input-wrap"><input type="text" id="pdProduct" placeholder="Type or pick from stock…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="text-transform:uppercase;" value="${isEdit ? escapeHtml(x.product) : ''}"></div><div class="sr-sugg" id="pdSugg"></div></div>
+            <div style="display:flex; gap:10px;">
+              <div class="modal-field" style="flex:1;"><label>Needed</label><div class="input-wrap"><input type="number" id="pdNeeded" inputmode="numeric" min="1" step="1" placeholder="0" value="${isEdit ? x.needed : ''}"></div></div>
+              <div class="modal-field" style="flex:1;"><label>Sent</label><div class="input-wrap"><input type="number" id="pdSent" inputmode="numeric" min="0" step="1" placeholder="0" value="${isEdit ? x.sent : ''}"></div></div>
+              <div class="modal-field" style="flex:1;"><label>Pending</label><div class="input-wrap"><input type="text" id="pdPendShow" readonly tabindex="-1" value="0" style="font-weight:800; background:#eef3fb;"></div></div>
+            </div>
+            <div class="modal-actions">
+              <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
+              <button class="aero-btn primary" id="modalSaveBtn" type="button">${isEdit ? '💾 Save' : '➕ Add'}</button>
+            </div>`;
+          const overlay = openModal(win, isEdit ? '✎ Edit Order' : '📦 Add Order', html, async (content) => {
+            const err = content.querySelector('#pdError'), btn = content.querySelector('#modalSaveBtn');
+            const fail = (m, el) => { err.textContent = m; err.classList.add('show'); if (el) el.focus(); return false; };
+            err.classList.remove('show');
+            const product = content.querySelector('#pdProduct').value.trim().toUpperCase();
+            const nRaw = content.querySelector('#pdNeeded').value.trim(), sRaw = content.querySelector('#pdSent').value.trim();
+            const needed = Number(nRaw), sent = sRaw === '' ? 0 : Number(sRaw);
+            if (!product) return fail('⚠️ Enter the product.', content.querySelector('#pdProduct'));
+            if (!Number.isInteger(needed) || needed <= 0) return fail('⚠️ Needed must be a whole number above 0.', content.querySelector('#pdNeeded'));
+            if (!Number.isInteger(sent) || sent < 0 || sent > needed) return fail('⚠️ Sent must be a whole number from 0 up to Needed.', content.querySelector('#pdSent'));
+            btn.disabled = true; btn.textContent = '⏳ Saving…';
+            try {
+              if (isEdit) {
+                const { error } = await supabase.from('pending_orders').update({ product, needed, sent }).eq('id', x.id);
+                if (error) throw error;
+                Object.assign(x, { product, needed, sent });
+              } else {
+                const { data, error } = await supabase.from('pending_orders').insert([{ product, needed, sent }]).select().single();
+                if (error) throw error;
+                items.push(fromRow(data));
+              }
+              saveCache(); render(); setMsg(isEdit ? '✅ Order updated.' : '✅ Order added.', 'ok');
+              return true;
+            } catch (e) {
+              btn.disabled = false; btn.textContent = isEdit ? '💾 Save' : '➕ Add';
+              return fail('❌ ' + dbHint(e));
+            }
+          });
+          const q = (sel) => overlay.querySelector(sel);
+          const prodEl = q('#pdProduct'), needEl = q('#pdNeeded'), sentEl = q('#pdSent'), pendEl = q('#pdPendShow'), sugg = q('#pdSugg');
+          const calc = () => { const n = Number(needEl.value) || 0, s = Number(sentEl.value) || 0; pendEl.value = Math.max(0, n - s); };
+          const showSugg = () => {
+            const toks = prodEl.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            const vals = stockLabels().filter(l => { const ll = l.toLowerCase(); return toks.every(t => ll.includes(t)) && ll !== prodEl.value.trim().toLowerCase(); }).slice(0, 10);
+            sugg.innerHTML = vals.map(v => `<div class="sr-sugg-item" data-v="${escapeHtml(v)}">${escapeHtml(v)}</div>`).join('');
+            sugg.style.display = vals.length ? 'block' : 'none';
+          };
+          prodEl.addEventListener('input', showSugg); prodEl.addEventListener('focus', showSugg);
+          sugg.addEventListener('click', (e) => { const it = e.target.closest('.sr-sugg-item'); if (!it) return; prodEl.value = it.dataset.v; sugg.style.display = 'none'; needEl.focus(); });
+          overlay.addEventListener('click', (e) => { if (!e.target.closest('#pdProduct, #pdSugg')) sugg.style.display = 'none'; });
+          needEl.addEventListener('input', calc); sentEl.addEventListener('input', calc); calc();
+          setTimeout(() => prodEl.focus(), 60);
+        }
+        $('addPendingBtn').addEventListener('click', () => openForm(null));
+        bodyEl.addEventListener('click', async (e) => {
+          const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+          const x = items.find(i => i.id === tr.dataset.id); if (!x) return;
+          if (e.target.closest('.row-edit-btn')) { openForm(x.id); return; }
+          if (e.target.closest('.row-delete-btn')) {
+            const ok = await showConfirm({ title: '🗑️ Delete order', message: `Delete <b>${escapeHtml(x.product)}</b> from the pending orders?`, confirmLabel: 'Yes, Delete', type: 'danger', icon: '🗑️', parentWindow: win });
+            if (!ok) return;
+            try {
+              const { error } = await supabase.from('pending_orders').delete().eq('id', x.id);
+              if (error) throw error;
+              items = items.filter(i => i.id !== x.id); saveCache(); render(); setMsg('🗑️ Order deleted.', 'ok');
+            } catch (err) { setMsg('❌ Failed to delete: ' + dbHint(err), 'err'); }
+          }
+        });
+
+        // ----- print -----
+        $('pdPrintBtn').addEventListener('click', () => {
+          const list = shown();
+          if (!list.length) { setMsg('⚠️ Nothing to print.', 'err'); return; }
+          const w = window.open('', '_blank');
+          if (!w) { setMsg('⚠️ Allow pop-ups to print.', 'err'); return; }
+          let n = 0, s = 0, p = 0; list.forEach(x => { n += x.needed; s += x.sent; p += pendOf(x); });
+          const dateStr = new Date().toLocaleDateString('en-GB');
+          const rows = list.map((x, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${escapeHtml(x.product)}</td><td style="text-align:center;">${x.needed}</td><td style="text-align:center;">${x.sent}</td><td style="text-align:center;font-weight:700;">${pendOf(x)}</td></tr>`).join('');
+          w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pending Order</title><style>
+            body{font-family:Arial,Helvetica,sans-serif;margin:18px;color:#111} h3{margin:10px 0 6px}
+            table{border-collapse:collapse;width:100%;font-size:13px} th,td{border:1px solid #444;padding:5px 8px} th{background:#e8eef8}
+            tfoot td{font-weight:700;background:#f3f3f3} .print-btn{margin-bottom:10px;padding:6px 14px;font-size:14px} @media print{.print-btn{display:none}}
+          </style></head><body><button class="print-btn" onclick="window.print()">🖨️ Print</button>${getCompanySettingsHeaderHTML(true)}
+          <h3>Pending Order — ${dateStr}</h3>
+          <table><thead><tr><th style="width:50px">Sl.No</th><th>Product</th><th style="width:80px">Needed</th><th style="width:80px">Sent</th><th style="width:80px">Pending</th></tr></thead><tbody>${rows}</tbody>
+          <tfoot><tr><td></td><td style="text-align:right;">Total</td><td style="text-align:center;">${n}</td><td style="text-align:center;">${s}</td><td style="text-align:center;">${p}</td></tr></tfoot></table></body></html>`);
+          w.document.close();
+        });
+
+        window.pdOnOpen = async () => {
+          render();
+          const r = await fetchItems();
+          render();
+          if (!r.ok) setMsg('⚠️ Could not load from the database: ' + dbHint(r.error) + ' (showing the last copy on this device)', 'err');
+          else setMsg('');
+        };
+        render();
+      }
+      pdSetup();
+
       function openSalesReturnWindow() {
         if (window.kcstBlocked.has('salesReturnWindow')) { try { showToast('🔒 This window has been turned off by the admin', 'warning'); } catch (e) {} return; }
         if (document.documentElement.classList.contains('mobile-app')) { mobileShowTab('salesReturnWindow'); if (window.srOnOpen) window.srOnOpen(); }
@@ -11879,7 +12129,8 @@
         { id: 'vehicleWindow', icon: '🚛', name: 'Vehicle Manager', desc: 'Manage fleet & documents' },
         { id: 'invoiceWindow', icon: '🧾', name: 'Invoice', desc: 'Create and manage invoices' },
         { id: 'stockWindow', icon: '📋', name: 'Stock List', desc: 'Track stock levels' },
-        { id: 'salesReturnWindow', icon: '↩️', name: 'Sales Return', desc: 'Add returned items back to stock' },
+        { id: 'salesReturnWindow', icon: '↩️', name: 'Sales Return', desc: 'Record returned items' },
+        { id: 'pendingWindow', icon: '📦', name: 'Pending Order', desc: 'Needed, sent & pending items' },
         { id: 'contactWindow', icon: '📇', name: 'Contacts', desc: 'Call & WhatsApp your contacts' },
         { id: 'tripWindow', icon: '🗒️', name: 'Trip Sheet', desc: 'Daily route, sales & collection sheet' }
       ];
@@ -12064,10 +12315,11 @@
         const tbContact = document.getElementById('taskbarContact');
         const tbTrip = document.getElementById('taskbarTrip');
         const tbSalesReturn = document.getElementById('taskbarSalesReturn');
+        const tbPending = document.getElementById('taskbarPending');
         [
           ['calcWindow', tbCalc], ['numberWordWindow', tbNumberWord], ['priceWindow', tbPrice],
           ['loadWindow', tbLoad], ['cashWindow', tbCash], ['notepadWindow', tbNotepad],
-          ['vehicleWindow', tbVehicle], ['invoiceWindow', tbInvoice], ['stockWindow', tbStock], ['settingsWindow', tbSettings], ['rateWindow', tbRate], ['reminderWindow', tbReminder], ['contactWindow', tbContact], ['tripWindow', tbTrip], ['salesReturnWindow', tbSalesReturn]
+          ['vehicleWindow', tbVehicle], ['invoiceWindow', tbInvoice], ['stockWindow', tbStock], ['settingsWindow', tbSettings], ['rateWindow', tbRate], ['reminderWindow', tbReminder], ['contactWindow', tbContact], ['tripWindow', tbTrip], ['salesReturnWindow', tbSalesReturn], ['pendingWindow', tbPending]
         ].forEach(([id, tb]) => {
           const state = windowState[id];
           if (tb && tb.style.display !== 'none') {
@@ -12104,6 +12356,7 @@
         if (winId === 'reminderWindow') { renderReminders(); }
         if (winId === 'tripWindow' && window.tpOnOpen) window.tpOnOpen();
         if (winId === 'salesReturnWindow' && window.srOnOpen) window.srOnOpen();
+        if (winId === 'pendingWindow' && window.pdOnOpen) window.pdOnOpen();
         if (winId === 'numberWordWindow') {
           initReceiptSuggest();
           renderReceiptVoucher();
@@ -12118,12 +12371,12 @@
         ['cashWindow', '💵', 'Cash Collection'], ['vehicleWindow', '🚛', 'Vehicle Manager'], ['invoiceWindow', '🧾', 'Invoice'],
         ['stockWindow', '📋', 'Stock List'], ['salesReturnWindow', '↩️', 'Sales Return'], ['contactWindow', '📇', 'Contacts'],
         ['tripWindow', '🗒️', 'Trip Sheet'], ['numberWordWindow', '🧾', 'Receipt Voucher'], ['notepadWindow', '📝', 'Notepad'],
-        ['rateWindow', '🧮', 'Rate Calculator'], ['reminderWindow', '🔔', 'Reminders']
+        ['rateWindow', '🧮', 'Rate Calculator'], ['reminderWindow', '🔔', 'Reminders'], ['settingsWindow', '⚙️', 'Settings'], ['pendingWindow', '📦', 'Pending Order']
       ];
       (function () {
         const blocked = window.kcstBlocked;
-        const RIGHT = { startNumberWord: 'numberWordWindow', startNotepad: 'notepadWindow', startRate: 'rateWindow', startReminder: 'reminderWindow' };
-        let curKey = null;
+        const RIGHT = { startNumberWord: 'numberWordWindow', startNotepad: 'notepadWindow', startRate: 'rateWindow', startReminder: 'reminderWindow', startSettings: 'settingsWindow' };
+        let curKey = null, curUser = null;
         // ----- Add / Edit / Delete switches -----
         const MSG = { add: '🔒 Adding is turned off by the admin', edit: '🔒 Editing is turned off by the admin', del: '🔒 Deleting is turned off by the admin' };
         function setPerm(actions, key) {
@@ -12159,6 +12412,10 @@
           if (m === 'upsert') return (P.add || P.edit) ? null : MSG.add;
           return null;
         }
+        // ----- separate settings for each user: these keys are stored as "<key>@u_<user>" (falls back to the shared value until the user saves their own) -----
+        const PERSONAL = new Set(['ui_theme', 'wallpaper', 'wallpaper_uploads', 'wallpaper_mode', 'user_profile', 'reminders', 'ui_taskbar_autohide']);
+        const sfx = () => window.kcstSepKey ? '@u_' + window.kcstSepKey : '';
+        const mapRow = (row) => (row && PERSONAL.has(row.setting_key) && sfx()) ? { ...row, setting_key: row.setting_key + sfx() } : row;
         function installGuard() {
           const sb = window.supabase;
           if (!sb || sb.__kcstGuard) return;
@@ -12171,11 +12428,42 @@
               qb[m] = function (...args) {
                 const why = denied(table, m, args);
                 if (why) { say(why); return blockedQuery(why); }
+                if (table === 'app_settings' && (m === 'insert' || m === 'upsert') && sfx()) {
+                  args = [Array.isArray(args[0]) ? args[0].map(mapRow) : mapRow(args[0]), ...args.slice(1)];
+                }
                 return o.apply(this, args);
               };
             });
+            if (table === 'app_settings' && typeof qb.select === 'function') {
+              const oSel = qb.select;
+              qb.select = function (...sa) {
+                const sel = oSel.apply(this, sa), oEq = sel.eq;
+                sel.eq = function (col, val) {
+                  if (col === 'setting_key' && PERSONAL.has(val) && sfx()) {
+                    const b = oEq.call(this, col, val + sfx()), oMs = b.maybeSingle;
+                    b.maybeSingle = function () {
+                      return Promise.resolve(oMs.apply(this)).then(r => (r && !r.error && !r.data)
+                        ? origFrom('app_settings').select(...sa).eq('setting_key', val).maybeSingle() : r);
+                    };
+                    return b;
+                  }
+                  return oEq.call(this, col, val);
+                };
+                return sel;
+              };
+            }
             return qb;
           };
+        }
+        // re-read this user's own settings after sign-in (the desktop loads before anyone is signed in)
+        async function refreshPersonal() {
+          const jobs = [() => loadTheme(), () => loadUserProfile(), () => loadReminders(), () => loadUploadedWallpapers(), () => loadWallpaper(), () => window.kcstReloadTb && window.kcstReloadTb()];
+          for (const j of jobs) { try { await j(); } catch (e) {} }
+        }
+        function applySep(cfg) {
+          const on = !cfg || cfg.separateSettings !== false;
+          const want = (on && curUser) ? curUser : null;
+          if (want !== window.kcstSepKey) { window.kcstSepKey = want; refreshPersonal(); }
         }
         installGuard(); window.addEventListener('supabase-ready', installGuard);
         function apply() {
@@ -12197,23 +12485,27 @@
             if (act && blocked.has(act.dataset.mtab)) mobileShowTab(act.dataset.mtab);
           }
         }
-        async function load(key) {
-          curKey = key; installGuard();
-          if (!key) { blocked.clear(); setPerm(null); apply(); return; }
+        async function load(key, ukey) {
+          curKey = key; if (ukey !== undefined) curUser = ukey;
+          installGuard();
+          if (!key) { blocked.clear(); setPerm(null); apply(); }
           let cfg = null;
           try {
             const r = await withTimeout(supabase.from('app_settings').select('setting_value').eq('setting_key', 'window_access').maybeSingle(), 6000);
             if (r && !r.error) { cfg = r.data && r.data.setting_value ? JSON.parse(r.data.setting_value) : {}; try { localStorage.setItem('window_access_cache', JSON.stringify(cfg)); } catch (e) {} }
           } catch (e) {}
           if (!cfg) { try { cfg = JSON.parse(localStorage.getItem('window_access_cache') || 'null'); } catch (e) {} }
-          if (!cfg) return;                                   // nothing known (offline, first time) — leave as is
-          const off = new Set([...(cfg.all || []), ...((cfg.users || {})[key] || [])]);
-          blocked.clear(); off.forEach(id => blocked.add(id)); setPerm(cfg.actions, key); apply();
+          if (!cfg) { applySep(null); return; }               // nothing known (offline, first time) — leave the rest as is
+          if (key) {
+            const off = new Set([...(cfg.all || []), ...((cfg.users || {})[key] || [])]);
+            blocked.clear(); off.forEach(id => blocked.add(id)); setPerm(cfg.actions, key); apply();
+          }
+          applySep(cfg);
         }
         window.kcstAccess = { load, apply };
         // pick up admin changes without a new sign-in
-        setInterval(() => { if (curKey) load(curKey); }, 60000);
-        document.addEventListener('visibilitychange', () => { if (curKey && document.visibilityState === 'visible') load(curKey); });
+        setInterval(() => { if (curUser) load(curKey); }, 60000);
+        document.addEventListener('visibilitychange', () => { if (curUser && document.visibilityState === 'visible') load(curKey); });
       })();
 
       document.querySelectorAll('.caption-btn.minimize').forEach(btn => {
@@ -12796,7 +13088,7 @@
         let cached = null;
         try { cached = localStorage.getItem(TB_CACHE); } catch (e) {}
         apply(cached === '1');
-        (async () => {
+        const loadTbSetting = async () => {
           try {
             const r = await withTimeout(supabase.from('app_settings').select('setting_value').eq('setting_key', TB_KEY).maybeSingle(), 4000);
             const v = r && r.data && r.data.setting_value;
@@ -12805,7 +13097,8 @@
               apply(v === '1');
             }
           } catch (err) { console.warn('Could not load taskbar setting:', err && err.message); }
-        })();
+        };
+        loadTbSetting(); window.kcstReloadTb = loadTbSetting;
       })();
 
       // ==================== CLOCK FLYOUT (calendar popup from the taskbar clock) ====================
@@ -12987,7 +13280,7 @@
           const nv = $('stNavUsers'); if (nv) nv.style.display = user.role === 'admin' ? '' : 'none';
           if ($('stWhoName')) { $('stWhoName').textContent = user.u; $('stWhoRole').textContent = user.role; $('stWhoAv').textContent = /^\d+$/.test(user.u) ? '📱' : user.u.charAt(0).toUpperCase(); }
           if (user.role === 'admin') renderUsers();
-          if (window.kcstAccess) window.kcstAccess.load(user.role === 'admin' ? null : keyOf(user.u));
+          if (window.kcstAccess) window.kcstAccess.load(user.role === 'admin' ? null : keyOf(user.u), keyOf(user.u));
         }
 
         function showError() {
@@ -13360,7 +13653,7 @@
           if (r.error) throw r.error;
           let v = {}; try { v = r.data && r.data.setting_value ? JSON.parse(r.data.setting_value) : {}; } catch (e) {}
           const ac = v.actions && typeof v.actions === 'object' ? v.actions : {};
-          return { all: Array.isArray(v.all) ? v.all : [], users: v.users && typeof v.users === 'object' ? v.users : {},
+          return { all: Array.isArray(v.all) ? v.all : [], users: v.users && typeof v.users === 'object' ? v.users : {}, separateSettings: v.separateSettings !== false,
                    actions: { all: Array.isArray(ac.all) ? ac.all : [], users: ac.users && typeof ac.users === 'object' ? ac.users : {} } };
         }
         async function writeAccess(cfg) {
@@ -13402,7 +13695,18 @@
               const forced = !isAll && actAll.has(id), on = !actOwn.has(id) && !forced;
               return `<label class="ap-wcard${on ? '' : ' off'}"><span class="ap-wic">${ic}</span><span class="ap-wnm">${esc(nm)}<small style="color:#6a7898;font-weight:600;">${esc(ds)}</small>${forced ? '<small>Off for all users</small>' : ''}</span><span class="ap-sw"><input type="checkbox" class="ap-atog" data-a="${id}"${on ? ' checked' : ''}${forced ? ' disabled' : ''}><i></i></span></label>`;
             }).join('')}</div>
+            <h3 class="ap-h" style="margin-top:20px;">👤 Personal settings</h3>
+            <div class="ap-wgrid">
+              <label class="ap-wcard${cfg.separateSettings ? '' : ' off'}"><span class="ap-wic">🎛️</span><span class="ap-wnm">Separate settings for each user<small style="color:#6a7898;font-weight:600;">Theme, wallpaper, taskbar, profile &amp; reminders are saved per user</small></span><span class="ap-sw"><input type="checkbox" class="ap-septog"${cfg.separateSettings ? ' checked' : ''}><i></i></span></label>
+            </div>
             <div class="ap-note">${offCount ? offCount + ' window' + (offCount > 1 ? 's are' : ' is') + ' switched off' : 'All windows are enabled'} ${isAll ? 'for every user' : 'for this user'}. Admins always see every window. Changes reach users within a minute (or the next time they sign in). ${users.length ? '' : 'No normal users have registered yet — “All users” still applies to new ones.'}</div>`;
+        }
+        async function setSeparate(on) {
+          try {
+            const cfg = await readAccess(); cfg.separateSettings = on; await writeAccess(cfg);
+            toast(on ? '✅ Each user now has their own settings' : '⛔ All users share the same settings');
+          } catch (e) { toast('⚠️ Could not save: ' + (e.message || e), 'warning'); }
+          viewWindows();
         }
         async function setActions(ids, enabled) {
           try {
@@ -13578,6 +13882,7 @@
           if (e.target.id === 'apWScope') { wScope = e.target.value; viewWindows(); }
           if (e.target.classList.contains('ap-wtog')) setWindows([e.target.dataset.w], e.target.checked);
           if (e.target.classList.contains('ap-atog')) setActions([e.target.dataset.a], e.target.checked);
+          if (e.target.classList.contains('ap-septog')) setSeparate(e.target.checked);
         });
       })();
 
@@ -14187,7 +14492,7 @@ create policy "contacts_open_access" on public.contacts
 
       // ==================== MOBILE APP MODE ====================
       const IS_MOBILE_APP = document.documentElement.classList.contains('mobile-app');
-      const MOBILE_TABS = ['priceWindow', 'stockWindow', 'salesReturnWindow', 'loadWindow', 'calcWindow', 'contactWindow'];
+      const MOBILE_TABS = ['priceWindow', 'stockWindow', 'salesReturnWindow', 'pendingWindow', 'loadWindow', 'calcWindow', 'contactWindow'];
       function mobileShowTab(winId) {
         if (!MOBILE_TABS.includes(winId)) winId = MOBILE_TABS[0];
         if (window.kcstBlocked.has(winId)) winId = MOBILE_TABS.find(id => !window.kcstBlocked.has(id)) || winId;   // switched off by the admin
@@ -14205,6 +14510,7 @@ create policy "contacts_open_access" on public.contacts
         });
         document.querySelectorAll('#mobileNav [data-mtab]').forEach(b => b.classList.toggle('active', b.dataset.mtab === winId));
         try { localStorage.setItem('mobile_last_tab', winId); } catch (e) {}
+        if (winId === 'pendingWindow' && window.pdOnOpen) window.pdOnOpen();
       }
       if (IS_MOBILE_APP) {
         document.querySelectorAll('#mobileNav [data-mtab]').forEach(b => b.addEventListener('click', () => mobileShowTab(b.dataset.mtab)));
@@ -14212,7 +14518,7 @@ create policy "contacts_open_access" on public.contacts
 
       // ==================== INIT ====================
       // Hide all windows BEFORE anything loads — no auto-open
-      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow'].forEach(id => {
+      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow'].forEach(id => {
         const winEl = document.getElementById(id);
         if (winEl) {
           winEl.classList.add('minimized');      // .minimized already hides the window; no inline display:none so it can open at any time
@@ -14247,7 +14553,7 @@ create policy "contacts_open_access" on public.contacts
       calculateCash();
 
       // Keep all windows closed after loading — user must open them via Start Menu
-      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow'].forEach(id => {
+      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow'].forEach(id => {
         const winEl = document.getElementById(id);
         if (winEl) {
           winEl.classList.add('minimized');
