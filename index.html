@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>window.kcstBlocked=new Set();window.kcstPerm={add:true,edit:true,del:true};try{if(sessionStorage.getItem("kcst_auth_token")||localStorage.getItem("kcst_auth_token"))document.documentElement.classList.add("authed");}catch(e){}try{var _t=localStorage.getItem("ui_theme_cache");if(_t==="win7"||_t==="win98"||_t==="xp")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+  <script>window.kcstBlocked=new Set();window.kcstPerm={add:true,edit:true,del:true,stock:false,stockWin:false};document.documentElement.classList.add('perm-no-stock','perm-no-stockwin');try{if(sessionStorage.getItem("kcst_auth_token")||localStorage.getItem("kcst_auth_token"))document.documentElement.classList.add("authed");}catch(e){}try{var _t=localStorage.getItem("ui_theme_cache");if(_t==="win7"||_t==="win98"||_t==="xp")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a3a9c">
@@ -2651,6 +2651,26 @@
     .pd-table .pd-sent-input { width: 56px; text-align: center; font: inherit; font-weight: 800; border: 1px solid #7f9db9; border-radius: 4px; padding: 2px 3px; background: #fff; color: #0a2a7a; }
     .pd-table tfoot td { position: sticky; bottom: 0; background: #e6f0ff; font-weight: 800; border-top: 2px solid #7f9db9; }
     html.perm-no-edit .pd-sent-input { pointer-events: none; opacity: 0.7; }
+    .pd-opt { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 8px 10px; background: #fff; border: 1px solid #d5e0f2; border-radius: 10px; box-shadow: 0 1px 4px rgba(10, 40, 98, 0.06); cursor: pointer; }
+    .pd-opt-ic { flex: none; width: 30px; height: 30px; border-radius: 9px; background: #e7f0ff; display: flex; align-items: center; justify-content: center; }
+    .pd-opt-tx { flex: 1; min-width: 0; }
+    .pd-opt-tx b { display: block; font-size: 0.8rem; color: #0a2862; }
+    .pd-opt-tx small { display: block; font-size: 0.68rem; color: #6d7f9f; line-height: 1.3; }
+    #pendingWindow .sr-sw { position: relative; flex: none; width: 46px; height: 26px; }
+    #pendingWindow .sr-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+    #pendingWindow .sr-sw i { position: absolute; inset: 0; border-radius: 13px; background: #c9cfe0; transition: background 0.15s; }
+    #pendingWindow .sr-sw i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: transform 0.15s; }
+    #pendingWindow .sr-sw input:checked + i { background: #1f9a4d; }
+    #pendingWindow .sr-sw input:checked + i::after { transform: translateX(20px); }
+    #pendingWindow .sr-sw input:disabled { cursor: not-allowed; }
+    #pendingWindow .sr-sw input:disabled + i { opacity: 0.45; }
+    html.mobile-app .pd-opt { padding: 10px 12px; }
+    html.mobile-app .pd-opt-tx b { font-size: 0.92rem; }
+    html.mobile-app .pd-opt-tx small { font-size: 0.76rem; }
+    html.mobile-app #pendingWindow .sr-sw { width: 52px; height: 30px; }
+    html.mobile-app #pendingWindow .sr-sw i { border-radius: 15px; }
+    html.mobile-app #pendingWindow .sr-sw i::after { width: 24px; height: 24px; }
+    html.mobile-app #pendingWindow .sr-sw input:checked + i::after { transform: translateX(22px); }
     html.mobile-app .window-pending .pd-content { padding: 10px 8px 8px; }
     html.mobile-app .pd-tools .aero-btn { min-height: 44px; border-radius: 10px; font-size: 0.95rem; }
     html.mobile-app .pd-tools .pd-search input { height: 44px; border-radius: 10px; }
@@ -3437,6 +3457,101 @@
     html.mobile-app .sr-card li .sr-li-recv { font-size: 0.82rem; }
     html.mobile-app .sr-card li .sr-li-recv input { width: 70px; height: 38px; border-radius: 8px; }
     html.mobile-app .sr-st { font-size: 0.8rem; padding: 5px 12px; min-width: 76px; }
+
+    /* ---------- SALES RETURN: professional skin ---------- */
+    .window-sreturn { width: 620px; height: min(670px, calc(100vh - var(--taskbar-height) - 20px)); }
+    #salesReturnWindow .sr-content { background: linear-gradient(180deg, #f5f8fd 0%, #edf2fa 100%); padding: 14px 16px; }
+    #salesReturnWindow .sr-hero { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #1a4aa8 0%, #2b6ddc 55%, #4a90f0 100%); box-shadow: 0 6px 16px rgba(27, 79, 180, 0.28); }
+    #salesReturnWindow .sr-hero-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+    #salesReturnWindow .sr-hero-t { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.01em; }
+    #salesReturnWindow .sr-hero-s { font-size: 0.74rem; opacity: 0.85; margin-top: 1px; }
+    #salesReturnWindow .sr-hero-kpi { margin-left: auto; text-align: center; background: rgba(255, 255, 255, 0.16); border-radius: 10px; padding: 5px 16px; }
+    #salesReturnWindow .sr-hero-kpi b { display: block; font-size: 1.2rem; line-height: 1.1; }
+    #salesReturnWindow .sr-hero-kpi span { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
+    #salesReturnWindow .sr-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: #e1e9f6; border: 0; border-radius: 12px; overflow: visible; }
+    #salesReturnWindow .sr-tabs .aero-btn { flex: 1; justify-content: center; height: 36px; background: transparent; border: 0; box-shadow: none; text-shadow: none; color: #4a5f86; border-radius: 9px; font-weight: 700; }
+    #salesReturnWindow .sr-tabs .aero-btn.primary { background: #fff; color: #12408f; box-shadow: 0 1px 5px rgba(10, 40, 98, 0.22); }
+    #salesReturnWindow .sr-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    #salesReturnWindow .sr-field label { display: block; margin-bottom: 4px; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #5b6f94; }
+    #salesReturnWindow .sr-field input, #salesReturnWindow .sr-row input { width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px; font: inherit; font-weight: 700; color: #0a2a5a; background: #fff; border: 1px solid #c3d1e8; border-radius: 8px; box-shadow: inset 0 1px 2px rgba(10, 40, 98, 0.06); outline: none; }
+    #salesReturnWindow .sr-field input:focus, #salesReturnWindow .sr-row input:focus { border-color: #3f7ae0; box-shadow: 0 0 0 3px rgba(63, 122, 224, 0.18); }
+    #salesReturnWindow .sr-items { background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.06); overflow: hidden; }
+    #salesReturnWindow .sr-head, #salesReturnWindow .sr-row { grid-template-columns: minmax(0, 1fr) 72px 90px 92px 34px; }
+    #salesReturnWindow .sr-head { margin: 0; padding: 9px 12px; background: #f0f5fd; border-bottom: 1px solid #d5e0f2; font-size: 0.64rem; letter-spacing: 0.07em; text-transform: uppercase; color: #5b6f94; }
+    #salesReturnWindow #srRows { padding: 10px 12px 2px; }
+    #salesReturnWindow .sr-row { gap: 8px; margin-bottom: 8px; }
+    #salesReturnWindow .sr-row .input-wrap { background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 0; }
+    #salesReturnWindow .sr-row .sr-pcs, #salesReturnWindow .sr-row .sr-recv { text-align: center; }
+    #salesReturnWindow .sr-del { width: 34px; height: 34px; padding: 0; background: #fff; border: 1px solid #f0c4c4; color: #c0302f; border-radius: 8px; box-shadow: none; }
+    #salesReturnWindow .sr-del:hover { background: #fdecec; }
+    #salesReturnWindow .sr-addbar { margin: 0; padding: 10px 12px; gap: 8px; border-top: 1px solid #e3ebf7; background: #fafcff; }
+    #salesReturnWindow #srAddRow { height: 34px; padding: 0 14px; border: 1.5px dashed #8fb0e6; background: #f5f9ff; color: #1b4fb4; border-radius: 8px; font-weight: 700; box-shadow: none; }
+    #salesReturnWindow #srExcelBtn { height: 34px; padding: 0 14px; border: 1px solid #9ad3ae; background: #f2fbf5; color: #1a7a3a; border-radius: 8px; font-weight: 700; box-shadow: none; }
+    #salesReturnWindow .sr-note { margin: 8px 4px 0; font-size: 0.7rem; color: #7a8bab; }
+    #salesReturnWindow .sr-foot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; margin-top: 12px; padding: 10px 12px; background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.06); }
+    #salesReturnWindow .sr-foot .sr-msg { grid-column: 1 / -1; margin: 0; }
+    #salesReturnWindow .sr-foot .sr-msg:empty { display: none; }
+    #salesReturnWindow .sr-sum { margin: 0; font-size: 0.9rem; font-weight: 800; color: #12408f; text-align: left; }
+    #salesReturnWindow .sr-sum:empty::before { content: 'No items yet'; color: #8a9bb8; font-weight: 600; }
+    #salesReturnWindow .sr-btns .aero-btn { height: 36px; padding: 0 16px; border-radius: 8px; font-weight: 700; }
+    #salesReturnWindow #srClear { background: #fff; border: 1px solid #c3d1e8; color: #3d5280; box-shadow: none; }
+    #salesReturnWindow #srSave { color: #fff; text-shadow: none; background: linear-gradient(180deg, #3a85ee 0%, #1b4fb4 100%); border: 1px solid #143f94; box-shadow: 0 2px 6px rgba(27, 79, 180, 0.35); }
+    #salesReturnWindow #srSave:disabled { opacity: 0.65; }
+    #salesReturnWindow .sr-chips { gap: 8px; }
+    #salesReturnWindow .sr-chip { border: 1px solid #c9d7ee; background: #fff; color: #27457f; border-radius: 20px; padding: 5px 14px; font-weight: 700; box-shadow: 0 1px 2px rgba(10, 40, 98, 0.06); }
+    #salesReturnWindow .sr-chip.active { color: #fff; background: linear-gradient(180deg, #3a85ee 0%, #1b4fb4 100%); border-color: #143f94; }
+    #salesReturnWindow #srListTotal { display: inline-block; margin: 0 0 10px; padding: 4px 12px; background: #e7f0ff; color: #12408f; border-radius: 8px; font-size: 0.78rem; }
+    #salesReturnWindow #srListTotal:empty { display: none; }
+    #salesReturnWindow .sr-card { background: #fff; border: 1px solid #d5e0f2; border-left: 4px solid #2d6fe0; border-radius: 10px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.07); padding: 10px 14px; margin-bottom: 10px; }
+    #salesReturnWindow .sr-empty { background: #fff; border: 1px dashed #c3d1e8; border-radius: 12px; color: #7a8bab; }
+    /* phone */
+    html.mobile-app #salesReturnWindow .sr-content { padding: 10px 10px 0; }
+    html.mobile-app #salesReturnWindow .sr-hero { padding: 10px 12px; margin-bottom: 10px; }
+    html.mobile-app #salesReturnWindow .sr-hero-s { display: none; }
+    html.mobile-app #salesReturnWindow .sr-hero-ic { width: 38px; height: 38px; }
+    html.mobile-app #salesReturnWindow .sr-hero-kpi { padding: 4px 14px; }
+    html.mobile-app #salesReturnWindow .sr-tabs { margin-bottom: 12px; }
+    html.mobile-app #salesReturnWindow .sr-tabs .aero-btn { height: 44px; font-size: 0.95rem; border-radius: 9px; }
+    html.mobile-app #salesReturnWindow .sr-field input { height: 46px; border-radius: 10px; }
+    html.mobile-app #salesReturnWindow .sr-items { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+    html.mobile-app #salesReturnWindow #srRows { padding: 0; }
+    html.mobile-app #salesReturnWindow .sr-row { grid-template-columns: minmax(0, 1fr) 46px; padding: 10px; margin-bottom: 10px; background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; box-shadow: 0 1px 4px rgba(10, 40, 98, 0.08); }
+    html.mobile-app #salesReturnWindow .sr-row .sr-prod { grid-column: 1 / -1; }
+    html.mobile-app #salesReturnWindow .sr-row input { height: 46px; border-radius: 10px; }
+    html.mobile-app #salesReturnWindow .sr-del { width: 46px; height: 46px; border-radius: 10px; }
+    html.mobile-app #salesReturnWindow .sr-addbar { padding: 0; border: 0; background: transparent; }
+    html.mobile-app #salesReturnWindow .sr-addbar .aero-btn { flex: 1; height: 46px; border-radius: 10px; }
+    html.mobile-app #salesReturnWindow .sr-foot { position: sticky; bottom: 0; z-index: 5; grid-template-columns: 1fr; margin: 10px -10px 0; padding: 8px 10px 10px; border: 0; border-top: 1px solid #c3d1e8; border-radius: 0; background: #f4f7fc; box-shadow: 0 -4px 10px rgba(10, 40, 98, 0.15); }
+    html.mobile-app #salesReturnWindow .sr-sum { text-align: center; font-size: 1rem; }
+    html.mobile-app #salesReturnWindow .sr-btns { display: flex; gap: 8px; }
+    html.mobile-app #salesReturnWindow .sr-btns .aero-btn { height: 50px; border-radius: 10px; font-size: 1rem; }
+    html.mobile-app #salesReturnWindow #srClear { flex: 1; }
+    html.mobile-app #salesReturnWindow #srSave { flex: 2; }
+    html.mobile-app #salesReturnWindow.sr-kb .sr-foot { display: none; }
+    #salesReturnWindow .sr-opt { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.06); cursor: pointer; }
+    #salesReturnWindow .sr-opt-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #e7f0ff; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; }
+    #salesReturnWindow .sr-opt-tx { flex: 1; min-width: 0; }
+    #salesReturnWindow .sr-opt-tx b { display: block; font-size: 0.84rem; color: #0a2862; }
+    #salesReturnWindow .sr-opt-tx small { display: block; font-size: 0.7rem; color: #6d7f9f; margin-top: 1px; line-height: 1.3; }
+    #salesReturnWindow .sr-sw { position: relative; flex: none; width: 46px; height: 26px; }
+    #salesReturnWindow .sr-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+    #salesReturnWindow .sr-sw i { position: absolute; inset: 0; border-radius: 13px; background: #c9cfe0; transition: background 0.15s; }
+    #salesReturnWindow .sr-sw i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: transform 0.15s; }
+    #salesReturnWindow .sr-sw input:checked + i { background: #1f9a4d; }
+    #salesReturnWindow .sr-sw input:checked + i::after { transform: translateX(20px); }
+    #salesReturnWindow .sr-sw input:disabled { cursor: not-allowed; }
+    #salesReturnWindow .sr-sw input:disabled + i { opacity: 0.45; }
+    #salesReturnWindow .sr-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: #dff5e3; color: #1a7a2a; border: 1px solid #94d6a1; font-size: 0.66rem; font-weight: 800; vertical-align: middle; }
+    #salesReturnWindow .sr-row .sr-item { text-align: left; }
+    #salesReturnWindow .sr-head, #salesReturnWindow .sr-row { grid-template-columns: minmax(0, 1fr) 64px 80px 86px 32px; }
+    #salesReturnWindow .sr-del { width: 32px; height: 32px; }
+    html.mobile-app #salesReturnWindow .sr-opt { margin-top: 10px; padding: 12px; }
+    html.mobile-app #salesReturnWindow .sr-opt-tx b { font-size: 0.95rem; }
+    html.mobile-app #salesReturnWindow .sr-opt-tx small { font-size: 0.78rem; }
+    html.mobile-app #salesReturnWindow .sr-sw { width: 52px; height: 30px; }
+    html.mobile-app #salesReturnWindow .sr-sw i { border-radius: 15px; }
+    html.mobile-app #salesReturnWindow .sr-sw i::after { width: 24px; height: 24px; }
+    html.mobile-app #salesReturnWindow .sr-sw input:checked + i::after { transform: translateX(22px); }
     /* bottom tab bar */
     html.mobile-app #mobileNav {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
@@ -3640,7 +3755,8 @@
     /* ---------- admin switched off Add / Edit / Delete for this user ---------- */
     html.perm-no-add :is(#addProductBtn, #addPendingBtn, #addStaffBtn, #addVehicleBtn, #addStockBtn, #addInvoiceBtn, #rgAdd, #remNewBtn, #notepadNewBtn, #srSave, #cashSaveBtn, #tpNew) { display: none !important; }
     html.perm-no-addedit :is(#tpSave, #notepadSaveBtn) { display: none !important; }
-    html.perm-no-edit :is(.row-edit-btn, #editStaffBtn, #updateStockBtn, #bulkStockBtn, .ct-icon-btn[data-act="edit"]) { display: none !important; }
+    html.perm-no-edit :is(.row-edit-btn, #editStaffBtn, .ct-icon-btn[data-act="edit"]) { display: none !important; }
+    html.perm-no-stockwin :is(#updateStockBtn, #bulkStockBtn, .row-stock-btn, .window-stock .row-edit-btn) { display: none !important; }
     html.perm-no-edit .sr-recv-edit { pointer-events: none; opacity: 0.6; }
     html.perm-no-del :is(.row-delete-btn, .note-del-btn, .rv-i-del, #deleteStaffBtn, #clearAllBtn, #clearAllVehiclesBtn, #clearAllStockBtn, #clearAllInvoicesBtn, #notepadDeleteBtn, .sr-card-del, .ct-icon-btn[data-act="del"], #rvClearAll, #remClearDone) { display: none !important; }
     html.perm-no-del #stockMenuPanel .stock-menu-sep { display: none; }
@@ -5352,18 +5468,32 @@
       </div>
     </div>
     <div class="window-content sr-content">
+      <div class="sr-hero">
+        <div class="sr-hero-ic">↩️</div>
+        <div class="sr-hero-tx"><div class="sr-hero-t">Sales Return</div><div class="sr-hero-s">Record returned items list by list</div></div>
+        <div class="sr-hero-kpi"><b id="srKpiCount">0</b><span>Saved</span></div>
+      </div>
       <div class="sr-tabs">
         <button class="aero-btn primary" id="srTabNew" type="button">➕ New Return</button>
         <button class="aero-btn" id="srTabList" type="button">📂 Saved <span id="srSavedCount">0</span></button>
       </div>
 
       <div id="srFormView">
-        <div class="sr-date"><label for="srListName">📋<span class="sr-lbl"> List</span></label><input type="text" id="srListName" placeholder="e.g. BB" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;"><label for="srDate">📅<span class="sr-lbl"> Date</span></label><input type="date" id="srDate"></div>
+        <div class="sr-fields">
+          <div class="sr-field"><label for="srListName">List name</label><input type="text" id="srListName" placeholder="e.g. BB" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;"></div>
+          <div class="sr-field"><label for="srDate">Date</label><input type="date" id="srDate"></div>
+        </div>
         <div class="sr-sugg" id="srListSugg"></div>
+        <div class="sr-items">
         <div class="sr-head"><span>Product</span><span>Qty</span><span>Received</span><span>Status</span><span></span></div>
         <div id="srRows"></div>
         <div class="sr-addbar"><button class="aero-btn" id="srAddRow" type="button">➕ Add Product</button><button class="aero-btn" id="srExcelBtn" type="button" title="Upload an Excel file and print it as a Sales Return sheet">📤 Upload Excel</button><input type="file" id="srExcelFile" accept=".xlsx,.xls,.csv" style="display:none;"></div>
-        <div class="stock-hint sr-note">Product names come from the Stock List. Saving a return does not change the stock.</div>
+        </div>
+        <label class="sr-opt" for="srStockToggle">
+          <span class="sr-opt-ic">📦</span>
+          <span class="sr-opt-tx"><b>Update stock</b><small id="srStockHint">Add the returned quantity back to the Stock List when saving</small></span>
+          <span class="sr-sw"><input type="checkbox" id="srStockToggle"><i></i></span>
+        </label>
         <div class="sr-foot">
           <div class="sr-msg" id="srMsg"></div>
           <div class="sr-sum" id="srSummary"></div>
@@ -5399,6 +5529,11 @@
         <button class="aero-btn" id="pdPrintBtn" type="button"><span>🖨️</span> Print</button>
       </div>
       <div class="sr-chips" id="pdChips"></div>
+      <label class="pd-opt" for="pdStockToggle">
+        <span class="pd-opt-ic">📦</span>
+        <span class="pd-opt-tx"><b>Deduct sent from stock</b><small id="pdStockHint">When you enter Sent, that quantity is reduced from the Stock List</small></span>
+        <span class="sr-sw"><input type="checkbox" id="pdStockToggle" checked><i></i></span>
+      </label>
       <div class="pd-msg" id="pdMsg"></div>
       <div class="pd-tablewrap">
         <table class="pd-table">
@@ -9800,6 +9935,15 @@
         const saveBtn = $('srSave'), dateEl = $('srDate'), listNameEl = $('srListName'), listSuggEl = $('srListSugg');
         let curFilter = 'ALL';
         const CACHE = 'sales_returns_cache';
+        const stockToggle = $('srStockToggle'), stockHint = $('srStockHint'), STOCK_PREF = 'sr_update_stock';
+        try { stockToggle.checked = localStorage.getItem(STOCK_PREF) === '1'; } catch (e) {}
+        const syncStockToggle = () => {   // stock changes count as editing, so the admin's Edit switch applies
+          const can = window.kcstPerm.stock;
+          stockToggle.disabled = !can; if (!can) stockToggle.checked = false;
+          stockHint.textContent = can ? 'Add the returned quantity back to the Stock List when saving' : 'Not allowed for your account — ask the admin to enable stock update';
+        };
+        stockToggle.addEventListener('change', () => { try { localStorage.setItem(STOCK_PREF, stockToggle.checked ? '1' : '0'); } catch (e) {} });
+        syncStockToggle();
         const isMobile = () => document.documentElement.classList.contains('mobile-app');
         const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
         const dmy = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || ''); };
@@ -9877,7 +10021,7 @@
         let returns = [];
         try { returns = JSON.parse(localStorage.getItem(CACHE) || '[]'); } catch (e) { returns = []; }
         const listOf = (r) => (r.list || '').trim().toUpperCase();
-        const updateCount = () => { $('srSavedCount').textContent = returns.length; };
+        const updateCount = () => { $('srSavedCount').textContent = returns.length; const k = $('srKpiCount'); if (k) k.textContent = returns.length; };
         reset();
         // table: sales_returns — one row per saved return
         const fromRow = (r) => ({
@@ -9940,7 +10084,7 @@
             }).join('');
             const nm = listOf(r);
             return `<div class="sr-card" data-id="${escapeHtml(r.id)}">
-              <div class="sr-card-head"><span class="sr-card-title">${nm ? `<span class="sr-badge">${escapeHtml(nm)}</span>` : ''}📅 ${escapeHtml(dmy(r.date))} · ${(r.items || []).length} item${(r.items || []).length === 1 ? '' : 's'}</span><span class="sr-card-total">${escapeHtml(totalText(r.totalKg || 0, r.totalPcs || 0))}</span><button class="aero-btn danger sr-card-del" type="button" title="Delete this return">🗑️</button></div>
+              <div class="sr-card-head"><span class="sr-card-title">${nm ? `<span class="sr-badge">${escapeHtml(nm)}</span>` : ''}📅 ${escapeHtml(dmy(r.date))} · ${(r.items || []).length} item${(r.items || []).length === 1 ? '' : 's'}${(r.items || []).length && r.items.every(i => i.stockUpdated) ? '<span class="sr-tag">📦 Stock updated</span>' : ''}</span><span class="sr-card-total">${escapeHtml(totalText(r.totalKg || 0, r.totalPcs || 0))}</span><button class="aero-btn danger sr-card-del" type="button" title="Delete this return">🗑️</button></div>
               <ul>${lines}</ul></div>`;
           }).join('');
         }
@@ -9970,7 +10114,7 @@
           const id = btn.closest('.sr-card').dataset.id;
           const rec = returns.find(r => r.id === id);
           if (!rec) return;
-          const ok = await showConfirm({ title: '🗑️ Delete return', message: `Delete the return of ${escapeHtml(dmy(rec.date))}?`, confirmLabel: 'Yes, Delete', type: 'danger', icon: '🗑️', parentWindow: win });
+          const ok = await showConfirm({ title: '🗑️ Delete return', message: `Delete the return of ${escapeHtml(dmy(rec.date))}?` + ((rec.items || []).some(i => i.stockUpdated) ? ' <br><small>The stock list will stay as it is.</small>' : ''), confirmLabel: 'Yes, Delete', type: 'danger', icon: '🗑️', parentWindow: win });
           if (!ok) return;
           try {
             await deleteReturn(id);
@@ -10091,6 +10235,27 @@
           }
         });
 
+        // add the returned pieces back into the Stock List (same product on several rows → one update)
+        async function addBackToStock(rows) {
+          const byId = new Map();
+          rows.forEach(x => byId.set(x.item.id, (byId.get(x.item.id) || 0) + x.pcs));
+          for (const [id, ret] of byId) {
+            const cur = stockItems.find(i => i.id === id);
+            if (!cur) continue;
+            const ppb = cur.pcsPerBag || 0, oldTotal = cur.bags * ppb + cur.pcs;
+            let newBags, newPcs;
+            if (ppb > 0) { const total = oldTotal + ret; newBags = Math.floor(total / ppb); newPcs = total % ppb; }
+            else { newBags = cur.bags; newPcs = cur.pcs + ret; }
+            const newTotal = newBags * ppb + newPcs, w = sizeToKg(cur.size, cur.sizeUnit);
+            let kg = cur.totalKg;
+            if (w > 0) kg = newTotal * w; else if (oldTotal > 0) kg = cur.totalKg * newTotal / oldTotal;
+            let updated; window.kcstStockSrc = 'auto';
+            try { updated = await updateStockQty(id, newBags, newPcs, parseFloat(kg.toFixed(3))); } finally { window.kcstStockSrc = null; }
+            const idx = stockItems.findIndex(i => i.id === id);
+            if (idx !== -1) stockItems[idx] = updated;
+          }
+          applyStockFilters();
+        }
         saveBtn.addEventListener('click', async () => {
           setMsg(msgEl, ''); hideAllSugg();
           const listName = listNameEl.value.trim().toUpperCase();
@@ -10103,11 +10268,13 @@
             if (!Number.isInteger(x.pcs) || x.pcs <= 0) { setMsg(msgEl, '⚠️ Qty must be a whole number greater than 0.', 'err'); x.row.querySelector('.sr-pcs').focus(); return; }
             if (!Number.isInteger(x.recv) || x.recv < 0 || x.recv > x.pcs) { setMsg(msgEl, '⚠️ Received must be a whole number from 0 up to the Qty.', 'err'); x.row.querySelector('.sr-recv').focus(); return; }
           }
+          const wantStock = stockToggle.checked;
+          if (wantStock && !window.kcstPerm.stock) { setMsg(msgEl, '⚠️ Stock update is not allowed for your account — switch off “Update stock” to save.', 'err'); return; }
           let totKg = 0, totPcs = 0;
           const items = rows.map(x => {
             const c = calcRow(x.item, x.pcs);
             totKg += c.kg; if (c.liquid) totPcs += c.pcs;
-            return { label: label(x.item), pcs: x.pcs, kg: c.kg, liquid: !!c.liquid, received: x.recv, status: statusOf(x.pcs, x.recv) };
+            return { label: label(x.item), pcs: x.pcs, kg: c.kg, liquid: !!c.liquid, received: x.recv, status: statusOf(x.pcs, x.recv), stockUpdated: false };
           });
           const rec = {
             list: listName, date: dateEl.value,
@@ -10116,11 +10283,20 @@
           saveBtn.disabled = true; saveBtn.textContent = '⏳ Saving…';
           try {
             const saved = await insertReturn(rec);
+            let stockNote = '', stockBad = false;
+            if (wantStock) {
+              try {
+                await addBackToStock(rows);
+                saved.items = saved.items.map(i => ({ ...i, stockUpdated: true }));
+                await updateItems(saved.id, saved.items);
+                stockNote = ' Stock updated.';
+              } catch (e) { stockBad = true; stockNote = ' ⚠️ Stock could not be updated: ' + dbHint(e); }
+            }
             returns = [saved, ...returns]; updateCount();
             saveCache();
             reset();
             curFilter = listName;
-            setMsg(msgEl, `✅ Return saved in list ${listName}.`, 'ok');
+            setMsg(msgEl, `✅ Return saved in list ${listName}.${stockNote}`, stockBad ? 'err' : 'ok');
           } catch (err) {
             setMsg(msgEl, '❌ Failed to save: ' + dbHint(err), 'err');
           } finally {
@@ -10237,6 +10413,7 @@
         });
 
         window.srOnOpen = () => {
+          syncStockToggle();
           updateCount();
           fetchReturns().then(r => { returns = r.list; updateCount(); if ($('srListView').style.display !== 'none') renderSaved(); });
           if (!isMobile()) setTimeout(() => { const f = rowsEl.querySelector('.sr-item'); if ($('srFormView').style.display !== 'none' && f) f.focus(); }, 50);
@@ -10254,6 +10431,50 @@
         let items = [], filter = 'PENDING', query = '';
         try { items = JSON.parse(localStorage.getItem(CACHE) || '[]'); } catch (e) { items = []; }
         const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify(items)); } catch (e) {} };
+        // ----- "Deduct sent from stock" -----
+        const stockToggle = $('pdStockToggle'), stockHint = $('pdStockHint'), PREF = 'pd_deduct_stock';
+        try { stockToggle.checked = localStorage.getItem(PREF) !== '0'; } catch (e) {}
+        const deductOn = () => stockToggle.checked && window.kcstPerm.stock;
+        const syncToggle = () => {            // stock changes count as editing, so the admin's Edit switch applies
+          const can = window.kcstPerm.stock;
+          stockToggle.disabled = !can;
+          stockHint.textContent = can ? 'When you enter Sent, that quantity is reduced from the Stock List' : 'Not allowed for your account — ask the admin to enable stock update';
+        };
+        stockToggle.addEventListener('change', () => { try { localStorage.setItem(PREF, stockToggle.checked ? '1' : '0'); } catch (e) {} });
+        syncToggle();
+        const stockLbl = (i) => i.name.toUpperCase() + (i.size ? ` – ${formatQty(i.size)} ${i.sizeUnit}` : '');
+        const findStock = (v) => {
+          const t = String(v || '').trim().toLowerCase(); if (!t) return null;
+          const ex = stockItems.find(i => stockLbl(i).toLowerCase() === t); if (ex) return ex;
+          const bn = stockItems.filter(i => i.name.toLowerCase() === t); return bn.length === 1 ? bn[0] : null;
+        };
+        // qty > 0 takes pieces out of stock, qty < 0 puts them back
+        async function deductFrom(item, qty) {
+          const cur = stockItems.find(i => i.id === item.id) || item;
+          const ppb = cur.pcsPerBag || 0, oldTotal = cur.bags * ppb + cur.pcs, newTotal = oldTotal - qty;
+          if (newTotal < 0) throw new Error(`Only ${oldTotal} pcs of ${stockLbl(cur)} in stock — cannot send ${qty}.`);
+          let nb, np;
+          if (ppb > 0) { nb = Math.floor(newTotal / ppb); np = newTotal % ppb; } else { nb = cur.bags; np = cur.pcs - qty; }
+          const w = sizeToKg(cur.size, cur.sizeUnit);
+          let kg = cur.totalKg;
+          if (w > 0) kg = newTotal * w; else if (oldTotal > 0) kg = cur.totalKg * newTotal / oldTotal;
+          let updated; window.kcstStockSrc = 'auto';
+          try { updated = await updateStockQty(cur.id, nb, np, parseFloat(kg.toFixed(3))); } finally { window.kcstStockSrc = null; }
+          const idx = stockItems.findIndex(i => i.id === cur.id); if (idx !== -1) stockItems[idx] = updated;
+        }
+        // moves the "sent" quantity between the old and the new state of an order; returns false when the product is not in the stock list
+        async function stockMove(oldP, oldS, newP, newS) {
+          const o = oldS > 0 ? findStock(oldP) : null, n = newS > 0 ? findStock(newP) : null;
+          try {
+            if (o && n && o.id === n.id) { if (newS !== oldS) await deductFrom(n, newS - oldS); return true; }
+            if (o) await deductFrom(o, -oldS);
+            if (n) {
+              try { await deductFrom(n, newS); }
+              catch (e) { if (o) { try { await deductFrom(o, oldS); } catch (e2) {} } throw e; }
+            }
+            return newS > 0 ? !!n : true;
+          } finally { applyStockFilters(); }
+        }
         const setMsg = (text, kind) => { msgEl.textContent = text || ''; msgEl.className = 'pd-msg' + (kind ? ' ' + kind : ''); };
         const pendOf = (x) => Math.max(0, (Number(x.needed) || 0) - (Number(x.sent) || 0));
         const fromRow = (r) => ({ id: String(r.id), product: r.product || '', needed: Number(r.needed) || 0, sent: Number(r.sent) || 0 });
@@ -10308,13 +10529,23 @@
           const tr = inp.closest('tr'), x = items.find(i => i.id === tr.dataset.id); if (!x) return;
           const prev = x.sent, v = inp.value.trim() === '' ? 0 : Number(inp.value);
           if (!Number.isInteger(v) || v < 0 || v > x.needed) { inp.value = prev; setMsg(`⚠️ Sent must be a whole number from 0 to ${x.needed}.`, 'err'); return; }
+          if (v === prev) return;
+          let note = '', moved = false;
+          if (deductOn()) {
+            try {
+              const matched = await stockMove(x.product, prev, x.product, v);
+              moved = matched;
+              note = matched ? ` · stock ${v > prev ? 'reduced' : 'added back'} by ${Math.abs(v - prev)}` : ' · not in the stock list, stock unchanged';
+            } catch (err) { inp.value = prev; setMsg('⚠️ ' + (err.message || err), 'err'); return; }
+          }
           x.sent = v;
           tr.querySelector('.pd-pend').innerHTML = stCell(x); renderFoot(shown());
           try {
             const { error } = await supabase.from('pending_orders').update({ sent: v }).eq('id', x.id);
             if (error) throw error;
-            saveCache(); setMsg('✅ Sent updated.', 'ok');
+            saveCache(); setMsg('✅ Sent updated' + note + '.', 'ok');
           } catch (err) {
+            if (moved) { try { await stockMove(x.product, v, x.product, prev); } catch (e2) {} }
             x.sent = prev; inp.value = prev; tr.querySelector('.pd-pend').innerHTML = stCell(x); renderFoot(shown());
             setMsg('❌ Failed to update: ' + dbHint(err), 'err');
           }
@@ -10348,7 +10579,16 @@
             if (!Number.isInteger(needed) || needed <= 0) return fail('⚠️ Needed must be a whole number above 0.', content.querySelector('#pdNeeded'));
             if (!Number.isInteger(sent) || sent < 0 || sent > needed) return fail('⚠️ Sent must be a whole number from 0 up to Needed.', content.querySelector('#pdSent'));
             btn.disabled = true; btn.textContent = '⏳ Saving…';
+            const oldP = isEdit ? x.product : '', oldS = isEdit ? x.sent : 0;
+            let moved = false, note = '';
             try {
+              if (deductOn() && (sent !== oldS || product !== oldP)) {
+                try {
+                  const matched = await stockMove(oldP, oldS, product, sent);
+                  moved = true;
+                  if (sent > 0 || oldS > 0) note = matched ? ' Stock updated.' : ' (not in the stock list — stock unchanged)';
+                } catch (se) { btn.disabled = false; btn.textContent = isEdit ? '💾 Save' : '➕ Add'; return fail('⚠️ ' + (se.message || se)); }
+              }
               if (isEdit) {
                 const { error } = await supabase.from('pending_orders').update({ product, needed, sent }).eq('id', x.id);
                 if (error) throw error;
@@ -10358,9 +10598,10 @@
                 if (error) throw error;
                 items.push(fromRow(data));
               }
-              saveCache(); render(); setMsg(isEdit ? '✅ Order updated.' : '✅ Order added.', 'ok');
+              saveCache(); render(); setMsg((isEdit ? '✅ Order updated.' : '✅ Order added.') + note, 'ok');
               return true;
             } catch (e) {
+              if (moved) { try { await stockMove(product, sent, oldP, oldS); } catch (e2) {} }
               btn.disabled = false; btn.textContent = isEdit ? '💾 Save' : '➕ Add';
               return fail('❌ ' + dbHint(e));
             }
@@ -10417,6 +10658,7 @@
         });
 
         window.pdOnOpen = async () => {
+          syncToggle();
           render();
           const r = await fetchItems();
           render();
@@ -10434,6 +10676,7 @@
       }
 
       function openStockUpdateModal(preItem = null) {
+        if (!window.kcstPerm.stockWin) { try { showToast('🔒 Update Stock is not allowed for your account — ask the admin', 'warning'); } catch (e) {} return; }
         hideStockSuggest();
         let picked = preItem;
         const html = `
@@ -10602,6 +10845,7 @@
       }
 
       function openStockBulkModal() {
+        if (!window.kcstPerm.stockWin) { try { showToast('🔒 Bulk Update is not allowed for your account — ask the admin', 'warning'); } catch (e) {} return; }
         hideStockSuggest();
         if (stockItems.length === 0) { return; }
         const html = `
@@ -12451,6 +12695,7 @@
         if (winId === 'tripWindow' && window.tpOnOpen) window.tpOnOpen();
         if (winId === 'salesReturnWindow' && window.srOnOpen) window.srOnOpen();
         if (winId === 'pendingWindow' && window.pdOnOpen) window.pdOnOpen();
+        if (winId === 'stockWindow' && window.kcstAccess) window.kcstAccess.refresh();
         if (winId === 'numberWordWindow') {
           initReceiptSuggest();
           renderReceiptVoucher();
@@ -12470,13 +12715,18 @@
       (function () {
         const blocked = window.kcstBlocked;
         const RIGHT = { startNumberWord: 'numberWordWindow', startNotepad: 'notepadWindow', startRate: 'rateWindow', startReminder: 'reminderWindow', startSettings: 'settingsWindow' };
-        let curKey = null, curUser = null;
+        let curKey = null, curUser = null, permLoaded = false;
         // ----- Add / Edit / Delete switches -----
-        const MSG = { add: '🔒 Adding is turned off by the admin', edit: '🔒 Editing is turned off by the admin', del: '🔒 Deleting is turned off by the admin' };
-        function setPerm(actions, key) {
+        const MSG = { stockWin: '🔒 Update Stock is not allowed for your account — ask the admin', stock: '🔒 Automatic stock changes are not allowed for your account — ask the admin', add: '🔒 Adding is turned off by the admin', edit: '🔒 Editing is turned off by the admin', del: '🔒 Deleting is turned off by the admin' };
+        function setPerm(actions, key, stockCfg, winCfg) {
           const P = window.kcstPerm, off = new Set(actions ? [...(actions.all || []), ...((actions.users || {})[key] || [])] : []);
           P.add = !off.has('add'); P.edit = !off.has('edit'); P.del = !off.has('del');
+          // stock update is opt-in: only admins and the users the admin selected (or "all users" when switched on)
+          // two separate opt-in switches: automatic changes (Sales Return / Pending Order) and the Stock List window's own Update Stock buttons
+          P.stock = !key ? true : !!(stockCfg && (stockCfg.all || (stockCfg.users || []).includes(key)));
+          P.stockWin = !key ? true : !!(winCfg && (winCfg.all || (winCfg.users || []).includes(key)));
           const c = document.documentElement.classList;
+          c.toggle('perm-no-stock', !P.stock); c.toggle('perm-no-stockwin', !P.stockWin);
           c.toggle('perm-no-add', !P.add); c.toggle('perm-no-edit', !P.edit); c.toggle('perm-no-del', !P.del); c.toggle('perm-no-addedit', !P.add && !P.edit);
         }
         let lastToast = 0;
@@ -12492,6 +12742,13 @@
         }
         function denied(table, m, args) {
           const P = window.kcstPerm;
+          if (table === 'stock_items' && (m === 'update' || m === 'upsert')) {
+            const auto = window.kcstStockSrc === 'auto';          // set by Sales Return / Pending Order around their stock updates
+            if (auto ? !P.stock : !P.stockWin) return auto ? MSG.stock : MSG.stockWin;
+            const row = (Array.isArray(args[0]) ? args[0][0] : args[0]) || {};
+            // quantity-only change (Update Stock, Bulk Update, Sales Return / Pending Order) → no Edit switch needed
+            if (Object.keys(row).every(k => k === 'bags' || k === 'pcs' || k === 'total_kg')) return null;
+          }
           if (P.add && P.edit && P.del) return null;
           if (table === 'app_settings') {                          // only the data lists are guarded; settings, theme, login etc. always work
             if (m === 'insert' || m === 'upsert') {
@@ -12583,6 +12840,7 @@
           curKey = key; if (ukey !== undefined) curUser = ukey;
           installGuard();
           if (!key) { blocked.clear(); setPerm(null); apply(); }
+          else if (!permLoaded) { window.kcstPerm.stock = false; window.kcstPerm.stockWin = false; document.documentElement.classList.add('perm-no-stock', 'perm-no-stockwin'); }
           let cfg = null;
           try {
             const r = await withTimeout(supabase.from('app_settings').select('setting_value').eq('setting_key', 'window_access').maybeSingle(), 6000);
@@ -12592,13 +12850,14 @@
           if (!cfg) { applySep(null); return; }               // nothing known (offline, first time) — leave the rest as is
           if (key) {
             const off = new Set([...(cfg.all || []), ...((cfg.users || {})[key] || [])]);
-            blocked.clear(); off.forEach(id => blocked.add(id)); setPerm(cfg.actions, key); apply();
+            blocked.clear(); off.forEach(id => blocked.add(id)); setPerm(cfg.actions, key, cfg.stock, cfg.stockWin !== undefined ? cfg.stockWin : cfg.stock); permLoaded = true; apply();
           }
           applySep(cfg);
         }
-        window.kcstAccess = { load, apply };
+        window.kcstAccess = { load, apply, refresh: () => { if (curUser) load(curKey); } };
         // pick up admin changes without a new sign-in
-        setInterval(() => { if (curUser) load(curKey); }, 60000);
+        setInterval(() => { if (curUser) load(curKey); }, 20000);
+        window.addEventListener('focus', () => { if (curUser) load(curKey); });
         document.addEventListener('visibilitychange', () => { if (curUser && document.visibilityState === 'visible') load(curKey); });
       })();
 
@@ -13752,7 +14011,9 @@
           let v = {}; try { v = r.data && r.data.setting_value ? JSON.parse(r.data.setting_value) : {}; } catch (e) {}
           const ac = v.actions && typeof v.actions === 'object' ? v.actions : {};
           return { all: Array.isArray(v.all) ? v.all : [], users: v.users && typeof v.users === 'object' ? v.users : {}, separateSettings: v.separateSettings !== false,
-                   actions: { all: Array.isArray(ac.all) ? ac.all : [], users: ac.users && typeof ac.users === 'object' ? ac.users : {} } };
+                   actions: { all: Array.isArray(ac.all) ? ac.all : [], users: ac.users && typeof ac.users === 'object' ? ac.users : {} },
+                   stock: { all: !!(v.stock && v.stock.all), users: v.stock && Array.isArray(v.stock.users) ? v.stock.users : [] },
+                   stockWin: (() => { const sw = v.stockWin !== undefined ? v.stockWin : v.stock; return { all: !!(sw && sw.all), users: sw && Array.isArray(sw.users) ? sw.users : [] }; })() };
         }
         async function writeAccess(cfg) {
           const { error } = await supabase.from('app_settings').upsert({ setting_key: 'window_access', setting_value: JSON.stringify(cfg), updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
@@ -13807,7 +14068,16 @@
             <div class="ap-wgrid">${ACTIONS.map(([id, ic, nm, ds]) => {
               const forced = !isAll && actAll.has(id), on = !actOwn.has(id) && !forced;
               return `<label class="ap-wcard${on ? '' : ' off'}"><span class="ap-wic">${ic}</span><span class="ap-wnm">${esc(nm)}<small style="color:#6a7898;font-weight:600;">${esc(ds)}</small>${forced ? '<small>Off for all users</small>' : ''}</span><span class="ap-sw"><input type="checkbox" class="ap-atog" data-a="${id}"${on ? ' checked' : ''}${forced ? ' disabled' : ''}><i></i></span></label>`;
-            }).join('')}</div>
+            }).join('')}
+              ${(() => {
+                const mk = (cls, icon, title, desc, sc) => {
+                  const forced = !isAll && sc.all, on = isAll ? sc.all : (sc.all || sc.users.includes(wScope));
+                  const who = sc.all ? 'Everyone' : (users.filter(u => sc.users.includes(keyOf(u.u))).map(u => nameOf(u) || u.u).join(', ') || 'No users — admins only');
+                  return `<label class="ap-wcard${on ? '' : ' off'}" style="grid-column:1/-1;"><span class="ap-wic">${icon}</span><span class="ap-wnm">${title}<small style="color:#6a7898;font-weight:600;">${desc}</small><small style="color:#12408f;font-weight:700;">Allowed: ${esc(who)}</small>${forced ? '<small>On for all users</small>' : ''}</span><span class="ap-sw"><input type="checkbox" class="${cls}"${on ? ' checked' : ''}${forced ? ' disabled' : ''}><i></i></span></label>`;
+                };
+                return mk('ap-swtog', '📋', 'Stock List — Update Stock', 'Shows the Update Stock and Bulk Update buttons (and item editing) in the Stock List window. Off by default for every user.', cfg.stockWin)
+                     + mk('ap-stog', '🔄', 'Automatic stock changes', 'Lets the “Update stock” switch in Sales Return and “Deduct sent from stock” in Pending Order change the stock. Off by default for every user.', cfg.stock);
+              })()}</div>
             <h3 class="ap-h" style="margin-top:20px;">👤 Personal settings</h3>
             <div class="ap-wgrid">
               <label class="ap-wcard${cfg.separateSettings ? '' : ' off'}"><span class="ap-wic">🎛️</span><span class="ap-wnm">Separate settings for each user<small style="color:#6a7898;font-weight:600;">Theme, wallpaper, taskbar, profile &amp; reminders are saved per user</small></span><span class="ap-sw"><input type="checkbox" class="ap-septog"${cfg.separateSettings ? ' checked' : ''}><i></i></span></label>
@@ -13828,6 +14098,16 @@
               toast('✅ Name saved'); viewWindows();
             }
           });
+        }
+        async function setStockAccess(kind, on) {
+          try {
+            const cfg = await readAccess(), sc = cfg[kind];
+            if (wScope === '__all__') sc.all = on;
+            else { const set = new Set(sc.users); on ? set.add(wScope) : set.delete(wScope); sc.users = [...set]; }
+            await writeAccess(cfg);
+            toast(on ? '✅ Allowed' : '⛔ Not allowed');
+          } catch (e) { toast('⚠️ Could not save: ' + (e.message || e), 'warning'); }
+          viewWindows();
         }
         async function setSeparate(on) {
           try {
@@ -14012,6 +14292,8 @@
           if (e.target.classList.contains('ap-wtog')) setWindows([e.target.dataset.w], e.target.checked);
           if (e.target.classList.contains('ap-atog')) setActions([e.target.dataset.a], e.target.checked);
           if (e.target.classList.contains('ap-septog')) setSeparate(e.target.checked);
+          if (e.target.classList.contains('ap-stog')) setStockAccess('stock', e.target.checked);
+          if (e.target.classList.contains('ap-swtog')) setStockAccess('stockWin', e.target.checked);
         });
       })();
 
@@ -14640,6 +14922,7 @@ create policy "contacts_open_access" on public.contacts
         document.querySelectorAll('#mobileNav [data-mtab]').forEach(b => b.classList.toggle('active', b.dataset.mtab === winId));
         try { localStorage.setItem('mobile_last_tab', winId); } catch (e) {}
         if (winId === 'pendingWindow' && window.pdOnOpen) window.pdOnOpen();
+        if (winId === 'stockWindow' && window.kcstAccess) window.kcstAccess.refresh();
       }
       if (IS_MOBILE_APP) {
         document.querySelectorAll('#mobileNav [data-mtab]').forEach(b => b.addEventListener('click', () => mobileShowTab(b.dataset.mtab)));
