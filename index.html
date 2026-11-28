@@ -3364,6 +3364,16 @@
     /* 16px inputs stop iOS from zooming the page when a box is tapped */
     html.mobile-app input, html.mobile-app select, html.mobile-app textarea { font-size: 16px !important; }
 
+    /* ---------- SALES RETURN: Excel upload → printable sheet ---------- */
+    .window-sreturn .sr-addbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 8px; }
+    html.mobile-app .window-sreturn .sr-addbar .aero-btn { flex: 1; min-height: 46px; border-radius: 10px; font-size: 0.95rem; }
+    html.mobile-app .window-sreturn #srAddRow { width: auto; }
+    .sr-prev { position: fixed; inset: 0; z-index: 200000; background: rgba(10, 20, 40, 0.72); display: flex; flex-direction: column; }
+    .sr-prev-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #ece9d8; border-bottom: 1px solid #7f9db9; color: #0a2862; }
+    .sr-prev-bar .sp { flex: 1; }
+    .sr-prev-body { flex: 1; overflow: auto; padding: 14px; -webkit-overflow-scrolling: touch; }
+    .sr-prev-paper { background: #fff; padding: 14px; margin: 0 auto; width: max-content; min-width: min(100%, 980px); max-width: none; border-radius: 4px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+    html.mobile-app .sr-prev-bar .aero-btn { min-height: 42px; }
     /* ---------- SALES RETURN: phone layout ---------- */
     html.mobile-app .window-sreturn .sr-content { padding: 10px 10px 0; }
     html.mobile-app .window-sreturn .sr-tabs { gap: 0; margin-bottom: 10px; border: 1px solid #7f9db9; border-radius: 10px; overflow: hidden; background: #f4f8ff; }
@@ -5352,7 +5362,7 @@
         <div class="sr-sugg" id="srListSugg"></div>
         <div class="sr-head"><span>Product</span><span>Qty</span><span>Received</span><span>Status</span><span></span></div>
         <div id="srRows"></div>
-        <div style="margin:6px 0 8px;"><button class="aero-btn" id="srAddRow" type="button">➕ Add Product</button></div>
+        <div class="sr-addbar"><button class="aero-btn" id="srAddRow" type="button">➕ Add Product</button><button class="aero-btn" id="srExcelBtn" type="button" title="Upload an Excel file and print it as a Sales Return sheet">📤 Upload Excel</button><input type="file" id="srExcelFile" accept=".xlsx,.xls,.csv" style="display:none;"></div>
         <div class="stock-hint sr-note">Product names come from the Stock List. Saving a return does not change the stock.</div>
         <div class="sr-foot">
           <div class="sr-msg" id="srMsg"></div>
@@ -10142,6 +10152,90 @@
           window.visualViewport.addEventListener('scroll', fit);
         }
 
+        // ----- Excel upload → print sheet (same layout as the Sales Return sheet: title + date, then # / Order Date / Customer / Item Name / Qty / Unit / Remarks) -----
+        const SHEET_CSS = `.sr-sheet{border-collapse:collapse;width:100%;font-family:Calibri,Arial,'Noto Sans Malayalam','Nirmala UI',sans-serif;font-size:14px;color:#000;background:#fff}
+          .sr-sheet td,.sr-sheet th{border:1px solid #000;padding:5px 8px;vertical-align:middle}
+          .sr-sheet .t{font-size:28px;font-weight:800;text-align:center;padding:8px 10px}
+          .sr-sheet .d{font-size:26px;font-weight:800;text-align:center;white-space:nowrap}
+          .sr-sheet th{font-weight:700;text-align:center}
+          .sr-sheet .c{text-align:center}
+          .sr-sheet .nw{white-space:nowrap}`;
+        { const st = document.createElement('style'); st.textContent = SHEET_CSS; document.head.appendChild(st); }
+        const fmtXDate = (v) => {
+          if (v === '' || v === null || v === undefined) return '';
+          if (typeof v === 'number' && v > 20000) { const d = new Date(Math.round((v - 25569) * 86400000)); return String(d.getUTCDate()).padStart(2, '0') + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + d.getUTCFullYear(); }
+          return String(v).trim();
+        };
+        const fmtXQty = (v) => { const n = Number(v); return (v === '' || isNaN(n)) ? String(v).trim() : String(parseFloat(n.toFixed(3))); };
+        function parseExcelRows(aoa) {
+          const norm = (c) => String(c == null ? '' : c).trim().toLowerCase();
+          let h = -1;
+          for (let i = 0; i < Math.min(aoa.length, 20); i++) {
+            const r = aoa[i].map(norm);
+            if (r.some(c => c === 'customer' || c === 'party') && r.some(c => c === 'item name' || c === 'item' || c === 'product')) { h = i; break; }
+          }
+          if (h < 0) return [];
+          const hdr = aoa[h].map(norm);
+          const col = (...names) => hdr.findIndex(c => names.includes(c));
+          const ci = { date: col('order date', 'date'), cust: col('customer', 'party'), item: col('item name', 'item', 'product'), qty: col('quantity', 'qty'), unit: col('unit', 'uom'), rem: col('remarks', 'remark', 'reason') };
+          const get = (r, i) => i >= 0 && r[i] !== undefined ? r[i] : '';
+          return aoa.slice(h + 1).filter(r => String(get(r, ci.item)).trim() !== '').map(r => ({
+            date: fmtXDate(get(r, ci.date)), customer: String(get(r, ci.cust)).trim(), item: String(get(r, ci.item)).trim(),
+            qty: fmtXQty(get(r, ci.qty)), unit: String(get(r, ci.unit)).trim(), remarks: String(get(r, ci.rem)).trim()
+          }));
+        }
+        const sheetHtml = (rows, title, dateStr) => `<table class="sr-sheet"><tbody>
+          <tr><td colspan="6" class="t">${escapeHtml(title)}</td><td class="d">${escapeHtml(dateStr)}</td></tr>
+          <tr><th style="width:34px;">#</th><th class="nw">Order Date</th><th>Customer</th><th>Item Name</th><th>Qty</th><th>Unit</th><th>Remarks</th></tr>
+          ${rows.map((r, i) => `<tr><td class="c">${i + 1}</td><td class="c nw">${escapeHtml(r.date)}</td><td>${escapeHtml(r.customer)}</td><td>${escapeHtml(r.item)}</td><td class="c">${escapeHtml(r.qty)}</td><td class="c">${escapeHtml(r.unit)}</td><td>${escapeHtml(r.remarks)}</td></tr>`).join('')}
+          </tbody></table>`;
+        function printSheet(title, inner) {
+          const f = document.createElement('iframe');
+          f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+          document.body.appendChild(f);
+          const d = f.contentWindow.document;
+          d.open();
+          d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>@page{size:A4 landscape;margin:10mm}html,body{margin:0;padding:0;background:#fff}${SHEET_CSS}</style></head><body>${inner}</body></html>`);
+          d.close();
+          const done = () => { try { f.remove(); } catch (e) {} };
+          try { f.contentWindow.onafterprint = done; } catch (e) {}
+          setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(done, 120000); }, 350);
+        }
+        function openExcelPreview(rows, listName, dateIso) {
+          const title = `${listName} Sales Return`, inner = sheetHtml(rows, title, dmy(dateIso));
+          const ov = document.createElement('div');
+          ov.className = 'sr-prev';
+          ov.innerHTML = `<div class="sr-prev-bar"><b>🖨️ ${escapeHtml(title)} · ${rows.length} item${rows.length === 1 ? '' : 's'}</b><span class="sp"></span><button class="aero-btn primary" id="srPrevPrint" type="button">🖨️ Print</button><button class="aero-btn" id="srPrevClose" type="button">✕ Close</button></div><div class="sr-prev-body"><div class="sr-prev-paper">${inner}</div></div>`;
+          document.body.appendChild(ov);
+          const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
+          const onKey = (e) => { if (e.key === 'Escape') close(); };
+          document.addEventListener('keydown', onKey);
+          ov.querySelector('#srPrevClose').addEventListener('click', close);
+          ov.querySelector('#srPrevPrint').addEventListener('click', () => printSheet(title, inner));
+        }
+        const excelInput = $('srExcelFile');
+        $('srExcelBtn').addEventListener('click', () => {
+          setMsg(msgEl, '');
+          if (!listNameEl.value.trim()) { setMsg(msgEl, '⚠️ Enter the list name (for example BB) first — it becomes the title of the sheet.', 'err'); listNameEl.focus(); return; }
+          if (!dateEl.value) { setMsg(msgEl, '⚠️ Choose a date.', 'err'); dateEl.focus(); return; }
+          excelInput.click();
+        });
+        excelInput.addEventListener('change', async () => {
+          const file = excelInput.files && excelInput.files[0];
+          excelInput.value = '';
+          if (!file) return;
+          setMsg(msgEl, '⏳ Reading Excel…');
+          try {
+            const X = await loadXlsxLib();
+            const wb = X.read(await file.arrayBuffer(), { type: 'array' });
+            const aoa = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+            const rows = parseExcelRows(aoa);
+            if (!rows.length) { setMsg(msgEl, '⚠️ No items found — the Excel needs Customer and Item Name columns.', 'err'); return; }
+            setMsg(msgEl, '');
+            openExcelPreview(rows, listNameEl.value.trim().toUpperCase(), dateEl.value);
+          } catch (e) { setMsg(msgEl, '❌ Could not read the Excel: ' + (e.message || e), 'err'); }
+        });
+
         window.srOnOpen = () => {
           updateCount();
           fetchReturns().then(r => { returns = r.list; updateCount(); if ($('srListView').style.display !== 'none') renderSaved(); });
@@ -13407,8 +13501,8 @@
           const pend = 0; $('lgPendingBadge').textContent = pend ? pend + ' pending' : ''; if ($('stNavBadge')) $('stNavBadge').textContent = pend ? String(pend) : '';
           $('lgUsersList').innerHTML = users.map(u => {
             const self = me && u.u.toLowerCase() === me.u.toLowerCase();
-            const esc = escapeHtml(u.u);
-            return `<div class="lg-urow" data-u="${esc}"><span class="nm" title="${esc}">${esc}${self ? ' (you)' : ''}</span>` +
+            const esc = escapeHtml(u.u), shownName = escapeHtml(u.name || u.u);
+            return `<div class="lg-urow" data-u="${esc}"><span class="nm" title="${u.name ? shownName + ' · ' + esc : esc}">${shownName}${self ? ' (you)' : ''}</span>` +
               `<span class="bd ${u.role === 'admin' ? 'admin' : (u.status === 'disabled' ? 'disabled' : 'active')}">${u.role === 'admin' ? 'admin' : (u.status === 'disabled' ? 'disabled' : 'active')}</span>` +
               (self ? '' : (u.status === 'disabled' ? '<button data-a="approve">Enable</button>' : '<button data-a="disable">Disable</button>') +
                 (u.role === 'admin' ? '<button data-a="demote">Make user</button>' : '<button data-a="promote">Make admin</button>') + '<button class="del" data-a="del">Delete</button>') + '</div>';
@@ -13419,7 +13513,7 @@
         $('lgUsersList').addEventListener('click', async e => {
           const b = e.target.closest('button[data-a]'); if (!b) return;
           const name = b.closest('.lg-urow').dataset.u, st = $('lgUsersStatus'), act = b.dataset.a;
-          if (act === 'del' && !confirm('Delete user "' + name + '"?')) return;
+          if (act === 'del' && !confirm('Delete user "' + ((users.find(x => x.u.toLowerCase() === name.toLowerCase()) || {}).name || name) + '"?')) return;
           st.textContent = 'Saving…'; st.style.color = '#0a2862';
           try {
             await mutate(async list => {
@@ -13469,7 +13563,7 @@
                         ['products', '🏷️ Products'], ['notes', '📝 Notes'], ['cash_collections', '💰 Cash collections'], ['packing_records', '📦 Packing records'], ['app_settings', '⚙️ App settings']];
         const PROTECTED_KEYS = ['login_users', 'login_credentials'];       // account data is managed in the Users tab only
         const TITLES = { dashboard: '📊 Dashboard', users: '👥 Users', windows: '🪟 Windows & actions', data: '🗄️ Data manager' };
-        let wScope = '__all__';
+        let wScope = '__all__', wUsers = [];
         let tab = 'dashboard', dTable = 'contacts', dRows = [], dPk = null, dQ = '', uQ = '';
 
         panel.innerHTML = `
@@ -13573,25 +13667,25 @@
           if (tab !== 'users') return;
           const me = A().getMe();
           const q = uQ.trim().toLowerCase();
-          const rows = list.filter(u => !q || String(u.u).toLowerCase().includes(q.replace(/[\s()+-]/g, '')) || String(u.u).toLowerCase().includes(q));
+          const rows = list.filter(u => !q || String(u.u).toLowerCase().includes(q.replace(/[\s()+-]/g, '')) || String(u.u).toLowerCase().includes(q) || String(u.name || '').toLowerCase().includes(q));
           body().innerHTML = `
             <div class="ap-tools">
-              <input class="ap-input" id="apUQ" placeholder="🔍 Search mobile number" value="${esc(uQ)}" style="min-width:220px;">
+              <input class="ap-input" id="apUQ" placeholder="🔍 Search user name or mobile" value="${esc(uQ)}" style="min-width:220px;">
               <span class="sp"></span>
               <button type="button" class="ap-btn" id="apURef">🔄 Refresh</button>
               <button type="button" class="ap-btn pri" id="apUAdd">➕ Add user</button>
             </div>
-            <div class="ap-tw"><table class="ap-t"><thead><tr><th>📱 Mobile number</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>
+            <div class="ap-tw"><table class="ap-t"><thead><tr><th>👤 User name</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>
               ${rows.map(u => {
                 const self = me && A().keyOf(u.u) === A().keyOf(me.u);
                 const st = u.status === 'disabled' ? 'disabled' : 'active';
-                return `<tr data-u="${esc(u.u)}"><td><b>${esc(u.u)}</b>${self ? ' <span style="color:#6a3fc8;font-size:0.7rem;">(you)</span>' : ''}</td>
+                return `<tr data-u="${esc(u.u)}"><td><b>${esc(u.name || u.u)}</b>${self ? ' <span style="color:#6a3fc8;font-size:0.7rem;">(you)</span>' : ''}${u.name ? `<div style="font-size:0.7rem;color:#6a7898;font-weight:600;">📱 ${esc(u.u)}</div>` : ''}</td>
                   <td><span class="ap-bd ${u.role === 'admin' ? 'admin' : 'user'}">${u.role === 'admin' ? 'admin' : 'user'}</span></td>
                   <td><span class="ap-bd ${st}">${st}</span></td><td>${fmtDate(u.at)}</td>
                   <td class="act"><button type="button" class="ap-btn sm" data-a="edit">✏️ Edit</button> ${self ? '' : `<button type="button" class="ap-btn sm dng" data-a="del">🗑️</button>`}</td></tr>`;
               }).join('') || '<tr><td colspan="5" class="ap-empty">No users found.</td></tr>'}
             </tbody></table></div>
-            <div class="ap-note">${list.length} user${list.length === 1 ? '' : 's'} · Edit lets you change the mobile number, set a new password, change role or disable the account.</div>`;
+            <div class="ap-note">${list.length} user${list.length === 1 ? '' : 's'} · Edit lets you change the user name, mobile number, password, role or disable the account.</div>`;
         }
         const activeAdmins = list => list.filter(x => x.role === 'admin' && x.status !== 'disabled').length;
         function userDialog(orig) {
@@ -13599,13 +13693,16 @@
           const self = !isNew && A_.keyOf(orig.u) === A_.keyOf(me.u);
           dialog({
             title: isNew ? '➕ Add user' : '✏️ Edit user', ok: isNew ? 'Add user' : 'Save changes',
-            html: `<label>📱 Mobile number</label><input class="ap-input" id="apFM" value="${isNew ? '' : esc(orig.u)}" inputmode="tel" placeholder="e.g. 9876543210">
+            html: `<label>👤 User name</label><input class="ap-input" id="apFN" value="${isNew ? '' : esc(orig.name || '')}" placeholder="e.g. Ravi Kumar" maxlength="40" autocomplete="off">
+              <label>📱 Mobile number (login id)</label><input class="ap-input" id="apFM" value="${isNew ? '' : esc(orig.u)}" inputmode="tel" placeholder="e.g. 9876543210">
               <label>🔒 ${isNew ? 'Password' : 'New password (leave empty to keep)'}</label><input class="ap-input" id="apFP" type="text" autocomplete="off" placeholder="${isNew ? 'At least 4 characters' : 'Leave empty to keep the current password'}">
               <label>Role</label><select class="ap-select" id="apFR" ${self ? 'disabled' : ''}><option value="user"${!isNew && orig.role !== 'admin' ? ' selected' : ''}>User</option><option value="admin"${!isNew && orig.role === 'admin' ? ' selected' : ''}>Admin</option></select>
               ${isNew ? '' : `<label>Status</label><select class="ap-select" id="apFS" ${self ? 'disabled' : ''}><option value="active"${orig.status !== 'disabled' ? ' selected' : ''}>Active</option><option value="disabled"${orig.status === 'disabled' ? ' selected' : ''}>Disabled</option></select>`}
               ${self ? '<div class="ap-note">This is your own account — role and status can’t be changed here.</div>' : ''}`,
             onOk: async dw => {
               const mob = A_.idOf(dw.querySelector('#apFM').value), pw = dw.querySelector('#apFP').value, role = dw.querySelector('#apFR').value;
+              const uname = dw.querySelector('#apFN').value.trim().replace(/\s+/g, ' ');
+              if (isNew && !uname) throw new Error('Enter the user name.');
               const status = isNew ? 'active' : dw.querySelector('#apFS').value;
               const legacyKept = !isNew && mob === orig.u;
               if (!legacyKept && !A_.validMobile(mob)) throw new Error('Enter a valid mobile number (10–15 digits).');
@@ -13616,12 +13713,12 @@
                 const dup = list.find(x => A_.keyOf(x.u) === A_.keyOf(mob));
                 if (isNew) {
                   if (dup) throw new Error('That mobile number is already registered.');
-                  return [...list, await A_.makeUser(mob, pw, role, 'active')];
+                  return [...list, { ...(await A_.makeUser(mob, pw, role, 'active')), name: uname }];
                 }
                 const i = list.findIndex(x => A_.keyOf(x.u) === A_.keyOf(orig.u)); if (i < 0) throw new Error('User not found.');
                 if (dup && dup !== list[i]) throw new Error('That mobile number is already registered.');
                 const base = pw ? await A_.makeUser(mob, pw, role, status) : { ...list[i], u: mob };
-                const next = { ...list[i], u: base.u, s: base.s, h: base.h, role: self ? list[i].role : role, status: self ? list[i].status : status };
+                const next = { ...list[i], u: base.u, s: base.s, h: base.h, name: uname, role: self ? list[i].role : role, status: self ? list[i].status : status };
                 const copy = list.slice(); copy[i] = next;
                 if (activeAdmins(copy) < 1) throw new Error('Keep at least one active admin.');
                 updated = next; return copy;
@@ -13633,7 +13730,8 @@
           });
         }
         async function deleteUser(name) {
-          const ok = await confirmDlg('🗑️ Delete user', `Delete <b>${esc(name)}</b>? They will no longer be able to sign in.`);
+          const rec = (await A().fetchUsers().catch(() => [])).find(x => A().keyOf(x.u) === A().keyOf(name));
+          const ok = await confirmDlg('🗑️ Delete user', `Delete <b>${esc((rec && rec.name) || name)}</b>? They will no longer be able to sign in.`);
           if (!ok) return;
           try {
             await A().mutate(async list => {
@@ -13666,7 +13764,20 @@
           try { cfg = await readAccess(); users = (await A().fetchUsers()).filter(u => u.role !== 'admin'); }
           catch (e) { body().innerHTML = '<div class="ap-empty">Could not load: ' + esc(e.message || e) + '</div>'; return; }
           if (tab !== 'windows') return;
+          wUsers = users;
           const keyOf = A().keyOf;
+          // user names = the name each user saved in their own Settings → Profile (falls back to the mobile number)
+          const names = {};
+          try {
+            const keys = users.map(u => 'user_profile@u_' + keyOf(u.u));
+            if (keys.length) {
+              const pr = await supabase.from('app_settings').select('setting_key, setting_value').in('setting_key', keys);
+              (pr.data || []).forEach(row => { try { const n = String(JSON.parse(row.setting_value).name || '').trim(); if (n) names[row.setting_key] = n; } catch (e) {} });
+            }
+          } catch (e) {}
+          const nameOf = (u) => String(u.name || '').trim() || names['user_profile@u_' + keyOf(u.u)] || '';
+          const nameCount = {}; users.forEach(u => { const n = nameOf(u).toLowerCase(); if (n) nameCount[n] = (nameCount[n] || 0) + 1; });
+          const labelOf = (u) => { const n = nameOf(u); return n ? '👤 ' + n + (nameCount[n.toLowerCase()] > 1 ? ' (' + u.u + ')' : '') : '📱 ' + u.u; };
           if (wScope !== '__all__' && !users.some(u => keyOf(u.u) === wScope)) wScope = '__all__';
           const isAll = wScope === '__all__';
           const own = new Set(isAll ? cfg.all : (cfg.users[wScope] || []));
@@ -13680,12 +13791,14 @@
               <label style="margin:0;font-weight:700;font-size:0.8rem;color:#4a5788;">Applies to</label>
               <select class="ap-select" id="apWScope" style="min-width:220px;">
                 <option value="__all__"${isAll ? ' selected' : ''}>👥 All users</option>
-                ${users.map(u => `<option value="${esc(keyOf(u.u))}"${keyOf(u.u) === wScope ? ' selected' : ''}>📱 ${esc(u.u)}</option>`).join('')}
+                ${users.map(u => `<option value="${esc(keyOf(u.u))}"${keyOf(u.u) === wScope ? ' selected' : ''}>${esc(labelOf(u))}</option>`).join('')}
               </select>
+              ${isAll ? '' : '<button type="button" class="ap-btn sm" id="apWName" title="Set the name shown for this user">✏️ Name</button>'}
               <span class="sp"></span>
               <button type="button" class="ap-btn sm" id="apWOn">✅ Enable all</button>
               <button type="button" class="ap-btn sm dng" id="apWOff">⛔ Disable all</button>
             </div>
+            ${users.some(u => !String(u.name || '').trim()) ? `<div class="ap-note" style="margin:-4px 0 10px;">👤 ${users.filter(u => !String(u.name || '').trim()).length} user(s) have no name yet — pick a user and tap <b>✏️ Name</b> to set it.</div>` : ''}
             <div class="ap-wgrid">${defs.map(([id, ic, nm]) => {
               const forced = !isAll && allOff.has(id), on = !own.has(id) && !forced;
               return `<label class="ap-wcard${on ? '' : ' off'}"><span class="ap-wic">${ic}</span><span class="ap-wnm">${esc(nm)}${forced ? '<small>Off for all users</small>' : ''}</span><span class="ap-sw"><input type="checkbox" class="ap-wtog" data-w="${id}"${on ? ' checked' : ''}${forced ? ' disabled' : ''}><i></i></span></label>`;
@@ -13700,6 +13813,21 @@
               <label class="ap-wcard${cfg.separateSettings ? '' : ' off'}"><span class="ap-wic">🎛️</span><span class="ap-wnm">Separate settings for each user<small style="color:#6a7898;font-weight:600;">Theme, wallpaper, taskbar, profile &amp; reminders are saved per user</small></span><span class="ap-sw"><input type="checkbox" class="ap-septog"${cfg.separateSettings ? ' checked' : ''}><i></i></span></label>
             </div>
             <div class="ap-note">${offCount ? offCount + ' window' + (offCount > 1 ? 's are' : ' is') + ' switched off' : 'All windows are enabled'} ${isAll ? 'for every user' : 'for this user'}. Admins always see every window. Changes reach users within a minute (or the next time they sign in). ${users.length ? '' : 'No normal users have registered yet — “All users” still applies to new ones.'}</div>`;
+        }
+        function nameDialog(u) {
+          dialog({
+            title: '👤 User name', ok: 'Save',
+            html: `<label>Name to show for ${esc(u.u)}</label><input class="ap-input" id="apFN2" value="${esc(u.name || '')}" maxlength="40" placeholder="e.g. Ravi Kumar" autocomplete="off">`,
+            onOk: async dw => {
+              const nm = dw.querySelector('#apFN2').value.trim().replace(/\s+/g, ' ');
+              if (!nm) throw new Error('Enter the user name.');
+              await A().mutate(async list => {
+                const i = list.findIndex(x => A().keyOf(x.u) === A().keyOf(u.u)); if (i < 0) throw new Error('User not found.');
+                const copy = list.slice(); copy[i] = { ...copy[i], name: nm }; return copy;
+              });
+              toast('✅ Name saved'); viewWindows();
+            }
+          });
         }
         async function setSeparate(on) {
           try {
@@ -13861,6 +13989,7 @@
           if (t.closest('#apDCsv')) return exportTable('csv');
           if (t.closest('#apDJson')) return exportTable('json');
           if (t.closest('#apDClear')) return clearTable();
+          if (t.closest('#apWName')) { const u = wUsers.find(x => A().keyOf(x.u) === wScope); if (u) nameDialog(u); return; }
           if (t.closest('#apWOn')) return setWindows(window.KCST_WINDOW_DEFS.map(d => d[0]), true);
           if (t.closest('#apWOff')) return setWindows(window.KCST_WINDOW_DEFS.map(d => d[0]), false);
           const b = t.closest('button[data-a]'); if (!b) return;
