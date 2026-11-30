@@ -3810,6 +3810,9 @@
     #adminPanel .ap-t td.act { white-space: nowrap; text-align: right; width: 1%; }
     #adminPanel .ap-null { color: #aab; }
     #adminPanel .ap-bd { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 0.68rem; font-weight: 800; color: #fff; }
+    #adminPanel .ap-bd.add { background: #1f9a4d; } #adminPanel .ap-bd.update { background: #4a78d0; } #adminPanel .ap-bd.delete { background: #c0302f; }
+    #adminPanel .ap-hd { margin-top: 3px; font-size: 0.72rem; color: #5b6f94; font-weight: 600; line-height: 1.35; word-break: break-word; }
+    #adminPanel .ap-hd b { color: #8a4a4a; margin-right: 4px; }
     #adminPanel .ap-bd.admin { background: #6a3fc8; } #adminPanel .ap-bd.user { background: #4a78d0; } #adminPanel .ap-bd.active { background: #1f9a4d; } #adminPanel .ap-bd.disabled { background: #8a8a8a; }
     #adminPanel .ap-wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
     #adminPanel .ap-wcard { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #dbe5f5; border-radius: 12px; padding: 10px 12px; cursor: pointer; box-shadow: 0 2px 8px rgba(30,70,150,0.06); }
@@ -12763,6 +12766,74 @@
           if (m === 'upsert') return (P.add || P.edit) ? null : MSG.add;
           return null;
         }
+        // ----- HISTORY: who added / updated / deleted what (shown to admins in Admin Panel → History) -----
+        // Saved in the Supabase table 'audit_log' (see the SQL given with this feature). Logging never blocks or breaks the real action.
+        let rawFrom = null;
+        const AUDIT_AREA = { stock_items: 'Stock List', products: 'Price List', vehicles: 'Vehicle Manager', invoices: 'Invoice', pending_orders: 'Pending Order', sales_returns: 'Sales Return', employees: 'Staff', notes: 'Notepad', cash_collections: 'Cash Collection', packing_records: 'Packing Calculator' };
+        const AUDIT_KEYS = { reminders: 'Reminders', trip_sheets: 'Trip Sheet', window_access: 'Access settings', login_users: 'User accounts' };
+        const camel = (k) => k.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+        const short = (v) => { const t = typeof v === 'object' ? (Array.isArray(v) ? `${v.length} item${v.length === 1 ? '' : 's'}` : '') : String(v); return t.length > 60 ? t.slice(0, 57) + '…' : t; };
+        function describeAudit(ctx, r) {
+          const t = ctx.table, m = ctx.m;
+          const p = (Array.isArray(ctx.payload) ? ctx.payload[0] : ctx.payload) || {};
+          if (t === 'app_settings') {
+            if ((m !== 'insert' && m !== 'upsert') || !AUDIT_KEYS[p.setting_key]) return null;
+            return { action: 'update', area: AUDIT_KEYS[p.setting_key], label: 'Saved changes', details: {} };
+          }
+          if (!AUDIT_AREA[t]) return null;
+          const idf = ctx.filters.find(f => f[0] === 'eq' && f[1] === 'id'), id = idf ? idf[2] : null;
+          const arrs = { stock_items: stockItems, products, vehicles, invoices, employees: employeesList };
+          const rec = (arrs[t] && id != null) ? (arrs[t].find(x => String(x.id) === String(id)) || null) : null;
+          const rr = (r && Array.isArray(r.data) ? r.data[0] : (r && r.data)) || null;      // the row returned by insert().select()
+          const src = Object.assign({}, rec || {}, rr && typeof rr === 'object' ? rr : {}, p);
+          const g = (...ks) => { for (const k of ks) { const v = src[k]; if (v !== undefined && v !== null && typeof v !== 'object' && String(v).trim() !== '') return String(v).trim(); } return ''; };
+          let name = '';
+          if (t === 'stock_items') name = [g('name'), g('size') && (g('size') + ' ' + g('size_unit', 'sizeUnit'))].filter(Boolean).join(' – ');
+          else if (t === 'products') name = [g('name'), g('customer')].filter(Boolean).join(' · ');
+          else if (t === 'vehicles') name = [g('name'), g('number')].filter(Boolean).join(' · ');
+          else if (t === 'invoices') name = [g('invoice_number', 'invoiceNumber'), g('customer')].filter(Boolean).join(' · ');
+          else if (t === 'pending_orders') name = g('product');
+          else if (t === 'sales_returns') name = [g('list_name', 'list'), g('return_date', 'date')].filter(Boolean).join(' · ');
+          else name = g('name', 'title', 'product', 'customer', 'party');
+          const action = m === 'insert' ? 'add' : (m === 'delete' ? 'delete' : 'update');
+          let label = name;
+          if (!label) label = (action === 'delete' && id == null) ? 'Cleared all records' : (id != null ? 'Record ' + String(id).slice(0, 8) : 'Record');
+          const details = {};
+          if (action !== 'delete') {
+            const ch = {};
+            Object.keys(p).filter(k => !/^(id|created_at|updated_at)$/.test(k)).slice(0, 10).forEach(k => {
+              const v = p[k]; if (v === undefined || v === null || v === '') return;
+              const nv = short(v); if (nv === '') return;
+              const before = rec ? (rec[k] !== undefined ? rec[k] : rec[camel(k)]) : undefined;
+              ch[k] = (action === 'update' && before !== undefined && typeof before !== 'object' && String(before) !== String(v)) ? `${short(before)} → ${nv}` : nv;
+            });
+            if (Object.keys(ch).length) details.changes = ch;
+          } else if (rec) {
+            const was = {}; Object.keys(rec).filter(k => k !== 'id' && typeof rec[k] !== 'object' && rec[k] !== '' && rec[k] !== null).slice(0, 8).forEach(k => { was[k] = short(rec[k]); });
+            if (Object.keys(was).length) details.was = was;
+          }
+          return { action, area: AUDIT_AREA[t], label, details };
+        }
+        function auditLog(ctx, r) {
+          const U = window.kcstUser; if (!U || !rawFrom) return;
+          const d = describeAudit(ctx, r); if (!d) return;
+          try {
+            rawFrom('audit_log').insert([{ user_key: U.name, user_name: U.label || U.name, role: U.role || 'user', action: d.action, area: d.area, table_name: ctx.table, label: d.label, details: d.details }]).then(() => {}, () => {});
+          } catch (e) {}
+        }
+        function trackAudit(builder, ctx) {
+          try {
+            ['eq', 'in', 'neq', 'gt', 'gte', 'lt', 'lte', 'match', 'is'].forEach(f => {
+              const o = builder[f]; if (typeof o !== 'function') return;
+              builder[f] = function (...a) { ctx.filters.push([f, ...a]); return o.apply(this, a); };
+            });
+            const oThen = builder.then;
+            if (typeof oThen === 'function') builder.then = function (res, rej) {
+              return oThen.call(this, (r) => { try { if (r && !r.error) auditLog(ctx, r); } catch (e) {} return typeof res === 'function' ? res(r) : r; }, rej);
+            };
+          } catch (e) {}
+          return builder;
+        }
         // ----- separate settings for each user: these keys are stored as "<key>@u_<user>" (falls back to the shared value until the user saves their own) -----
         const PERSONAL = new Set(['ui_theme', 'wallpaper', 'wallpaper_uploads', 'wallpaper_mode', 'user_profile', 'reminders', 'ui_taskbar_autohide']);
         const sfx = () => window.kcstSepKey ? '@u_' + window.kcstSepKey : '';
@@ -12772,6 +12843,7 @@
           if (!sb || sb.__kcstGuard) return;
           sb.__kcstGuard = true;
           const origFrom = sb.from.bind(sb);
+          rawFrom = origFrom;
           sb.from = function (table) {
             const qb = origFrom(table);
             ['insert', 'update', 'delete', 'upsert'].forEach(m => {
@@ -12779,10 +12851,12 @@
               qb[m] = function (...args) {
                 const why = denied(table, m, args);
                 if (why) { say(why); return blockedQuery(why); }
+                const payload0 = args[0];
                 if (table === 'app_settings' && (m === 'insert' || m === 'upsert') && sfx()) {
                   args = [Array.isArray(args[0]) ? args[0].map(mapRow) : mapRow(args[0]), ...args.slice(1)];
                 }
-                return o.apply(this, args);
+                const res = o.apply(this, args);
+                return (table !== 'audit_log') ? trackAudit(res, { table, m, payload: payload0, filters: [] }) : res;
               };
             });
             if (table === 'app_settings' && typeof qb.select === 'function') {
@@ -13625,7 +13699,7 @@
         $('lgTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (!b || b.classList.contains('active')) return; b.dataset.tab === 'register' ? showRegister() : showLogin(); });
 
         function openApp(user) {
-          me = user; window.kcstUser = { name: user.u, role: user.role };
+          me = user; window.kcstUser = { name: user.u, label: user.name || user.u, role: user.role };
           document.documentElement.classList.add('authed'); $('lgBody').innerHTML = ''; msg('');
           const nu = $('lgNewUser'); if (nu) nu.value = user.u;
           const us = $('usersSection'); if (us) us.style.display = user.role === 'admin' ? '' : 'none';
@@ -13749,7 +13823,7 @@
               const base = np ? await makeUser(nu, np, list[i].role, list[i].status) : { ...list[i], u: nu };
               updated = { ...list[i], u: base.u, s: base.s, h: base.h }; list[i] = updated; return list;
             });
-            me = updated; window.kcstUser = { name: me.u, role: me.role }; setToken(tokenOf(me), keepSigned());
+            me = updated; window.kcstUser = { name: me.u, label: me.name || me.u, role: me.role }; setToken(tokenOf(me), keepSigned());
             $('lgCurPw').value = $('lgNewPw').value = $('lgNewPw2').value = ''; say('✓ Login updated and saved to database', true);
             if (me.role === 'admin') renderUsers();
           } catch (err) { say(err.message || String(err)); }
@@ -13793,7 +13867,7 @@
           fetchUsers, mutate, makeUser, keyOf, idOf, validMobile,
           getMe: () => me,
           isAdmin: () => !!me && me.role === 'admin' && me.status !== 'disabled',
-          onSelfChanged: u => { me = u; window.kcstUser = { name: u.u, role: u.role }; setToken(tokenOf(u), keepSigned()); const nu = $('lgNewUser'); if (nu) nu.value = u.u; if ($('stWhoName')) $('stWhoName').textContent = u.u; }
+          onSelfChanged: u => { me = u; window.kcstUser = { name: u.u, label: u.name || u.u, role: u.role }; setToken(tokenOf(u), keepSigned()); const nu = $('lgNewUser'); if (nu) nu.value = u.u; if ($('stWhoName')) $('stWhoName').textContent = u.u; }
         };
         start();
       })();
@@ -13821,8 +13895,9 @@
         const TABLES = [['contacts', '👥 Contacts'], ['employees', '🧑‍💼 Employees'], ['invoices', '🧾 Invoices'], ['vehicles', '🚚 Vehicles'], ['stock_items', '📦 Stock items'],
                         ['products', '🏷️ Products'], ['notes', '📝 Notes'], ['cash_collections', '💰 Cash collections'], ['packing_records', '📦 Packing records'], ['app_settings', '⚙️ App settings']];
         const PROTECTED_KEYS = ['login_users', 'login_credentials'];       // account data is managed in the Users tab only
-        const TITLES = { dashboard: '📊 Dashboard', users: '👥 Users', windows: '🪟 Windows & actions', data: '🗄️ Data manager' };
+        const TITLES = { dashboard: '📊 Dashboard', users: '👥 Users', windows: '🪟 Windows & actions', history: '📜 History', data: '🗄️ Data manager' };
         let wScope = '__all__', wUsers = [];
+        let hRows = [], hUser = '', hAct = '', hArea = '', hQ = '';
         let tab = 'dashboard', dTable = 'contacts', dRows = [], dPk = null, dQ = '', uQ = '';
 
         panel.innerHTML = `
@@ -13832,6 +13907,7 @@
               <button type="button" data-tab="dashboard" class="active"><span class="ic">📊</span>Dashboard</button>
               <button type="button" data-tab="users"><span class="ic">👥</span>Users</button>
               <button type="button" data-tab="windows"><span class="ic">🪟</span>Windows &amp; actions</button>
+              <button type="button" data-tab="history"><span class="ic">📜</span>History</button>
               <button type="button" data-tab="data"><span class="ic">🗄️</span>Data</button>
               <div class="ap-who"><b id="apWho">—</b>Administrator</div>
             </nav>
@@ -14139,6 +14215,61 @@
           viewWindows();
         }
 
+
+        // ----- HISTORY (who added / updated / deleted) -----
+        const fmtDT = d => { try { const x = new Date(d); return isNaN(x) ? '—' : x.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; } };
+        async function viewHistory(refetch = true) {
+          if (refetch) {
+            body().innerHTML = '<div class="ap-load">Loading…</div>';
+            try {
+              const r = await supabase.from('audit_log').select('*').order('created_at', { ascending: false }).limit(500);
+              if (r.error) throw r.error;
+              hRows = r.data || [];
+            } catch (e) {
+              const m = e.message || String(e);
+              body().innerHTML = '<div class="ap-empty">Could not load the history: ' + esc(/audit_log/i.test(m) || e.code === '42P01' || e.code === 'PGRST205' ? 'the table “audit_log” is missing — create it in Supabase first (SQL editor).' : m) + '</div>';
+              return;
+            }
+          }
+          if (tab !== 'history') return;
+          const users = [...new Set(hRows.map(x => x.user_name || x.user_key).filter(Boolean))].sort();
+          const areas = [...new Set(hRows.map(x => x.area).filter(Boolean))].sort();
+          const q = hQ.trim().toLowerCase();
+          const rows = hRows.filter(x => (!hUser || (x.user_name || x.user_key) === hUser) && (!hAct || x.action === hAct) && (!hArea || x.area === hArea) &&
+            (!q || [x.label, x.area, x.user_name, x.user_key, JSON.stringify(x.details || {})].join(' ').toLowerCase().includes(q)));
+          const verb = { add: 'Added', update: 'Updated', delete: 'Deleted' };
+          const det = (d) => {
+            if (!d) return '';
+            const part = (title, o) => o && Object.keys(o).length ? `<div class="ap-hd"><b>${title}</b> ${Object.keys(o).map(k => `${esc(k.replace(/_/g, ' '))}: ${esc(String(o[k]))}`).join(' · ')}</div>` : '';
+            return part('', d.changes) + part('Was:', d.was);
+          };
+          body().innerHTML = `
+            <div class="ap-tools">
+              <select class="ap-select" id="apHU"><option value="">👥 All users</option>${users.map(u => `<option value="${esc(u)}"${u === hUser ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select>
+              <select class="ap-select" id="apHA"><option value="">All actions</option>${['add', 'update', 'delete'].map(a => `<option value="${a}"${a === hAct ? ' selected' : ''}>${verb[a]}</option>`).join('')}</select>
+              <select class="ap-select" id="apHT"><option value="">All areas</option>${areas.map(a => `<option value="${esc(a)}"${a === hArea ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>
+              <input class="ap-input" id="apHQ" placeholder="🔍 Search" value="${esc(hQ)}" style="min-width:160px;">
+              <span class="sp"></span>
+              <button type="button" class="ap-btn" id="apHRef">🔄 Refresh</button>
+              <button type="button" class="ap-btn dng" id="apHClear">🗑️ Clear</button>
+            </div>
+            <div class="ap-tw"><table class="ap-t"><thead><tr><th>When</th><th>User</th><th>Action</th><th>Area</th><th>Details</th></tr></thead><tbody>
+              ${rows.map(x => `<tr><td style="white-space:nowrap;">${fmtDT(x.created_at)}</td>
+                <td><b>${esc(x.user_name || x.user_key || '—')}</b>${x.user_name && x.user_key && x.user_name !== x.user_key ? `<div style="font-size:0.7rem;color:#6a7898;font-weight:600;">📱 ${esc(x.user_key)}</div>` : ''}</td>
+                <td><span class="ap-bd ${esc(x.action)}">${esc(verb[x.action] || x.action)}</span></td>
+                <td>${esc(x.area || '')}</td>
+                <td><b>${esc(x.label || '')}</b>${det(x.details)}</td></tr>`).join('') || '<tr><td colspan="5" class="ap-empty">No history yet.</td></tr>'}
+            </tbody></table></div>
+            <div class="ap-note">Showing ${rows.length} of the latest ${hRows.length} entries. Only admins can see this history.</div>`;
+        }
+        async function clearHistory() {
+          const ok = await confirmDlg('🗑️ Clear history', 'Delete <b>all</b> history entries? This cannot be undone.');
+          if (!ok) return;
+          try { const { error } = await supabase.from('audit_log').delete().gte('created_at', '1970-01-01'); if (error) throw error; toast('🗑️ History cleared'); }
+          catch (e) { toast('⚠️ Could not clear: ' + (e.message || e), 'warning'); }
+          viewHistory();
+        }
+
         // ----- DATA MANAGER -----
         async function loadRows() {
           let r = await supabase.from(dTable).select('*').order('id', { ascending: false }).limit(300);
@@ -14241,7 +14372,7 @@
           tab = t; $('apTitle').textContent = TITLES[t];
           panel.querySelectorAll('.ap-nav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
           closeDialog();
-          (t === 'users' ? viewUsers : t === 'windows' ? viewWindows : t === 'data' ? viewData : viewDashboard)();
+          (t === 'users' ? viewUsers : t === 'windows' ? viewWindows : t === 'history' ? viewHistory : t === 'data' ? viewData : viewDashboard)();
         }
         async function open(t) {
           const au = A();
@@ -14269,6 +14400,8 @@
           if (t.closest('#apDCsv')) return exportTable('csv');
           if (t.closest('#apDJson')) return exportTable('json');
           if (t.closest('#apDClear')) return clearTable();
+          if (t.closest('#apHRef')) return viewHistory();
+          if (t.closest('#apHClear')) return clearHistory();
           if (t.closest('#apWName')) { const u = wUsers.find(x => A().keyOf(x.u) === wScope); if (u) nameDialog(u); return; }
           if (t.closest('#apWOn')) return setWindows(window.KCST_WINDOW_DEFS.map(d => d[0]), true);
           if (t.closest('#apWOff')) return setWindows(window.KCST_WINDOW_DEFS.map(d => d[0]), false);
@@ -14284,11 +14417,15 @@
         });
         panel.addEventListener('input', e => {
           if (e.target.id === 'apUQ') { uQ = e.target.value; clearTimeout(window.__apUT); window.__apUT = setTimeout(() => { const el = $('apUQ'); viewUsers().then(() => { const n = $('apUQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); }
+          if (e.target.id === 'apHQ') { hQ = e.target.value; clearTimeout(window.__apHT); window.__apHT = setTimeout(() => { viewHistory(false).then(() => { const n = $('apHQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); }
           if (e.target.id === 'apDQ') { dQ = e.target.value; clearTimeout(window.__apDT); window.__apDT = setTimeout(() => { viewData().then(() => { const n = $('apDQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); }
         });
         panel.addEventListener('change', e => {
           if (e.target.id === 'apDT') { dTable = e.target.value; dQ = ''; viewData(); }
           if (e.target.id === 'apWScope') { wScope = e.target.value; viewWindows(); }
+          if (e.target.id === 'apHU') { hUser = e.target.value; viewHistory(false); }
+          if (e.target.id === 'apHA') { hAct = e.target.value; viewHistory(false); }
+          if (e.target.id === 'apHT') { hArea = e.target.value; viewHistory(false); }
           if (e.target.classList.contains('ap-wtog')) setWindows([e.target.dataset.w], e.target.checked);
           if (e.target.classList.contains('ap-atog')) setActions([e.target.dataset.a], e.target.checked);
           if (e.target.classList.contains('ap-septog')) setSeparate(e.target.checked);
