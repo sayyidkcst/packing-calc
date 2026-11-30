@@ -3528,6 +3528,16 @@
     html.mobile-app #salesReturnWindow #srClear { flex: 1; }
     html.mobile-app #salesReturnWindow #srSave { flex: 2; }
     html.mobile-app #salesReturnWindow.sr-kb .sr-foot { display: none; }
+    #salesReturnWindow .sr-toprow { display: flex; align-items: stretch; gap: 8px; margin-bottom: 14px; }
+    #salesReturnWindow .sr-toprow .sr-tabs { flex: 1; min-width: 0; margin-bottom: 0; }
+    #salesReturnWindow .sr-toprow #srExcelBtn { height: auto; flex: none; padding: 0 16px; border: 1px solid #9ad3ae; background: #f2fbf5; color: #1a7a3a; border-radius: 12px; font-weight: 700; box-shadow: none; white-space: nowrap; }
+    #salesReturnWindow .sr-toprow #srExcelBtn:hover { background: #e4f6ea; }
+    #salesReturnWindow .sr-xl-short { display: none; }
+    html.mobile-app #salesReturnWindow .sr-toprow { gap: 6px; margin-bottom: 12px; }
+    html.mobile-app #salesReturnWindow .sr-toprow .sr-tabs { margin-bottom: 0; }
+    html.mobile-app #salesReturnWindow .sr-toprow #srExcelBtn { padding: 0 12px; border-radius: 12px; font-size: 0.9rem; }
+    html.mobile-app #salesReturnWindow .sr-xl-full { display: none; }
+    html.mobile-app #salesReturnWindow .sr-xl-short { display: inline; }
     #salesReturnWindow .sr-opt { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.06); cursor: pointer; }
     #salesReturnWindow .sr-opt-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #e7f0ff; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; }
     #salesReturnWindow .sr-opt-tx { flex: 1; min-width: 0; }
@@ -5476,9 +5486,13 @@
         <div class="sr-hero-tx"><div class="sr-hero-t">Sales Return</div><div class="sr-hero-s">Record returned items list by list</div></div>
         <div class="sr-hero-kpi"><b id="srKpiCount">0</b><span>Saved</span></div>
       </div>
-      <div class="sr-tabs">
+      <div class="sr-toprow">
+        <div class="sr-tabs">
         <button class="aero-btn primary" id="srTabNew" type="button">➕ New Return</button>
         <button class="aero-btn" id="srTabList" type="button">📂 Saved <span id="srSavedCount">0</span></button>
+      </div>
+        <button class="aero-btn" id="srExcelBtn" type="button" title="Upload an Excel file and print it as a Sales Return sheet"><span>📤</span><span class="sr-xl-full"> Upload Excel</span><span class="sr-xl-short"> Excel</span></button>
+        <input type="file" id="srExcelFile" accept=".xlsx,.xls,.csv" style="display:none;">
       </div>
 
       <div id="srFormView">
@@ -5490,7 +5504,7 @@
         <div class="sr-items">
         <div class="sr-head"><span>Product</span><span>Qty</span><span>Received</span><span>Status</span><span></span></div>
         <div id="srRows"></div>
-        <div class="sr-addbar"><button class="aero-btn" id="srAddRow" type="button">➕ Add Product</button><button class="aero-btn" id="srExcelBtn" type="button" title="Upload an Excel file and print it as a Sales Return sheet">📤 Upload Excel</button><input type="file" id="srExcelFile" accept=".xlsx,.xls,.csv" style="display:none;"></div>
+        <div class="sr-addbar"><button class="aero-btn" id="srAddRow" type="button">➕ Add Product</button></div>
         </div>
         <label class="sr-opt" for="srStockToggle">
           <span class="sr-opt-ic">📦</span>
@@ -10394,6 +10408,7 @@
         }
         const excelInput = $('srExcelFile');
         $('srExcelBtn').addEventListener('click', () => {
+          if ($('srFormView').style.display === 'none') showView('new');
           setMsg(msgEl, '');
           if (!listNameEl.value.trim()) { setMsg(msgEl, '⚠️ Enter the list name (for example BB) first — it becomes the title of the sheet.', 'err'); listNameEl.focus(); return; }
           if (!dateEl.value) { setMsg(msgEl, '⚠️ Choose a date.', 'err'); dateEl.focus(); return; }
