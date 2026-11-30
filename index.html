@@ -3394,6 +3394,17 @@
     .sr-prev-body { flex: 1; overflow: auto; padding: 14px; -webkit-overflow-scrolling: touch; }
     .sr-prev-paper { background: #fff; padding: 14px; margin: 0 auto; width: max-content; min-width: min(100%, 980px); max-width: none; border-radius: 4px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
     html.mobile-app .sr-prev-bar .aero-btn { min-height: 42px; }
+    .sr-prev-bar { flex-wrap: wrap; }
+    .sr-prev-hint { padding: 6px 14px; background: #fff8e1; color: #7a5a00; font-size: 0.8rem; font-weight: 600; border-bottom: 1px solid #f0d890; }
+    .sr-pick tr[data-i] { cursor: pointer; }
+    .sr-pick tr[data-i]:hover td { background: #f3f8ff; }
+    .sr-pick tr.off td { opacity: 0.38; }
+    .sr-pick tr.off td:not(:first-child) { text-decoration: line-through; }
+    .sr-pick input[type="checkbox"] { width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: #1b4fb4; }
+    html.mobile-app .sr-pick input[type="checkbox"] { width: 24px; height: 24px; }
+    html.mobile-app .sr-prev-bar b { flex: 1 1 100%; font-size: 0.9rem; }
+    html.mobile-app .sr-prev-bar .sp { display: none; }
+    html.mobile-app .sr-prev-bar .aero-btn { flex: 1; }
     /* ---------- SALES RETURN: phone layout ---------- */
     html.mobile-app .window-sreturn .sr-content { padding: 10px 10px 0; }
     html.mobile-app .window-sreturn .sr-tabs { gap: 0; margin-bottom: 10px; border: 1px solid #7f9db9; border-radius: 10px; overflow: hidden; background: #f4f8ff; }
@@ -10395,16 +10406,46 @@
           setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(done, 120000); }, 350);
         }
         function openExcelPreview(rows, listName, dateIso) {
-          const title = `${listName} Sales Return`, inner = sheetHtml(rows, title, dmy(dateIso));
+          const title = `${listName} Sales Return`, dateStr = dmy(dateIso);
+          const keep = rows.map(() => true);                       // which Excel rows are wanted (all, to start with)
           const ov = document.createElement('div');
           ov.className = 'sr-prev';
-          ov.innerHTML = `<div class="sr-prev-bar"><b>🖨️ ${escapeHtml(title)} · ${rows.length} item${rows.length === 1 ? '' : 's'}</b><span class="sp"></span><button class="aero-btn primary" id="srPrevPrint" type="button">🖨️ Print</button><button class="aero-btn" id="srPrevClose" type="button">✕ Close</button></div><div class="sr-prev-body"><div class="sr-prev-paper">${inner}</div></div>`;
+          ov.innerHTML = `<div class="sr-prev-bar"><b id="srPrevTitle"></b><span class="sp"></span><button class="aero-btn" id="srPrevAll" type="button">☑ All</button><button class="aero-btn" id="srPrevNone" type="button">☐ None</button><button class="aero-btn primary" id="srPrevPrint" type="button">🖨️ Print</button><button class="aero-btn" id="srPrevClose" type="button">✕ Close</button></div>
+            <div class="sr-prev-hint">Tick the rows you need — only ticked rows are printed, and the # is counted again from 1.</div>
+            <div class="sr-prev-body"><div class="sr-prev-paper"><table class="sr-sheet sr-pick"><tbody>
+              <tr><td colspan="7" class="t">${escapeHtml(title)}</td><td class="d">${escapeHtml(dateStr)}</td></tr>
+              <tr><th style="width:38px;"><input type="checkbox" id="srPickAll"></th><th style="width:34px;">#</th><th class="nw">Order Date</th><th>Customer</th><th>Item Name</th><th>Qty</th><th>Unit</th><th>Remarks</th></tr>
+              ${rows.map((r, i) => `<tr data-i="${i}"><td class="c"><input type="checkbox" class="sr-pick-cb" checked></td><td class="c">${i + 1}</td><td class="c nw">${escapeHtml(r.date)}</td><td>${escapeHtml(r.customer)}</td><td>${escapeHtml(r.item)}</td><td class="c">${escapeHtml(r.qty)}</td><td class="c">${escapeHtml(r.unit)}</td><td>${escapeHtml(r.remarks)}</td></tr>`).join('')}
+            </tbody></table></div></div>`;
           document.body.appendChild(ov);
+          const q = (sel) => ov.querySelector(sel), trs = [...ov.querySelectorAll('tr[data-i]')];
+          const allCb = q('#srPickAll'), printBtn = q('#srPrevPrint');
+          const sync = () => {
+            const n = keep.filter(Boolean).length;
+            trs.forEach((tr, i) => { tr.classList.toggle('off', !keep[i]); tr.querySelector('.sr-pick-cb').checked = keep[i]; });
+            allCb.checked = n === rows.length; allCb.indeterminate = n > 0 && n < rows.length;
+            q('#srPrevTitle').textContent = `🖨️ ${title} · ${n} of ${rows.length} selected`;
+            printBtn.disabled = n === 0;
+          };
+          sync();
           const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
           const onKey = (e) => { if (e.key === 'Escape') close(); };
           document.addEventListener('keydown', onKey);
-          ov.querySelector('#srPrevClose').addEventListener('click', close);
-          ov.querySelector('#srPrevPrint').addEventListener('click', () => printSheet(title, inner));
+          q('#srPrevClose').addEventListener('click', close);
+          q('#srPrevAll').addEventListener('click', () => { keep.fill(true); sync(); });
+          q('#srPrevNone').addEventListener('click', () => { keep.fill(false); sync(); });
+          allCb.addEventListener('change', () => { keep.fill(allCb.checked); sync(); });
+          ov.querySelector('tbody').addEventListener('click', (e) => {          // tap anywhere on a row to tick / untick it
+            const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+            const i = Number(tr.dataset.i);
+            if (e.target.classList.contains('sr-pick-cb')) keep[i] = e.target.checked; else keep[i] = !keep[i];
+            sync();
+          });
+          printBtn.addEventListener('click', () => {
+            const sel = rows.filter((_, i) => keep[i]);
+            if (!sel.length) return;
+            printSheet(title, sheetHtml(sel, title, dateStr));
+          });
         }
         const excelInput = $('srExcelFile');
         $('srExcelBtn').addEventListener('click', () => {
