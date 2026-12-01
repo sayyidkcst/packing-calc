@@ -2660,6 +2660,15 @@
     .pd-unit-opt input { position: absolute; opacity: 0; pointer-events: none; }
     .pd-unit-opt span { display: block; text-align: center; padding: 7px 0; border-radius: 8px; font-weight: 700; font-size: 0.85rem; color: #4a5f86; }
     .pd-unit-opt input:checked + span { background: #fff; color: #12408f; box-shadow: 0 1px 4px rgba(10, 40, 98, 0.22); }
+    .pd-unit.Kg, .pd-unit-tag.Kg { background: #e3f6e8; color: #1a6b34; border: 1px solid #9fd8b0; }
+    .pd-unit.Gm, .pd-unit-tag.Gm { background: #f1e8ff; color: #5b2aa0; border: 1px solid #cdb5f0; }
+    .pd-unit.Box, .pd-unit-tag.Box { background: #e0f5f5; color: #0b6a6a; border: 1px solid #9fd6d6; }
+    .pd-unit-sel { flex-wrap: wrap; }
+    .pd-unit-opt { min-width: 54px; }
+    #pendingWindow .sr-sugg-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #pendingWindow .sr-sugg-nm { min-width: 0; overflow-wrap: anywhere; }
+    #pendingWindow .sr-sugg-ppb { flex: none; font-size: 0.68rem; font-weight: 800; color: #15419c; background: #e7f0ff; border: 1px solid #b3cdf5; border-radius: 9px; padding: 1px 8px; white-space: nowrap; }
+    #pendingWindow .sr-sugg-ppb.none { color: #8a5a00; background: #fff1d6; border-color: #f0c978; }
     .pd-unit-hint { min-height: 1em; margin-top: 4px; font-size: 0.72rem; color: #6d7f9f; font-weight: 600; }
     .pd-u { color: #12408f; font-weight: 800; }
     html.mobile-app .pd-unit-col { display: none; }
@@ -2841,6 +2850,8 @@
     .window-stock .stock-mini-row .input-wrap { width: 100%; }
     .window-stock .stock-kg-field .input-wrap { width: 100%; }
     .window-stock .stock-mini-row input { width: 100%; text-align: center; padding-left: 6px; padding-right: 6px; }
+    #refreshStockBtn.is-spinning .refresh-ic { display: inline-block; animation: stockRefreshSpin 0.8s linear infinite; }
+    @keyframes stockRefreshSpin { to { transform: rotate(360deg); } }
 
     /* ---------- INVOICE WINDOW SPECIFIC ---------- */
     .window-invoice .price-table tbody td.invoice-number-cell {
@@ -5250,6 +5261,9 @@
         <button class="aero-btn" id="updateStockBtn" type="button">
           <span>🔄</span> Update Stock
         </button>
+        <button class="aero-btn" id="refreshStockBtn" type="button" title="Reload the stock list from the database">
+          <span class="refresh-ic">🔃</span> Refresh
+        </button>
         <button class="aero-btn" id="printStockBtn" type="button">
           <span>🖨️</span> Print
         </button>
@@ -5671,7 +5685,7 @@
       <div class="pd-msg" id="pdMsg"></div>
       <div class="pd-tablewrap">
         <table class="pd-table">
-          <thead><tr><th style="width:42px;">Sl.No</th><th>Product</th><th class="pd-unit-col" style="width:54px;">Unit</th><th style="width:66px;">Needed</th><th style="width:72px;">Sent</th><th style="width:72px;">Pending</th><th style="width:70px;"></th></tr></thead>
+          <thead><tr><th style="width:42px;">Sl.No</th><th>Product</th><th class="pd-unit-col" style="width:54px;">Unit</th><th style="width:66px;">Needed</th><th style="width:72px;">Sent</th><th style="width:72px;">Pending</th><th style="width:104px;"></th></tr></thead>
           <tbody id="pdBody"></tbody>
           <tfoot id="pdFoot"></tfoot>
         </table>
@@ -10497,18 +10511,31 @@
             qty: fmtXQty(get(r, ci.qty)), unit: String(get(r, ci.unit)).trim(), remarks: String(get(r, ci.rem)).trim()
           }));
         }
-        const sheetHtml = (rows, title, dateStr) => `<table class="sr-sheet"><tbody>
+        const sheetHtml = (rows, title, dateStr) => `<table class="sr-sheet sr-print">
+          <colgroup><col style="width:4%"><col style="width:11%"><col style="width:23%"><col style="width:31%"><col style="width:7%"><col style="width:7%"><col style="width:17%"></colgroup>
+          <thead>
           <tr><td colspan="6" class="t">${escapeHtml(title)}</td><td class="d">${escapeHtml(dateStr)}</td></tr>
-          <tr><th style="width:34px;">#</th><th class="nw">Order Date</th><th>Customer</th><th>Item Name</th><th>Qty</th><th>Unit</th><th>Remarks</th></tr>
-          ${rows.map((r, i) => `<tr><td class="c">${i + 1}</td><td class="c nw">${escapeHtml(r.date)}</td><td>${escapeHtml(r.customer)}</td><td>${escapeHtml(r.item)}</td><td class="c">${escapeHtml(r.qty)}</td><td class="c">${escapeHtml(r.unit)}</td><td>${escapeHtml(r.remarks)}</td></tr>`).join('')}
+          <tr><th>#</th><th>Order Date</th><th>Customer</th><th>Item Name</th><th>Qty</th><th>Unit</th><th>Remarks</th></tr>
+          </thead><tbody>
+          ${rows.map((r, i) => `<tr><td class="c">${i + 1}</td><td class="c">${escapeHtml(r.date)}</td><td>${escapeHtml(r.customer)}</td><td>${escapeHtml(r.item)}</td><td class="c">${escapeHtml(r.qty)}</td><td class="c">${escapeHtml(r.unit)}</td><td>${escapeHtml(r.remarks)}</td></tr>`).join('')}
           </tbody></table>`;
+        // A4 landscape: fixed column widths so nothing runs off the page, header repeats on every page, rows are never cut in half
+        const PRINT_CSS = `@page{size:A4 landscape;margin:10mm}
+          html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+          .pg-top{height:8mm}
+          .sr-sheet.sr-print{table-layout:fixed;width:100%;font-size:13px}
+          .sr-print td,.sr-print th{padding:4px 6px;overflow-wrap:anywhere;word-break:break-word}
+          .sr-print .t{font-size:24px;padding:8px 10px}
+          .sr-print .d{font-size:20px;white-space:nowrap;padding:4px}
+          .sr-print thead{display:table-header-group}
+          .sr-print tr{page-break-inside:avoid;break-inside:avoid}`;
         function printSheet(title, inner) {
           const f = document.createElement('iframe');
-          f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+          f.style.cssText = 'position:fixed;left:-99999px;top:0;width:1123px;height:794px;border:0;';   // A4 landscape size, off-screen
           document.body.appendChild(f);
           const d = f.contentWindow.document;
           d.open();
-          d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>@page{size:A4 landscape;margin:10mm}html,body{margin:0;padding:0;background:#fff}${SHEET_CSS}</style></head><body>${inner}</body></html>`);
+          d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${SHEET_CSS}\n${PRINT_CSS}</style></head><body><div class="pg-top"></div>${inner}</body></html>`);
           d.close();
           const done = () => { try { f.remove(); } catch (e) {} };
           try { f.contentWindow.onafterprint = done; } catch (e) {}
@@ -10645,16 +10672,20 @@
         }
         const setMsg = (text, kind) => { msgEl.textContent = text || ''; msgEl.className = 'pd-msg' + (kind ? ' ' + kind : ''); };
         const pendOf = (x) => Math.max(0, (Number(x.needed) || 0) - (Number(x.sent) || 0));
-        const unitOf = (x) => x && x.unit === 'Bag' ? 'Bag' : 'Pcs';
-        const fromRow = (r) => ({ id: String(r.id), product: r.product || '', needed: Number(r.needed) || 0, sent: Number(r.sent) || 0, unit: r.unit === 'Bag' ? 'Bag' : 'Pcs' });
+        const UNITS = ['Pcs', 'Bag', 'Kg', 'Gm', 'Box'];
+        const normUnit = (u) => UNITS.includes(u) ? u : 'Pcs';
+        const stockUnit = (u) => u === 'Pcs' || u === 'Bag';      // only Pcs / Bag are taken out of the Stock List
+        const unitOf = (x) => normUnit(x && x.unit);
+        const fromRow = (r) => ({ id: String(r.id), product: r.product || '', needed: Number(r.needed) || 0, sent: Number(r.sent) || 0, unit: normUnit(r.unit) });
         // totals are kept per unit ("5 Bag + 30 Pcs") because bags and pieces can't be added together
         const totals = (list, key) => {
-          const t = { Bag: 0, Pcs: 0 };
+          const t = { Bag: 0, Pcs: 0, Kg: 0, Gm: 0, Box: 0 };
           list.forEach(x => { t[unitOf(x)] += key === 'pend' ? pendOf(x) : (Number(x[key]) || 0); });
-          return ['Bag', 'Pcs'].filter(u => t[u] > 0).map(u => `${t[u]} ${u}`).join(' + ') || '0';
+          return ['Bag', 'Pcs', 'Kg', 'Gm', 'Box'].filter(u => t[u] > 0).map(u => `${t[u]} ${u}`).join(' + ') || '0';
         };
         // quantity in pieces, for the stock list (bags × pcs per bag of the matching stock item)
         const toPcs = (product, unit, qty) => {
+          if (!stockUnit(unit)) return 0;                // Kg / Gm / Box orders never touch the stock list
           if (unit !== 'Bag' || !qty) return qty;
           const it = findStock(product);
           if (!it) return qty;
@@ -10682,7 +10713,7 @@
         };
         const stCell = (x) => { const p = pendOf(x); return p > 0 ? `<span class="sr-st pending">${p}</span>` : '<span class="sr-st received">✓ Done</span>'; };
         function renderFoot(list) {
-          footEl.innerHTML = list.length ? `<tr class="pd-total"><td></td><td style="text-align:right;">Total</td><td class="pd-unit-col"></td><td class="pd-c">${totals(list, 'needed')}</td><td class="pd-c">${totals(list, 'sent')}</td><td class="pd-c">${totals(list, 'pend')}</td><td></td></tr>` : '';
+          footEl.innerHTML = '';   // total bar removed
         }
         const progOf = (x) => x.needed > 0 ? Math.min(100, Math.round((x.sent / x.needed) * 100)) : 0;
         const kpiEl = $('pdKpiOpen'), cardsEl = $('pdCards'), sumEl = $('pdSummary');
@@ -10704,7 +10735,7 @@
               <td class="pd-c">${x.needed}</td>
               <td class="pd-c"><input type="number" class="pd-sent-input" inputmode="numeric" min="0" max="${x.needed}" step="1" value="${x.sent}" title="Sent (${unitOf(x)})"></td>
               <td class="pd-c pd-pend">${stCell(x)}</td>
-              <td class="pd-act"><button class="aero-btn row-edit-btn" type="button" title="Edit">✎</button><button class="aero-btn danger row-delete-btn" type="button" title="Delete">🗑️</button></td>
+              <td class="pd-act"><button class="aero-btn row-upd-btn" type="button" title="Update Needed / Sent">🔄</button><button class="aero-btn row-edit-btn" type="button" title="Edit">✎</button><button class="aero-btn danger row-delete-btn" type="button" title="Delete">🗑️</button></td>
             </tr>`).join('');
             cardsEl.innerHTML = list.map((x, i) => {
               const p = pendOf(x), u = unitOf(x);
@@ -10716,12 +10747,12 @@
                   <div><small>Sent</small><div class="pd-stepper"><button type="button" class="pd-minus" aria-label="Less">−</button><input type="number" class="pd-sent-input" inputmode="numeric" min="0" max="${x.needed}" step="1" value="${x.sent}"><button type="button" class="pd-plus" aria-label="More">＋</button></div></div>
                   <div><small>Pending</small><b class="${p === 0 ? 'ok' : 'warn'}">${p === 0 ? '✓ Done' : p + ' <em>' + u + '</em>'}</b></div>
                 </div>
-                <div class="pd-card-act"><button class="aero-btn row-edit-btn" type="button" title="Edit">✎ Edit</button><button class="aero-btn danger row-delete-btn" type="button" title="Delete">🗑️</button></div>
+                <div class="pd-card-act"><button class="aero-btn row-upd-btn" type="button" title="Update Needed / Sent">🔄 Update</button><button class="aero-btn row-edit-btn" type="button" title="Edit">✎ Edit</button><button class="aero-btn danger row-delete-btn" type="button" title="Delete">🗑️</button></div>
               </div>`;
             }).join('');
           }
           renderFoot(list);
-          sumEl.innerHTML = list.length ? `<div><small>Needed</small><b>${totals(list, 'needed')}</b></div><div><small>Sent</small><b>${totals(list, 'sent')}</b></div><div><small>Pending</small><b>${totals(list, 'pend')}</b></div>` : '';
+          sumEl.innerHTML = '';   // summary bar removed
         }
         chipsEl.addEventListener('click', (e) => { const c = e.target.closest('.sr-chip'); if (!c) return; filter = c.dataset.f; render(); });
         searchEl.addEventListener('input', () => { query = searchEl.value; render(); });
@@ -10736,7 +10767,7 @@
           busy.add(x.id);
           try {
             let note = '', moved = false;
-            if (deductOn()) {
+            if (deductOn() && stockUnit(unitOf(x))) {
               try {
                 const pa = toPcs(x.product, unitOf(x), prev), pb = toPcs(x.product, unitOf(x), v);
                 const matched = await stockMove(x.product, pa, x.product, pb);
@@ -10768,13 +10799,13 @@
         const stockLabels = () => stockItems.map(i => i.name.toUpperCase() + (i.size ? ` – ${formatQty(i.size)} ${i.sizeUnit}` : ''));
         function openForm(id) {
           const x = id ? items.find(i => i.id === id) : null, isEdit = !!x;
-          let lastUnit = 'Pcs'; try { lastUnit = localStorage.getItem('pd_last_unit') === 'Bag' ? 'Bag' : 'Pcs'; } catch (e) {}
+          let lastUnit = 'Pcs'; try { lastUnit = normUnit(localStorage.getItem('pd_last_unit')); } catch (e) {}
           const unit0 = isEdit ? unitOf(x) : lastUnit;
           const html = `
             <div class="modal-error" id="pdError"></div>
             <div class="modal-field"><label>Product</label><div class="input-wrap"><input type="text" id="pdProduct" placeholder="Type or pick from stock…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="text-transform:uppercase;" value="${isEdit ? escapeHtml(x.product) : ''}"></div><div class="sr-sugg" id="pdSugg"></div></div>
             <div class="modal-field"><label>Enter in</label>
-              <div class="pd-unit-sel"><label class="pd-unit-opt"><input type="radio" name="pdUnit" value="Pcs"${unit0 === 'Pcs' ? ' checked' : ''}><span>Pcs</span></label><label class="pd-unit-opt"><input type="radio" name="pdUnit" value="Bag"${unit0 === 'Bag' ? ' checked' : ''}><span>Bag</span></label></div>
+              <div class="pd-unit-sel">${UNITS.map(u => `<label class="pd-unit-opt"><input type="radio" name="pdUnit" value="${u}"${unit0 === u ? ' checked' : ''}><span>${u}</span></label>`).join('')}</div>
               <div class="pd-unit-hint" id="pdUnitHint"></div></div>
             <div style="display:flex; gap:10px;">
               <div class="modal-field" style="flex:1;"><label>Needed <span class="pd-u"></span></label><div class="input-wrap"><input type="number" id="pdNeeded" inputmode="numeric" min="1" step="1" placeholder="0" value="${isEdit ? x.needed : ''}"></div></div>
@@ -10792,7 +10823,7 @@
             const product = content.querySelector('#pdProduct').value.trim().toUpperCase();
             const nRaw = content.querySelector('#pdNeeded').value.trim(), sRaw = content.querySelector('#pdSent').value.trim();
             const needed = Number(nRaw), sent = sRaw === '' ? 0 : Number(sRaw);
-            const unit = (content.querySelector('input[name="pdUnit"]:checked') || {}).value === 'Bag' ? 'Bag' : 'Pcs';
+            const unit = normUnit((content.querySelector('input[name="pdUnit"]:checked') || {}).value);
             if (!product) return fail('⚠️ Enter the product.', content.querySelector('#pdProduct'));
             if (!Number.isInteger(needed) || needed <= 0) return fail('⚠️ Needed must be a whole number above 0.', content.querySelector('#pdNeeded'));
             if (!Number.isInteger(sent) || sent < 0 || sent > needed) return fail('⚠️ Sent must be a whole number from 0 up to Needed.', content.querySelector('#pdSent'));
@@ -10801,7 +10832,7 @@
             let pcsOld = 0, pcsNew = 0;
             let moved = false, note = '';
             try {
-              if (deductOn() && (sent !== oldS || product !== oldP || unit !== oldU)) {
+              if (deductOn() && (stockUnit(unit) || stockUnit(oldU)) && (sent !== oldS || product !== oldP || unit !== oldU)) {
                 try {
                   pcsOld = toPcs(oldP, oldU, oldS); pcsNew = toPcs(product, unit, sent);
                   const matched = await stockMove(oldP, pcsOld, product, pcsNew);
@@ -10830,11 +10861,12 @@
           const q = (sel) => overlay.querySelector(sel);
           const prodEl = q('#pdProduct'), needEl = q('#pdNeeded'), sentEl = q('#pdSent'), pendEl = q('#pdPendShow'), sugg = q('#pdSugg');
           const calc = () => { const n = Number(needEl.value) || 0, s = Number(sentEl.value) || 0; pendEl.value = Math.max(0, n - s); };
-          const curUnit = () => (q('input[name="pdUnit"]:checked') || {}).value === 'Bag' ? 'Bag' : 'Pcs';
+          const curUnit = () => normUnit((q('input[name="pdUnit"]:checked') || {}).value);
           const unitUi = () => {
             const u = curUnit();
             overlay.querySelectorAll('.pd-u').forEach(el => { el.textContent = '(' + u + ')'; });
             const hint = q('#pdUnitHint');
+            if (!stockUnit(u)) { hint.textContent = `Stock list is not changed for ${u} orders.`; return; }
             if (u !== 'Bag') { hint.textContent = ''; return; }
             const it = findStock(prodEl.value);
             hint.textContent = !it ? 'Product is not in the stock list — bags are only recorded here.' : (it.pcsPerBag > 0 ? `1 Bag = ${it.pcsPerBag} pcs (from the Stock List)` : '⚠️ Pcs per bag is not set for this item in the Stock List.');
@@ -10843,8 +10875,10 @@
           prodEl.addEventListener('input', unitUi);
           const showSugg = () => {
             const toks = prodEl.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-            const vals = stockLabels().filter(l => { const ll = l.toLowerCase(); return toks.every(t => ll.includes(t)) && ll !== prodEl.value.trim().toLowerCase(); }).slice(0, 10);
-            sugg.innerHTML = vals.map(v => `<div class="sr-sugg-item" data-v="${escapeHtml(v)}">${escapeHtml(v)}</div>`).join('');
+            const cur = prodEl.value.trim().toLowerCase();
+            const vals = stockItems.map(i => ({ l: stockLbl(i), ppb: i.pcsPerBag || 0 }))
+              .filter(o => { const ll = o.l.toLowerCase(); return toks.every(t => ll.includes(t)) && ll !== cur; }).slice(0, 10);
+            sugg.innerHTML = vals.map(o => `<div class="sr-sugg-item" data-v="${escapeHtml(o.l)}"><span class="sr-sugg-nm">${escapeHtml(o.l)}</span><span class="sr-sugg-ppb${o.ppb > 0 ? '' : ' none'}">${o.ppb > 0 ? o.ppb + ' pcs/bag' : 'pcs/bag not set'}</span></div>`).join('');
             sugg.style.display = vals.length ? 'block' : 'none';
           };
           prodEl.addEventListener('input', showSugg); prodEl.addEventListener('focus', showSugg);
@@ -10852,6 +10886,74 @@
           overlay.addEventListener('click', (e) => { if (!e.target.closest('#pdProduct, #pdSugg')) sugg.style.display = 'none'; });
           needEl.addEventListener('input', calc); sentEl.addEventListener('input', calc); calc(); unitUi();
           setTimeout(() => prodEl.focus(), 60);
+        }
+        // ----- quick update of one order: Needed and Sent only (with − / ＋) -----
+        function openUpdate(id) {
+          const x = items.find(i => i.id === id); if (!x) return;
+          if (busy.has(x.id)) return;
+          const unit = unitOf(x);
+          const stepper = (idv, val, label) => `<div class="modal-field" style="flex:1;"><label>${label} <span>(${unit})</span></label><div class="input-wrap"><input type="number" id="${idv}" inputmode="numeric" step="1" placeholder="0" value="${val}" style="text-align:center; font-weight:700;"></div></div>`;
+          const html = `
+            <div class="modal-error" id="pdUError"></div>
+            <div class="modal-field"><label>Product</label><div class="input-wrap"><input type="text" value="${escapeHtml(x.product)}" readonly tabindex="-1" style="background:#eef3fa; font-weight:700;"></div></div>
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              ${stepper('pdUNeeded', x.needed, 'Needed')}
+              ${stepper('pdUSent', '', 'Send now')}
+              <div class="modal-field" style="flex:0.7;"><label>Balance</label><div class="input-wrap"><input type="text" id="pdUPend" readonly tabindex="-1" value="0" style="font-weight:800; background:#eef3fb; text-align:center;"></div></div>
+            </div>
+            <div class="pd-unit-hint" id="pdUInfo" style="margin-bottom:6px;"></div>
+            <div class="modal-actions">
+              <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
+              <button class="aero-btn primary" id="modalSaveBtn" type="button">💾 Update</button>
+            </div>`;
+          const overlay = openModal(win, '🔄 Update Order', html, async (content) => {
+            const err = content.querySelector('#pdUError'), btn = content.querySelector('#modalSaveBtn');
+            const fail = (m, el) => { err.textContent = m; err.classList.add('show'); if (el) el.focus(); return false; };
+            err.classList.remove('show');
+            const nRaw = content.querySelector('#pdUNeeded').value.trim(), sRaw = content.querySelector('#pdUSent').value.trim();
+            // the number typed in "Send now" is taken off the previous balance, i.e. added to what was already sent
+            const needed = Number(nRaw), add = sRaw === '' ? 0 : Number(sRaw);
+            if (nRaw === '' || !Number.isInteger(needed) || needed <= 0) return fail('⚠️ Needed must be a whole number above 0.', content.querySelector('#pdUNeeded'));
+            if (needed < x.sent) return fail(`⚠️ Needed cannot be less than the quantity already sent (${x.sent}).`, content.querySelector('#pdUNeeded'));
+            if (!Number.isInteger(add) || add < 0) return fail('⚠️ Send now must be a whole number (0 or more).', content.querySelector('#pdUSent'));
+            const sent = x.sent + add;
+            if (sent > needed) return fail(`⚠️ Only ${needed - x.sent} ${unit} left to send (Needed ${needed}, already sent ${x.sent}).`, content.querySelector('#pdUSent'));
+            if (needed === x.needed && sent === x.sent) return true;
+            if (busy.has(x.id)) return fail('⏳ Please wait, this order is being saved.');
+            busy.add(x.id);
+            btn.disabled = true; btn.textContent = '⏳ Saving…';
+            const oldS = x.sent; let moved = false, note = '';
+            try {
+              if (deductOn() && stockUnit(unit) && sent !== oldS) {
+                try {
+                  const matched = await stockMove(x.product, toPcs(x.product, unit, oldS), x.product, toPcs(x.product, unit, sent));
+                  moved = true;
+                  note = matched ? ' Stock updated.' : ' (not in the stock list — stock unchanged)';
+                } catch (se) { btn.disabled = false; btn.textContent = '💾 Update'; return fail('⚠️ ' + (se.message || se)); }
+              }
+              const { error } = await supabase.from('pending_orders').update({ needed, sent }).eq('id', x.id);
+              if (error) throw error;
+              Object.assign(x, { needed, sent });
+              saveCache(); render(); setMsg('✅ Order updated.' + note, 'ok');
+              return true;
+            } catch (e) {
+              if (moved) { try { await stockMove(x.product, toPcs(x.product, unit, sent), x.product, toPcs(x.product, unit, oldS)); } catch (e2) {} }
+              btn.disabled = false; btn.textContent = '💾 Update';
+              return fail('❌ ' + dbHint(e));
+            } finally { busy.delete(x.id); }
+          });
+          const needEl = overlay.querySelector('#pdUNeeded'), sentEl = overlay.querySelector('#pdUSent'), pendEl = overlay.querySelector('#pdUPend');
+          const num = (el) => el.value.trim() === '' ? 0 : (Number(el.value) || 0);
+          const infoEl = overlay.querySelector('#pdUInfo');
+          infoEl.textContent = `Already sent ${x.sent} ${unit} · previous balance ${pendOf(x)} ${unit}`;
+          const calc = () => { pendEl.value = Math.max(0, num(needEl) - x.sent - num(sentEl)); };
+          needEl.addEventListener('input', calc); sentEl.addEventListener('input', calc);
+          [needEl, sentEl].forEach((el, i) => el.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return; e.preventDefault();
+            if (i === 0) { sentEl.focus(); sentEl.select(); } else overlay.querySelector('#modalSaveBtn').click();
+          }));
+          calc();
+          setTimeout(() => { sentEl.focus(); sentEl.select(); }, 60);
         }
         $('addPendingBtn').addEventListener('click', () => openForm(null));
         $('pdFab').addEventListener('click', () => openForm(null));
@@ -10864,6 +10966,7 @@
             if (nv !== x.sent) setSent(x, nv);
             return;
           }
+          if (e.target.closest('.row-upd-btn')) { openUpdate(x.id); return; }
           if (e.target.closest('.row-edit-btn')) { openForm(x.id); return; }
           if (e.target.closest('.row-delete-btn')) {
             const ok = await showConfirm({ title: '🗑️ Delete order', message: `Delete <b>${escapeHtml(x.product)}</b> from the pending orders?`, confirmLabel: 'Yes, Delete', type: 'danger', icon: '🗑️', parentWindow: win });
@@ -11209,6 +11312,14 @@
       }
 
       document.getElementById('updateStockBtn').addEventListener('click', () => openStockUpdateModal());
+      (function () {
+        const btn = document.getElementById('refreshStockBtn');
+        btn.addEventListener('click', async () => {
+          if (btn.disabled) return;
+          btn.disabled = true; btn.classList.add('is-spinning');
+          try { await loadStock(); } finally { btn.disabled = false; btn.classList.remove('is-spinning'); }
+        });
+      })();
       document.getElementById('bulkStockBtn').addEventListener('click', openStockBulkModal);
       document.getElementById('salesReturnBtn').addEventListener('click', openSalesReturnWindow);
 
