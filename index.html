@@ -2650,7 +2650,21 @@
     .pd-table .pd-act .aero-btn { padding: 1px 7px; min-height: 24px; margin-left: 3px; }
     .pd-table .pd-sent-input { width: 56px; text-align: center; font: inherit; font-weight: 800; border: 1px solid #7f9db9; border-radius: 4px; padding: 2px 3px; background: #fff; color: #0a2a7a; }
     .pd-table tfoot td { position: sticky; bottom: 0; background: #e6f0ff; font-weight: 800; border-top: 2px solid #7f9db9; }
-    html.perm-no-edit .pd-sent-input { pointer-events: none; opacity: 0.7; }
+    html.perm-no-edit .pd-sent-input, html.perm-no-edit .pd-stepper button { pointer-events: none; opacity: 0.7; }
+    .pd-unit { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 0.7rem; font-weight: 800; }
+    .pd-unit.Bag, .pd-unit-tag.Bag { background: #fff1d6; color: #8a5a00; border: 1px solid #f0c978; }
+    .pd-unit.Pcs, .pd-unit-tag.Pcs { background: #e7f0ff; color: #15419c; border: 1px solid #b3cdf5; }
+    .pd-unit-tag { display: none; }
+    .pd-unit-sel { display: flex; gap: 3px; padding: 3px; background: #e1e9f6; border-radius: 10px; }
+    .pd-unit-opt { flex: 1; cursor: pointer; margin: 0; }
+    .pd-unit-opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .pd-unit-opt span { display: block; text-align: center; padding: 7px 0; border-radius: 8px; font-weight: 700; font-size: 0.85rem; color: #4a5f86; }
+    .pd-unit-opt input:checked + span { background: #fff; color: #12408f; box-shadow: 0 1px 4px rgba(10, 40, 98, 0.22); }
+    .pd-unit-hint { min-height: 1em; margin-top: 4px; font-size: 0.72rem; color: #6d7f9f; font-weight: 600; }
+    .pd-u { color: #12408f; font-weight: 800; }
+    html.mobile-app .pd-unit-col { display: none; }
+    html.mobile-app .pd-unit-tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 8px; font-size: 0.68rem; font-weight: 800; vertical-align: middle; }
+    html.mobile-app .pd-unit-opt span { padding: 11px 0; font-size: 0.95rem; }
     .pd-opt { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 8px 10px; background: #fff; border: 1px solid #d5e0f2; border-radius: 10px; box-shadow: 0 1px 4px rgba(10, 40, 98, 0.06); cursor: pointer; }
     .pd-opt-ic { flex: none; width: 30px; height: 30px; border-radius: 9px; background: #e7f0ff; display: flex; align-items: center; justify-content: center; }
     .pd-opt-tx { flex: 1; min-width: 0; }
@@ -2680,6 +2694,93 @@
     html.mobile-app .pd-table .pd-sent-input { width: 54px; height: 38px; font-size: 1rem; border-radius: 8px; }
     html.mobile-app .pd-table .pd-act .aero-btn { min-height: 38px; min-width: 38px; border-radius: 8px; margin-left: 2px; }
     html.mobile-app .pd-table .sr-st { min-width: 0; padding: 4px 9px; font-size: 0.85rem; }
+
+    /* ---------- PENDING ORDER: professional skin (desktop) + app-style cards (phone) ---------- */
+    #pendingWindow { width: 700px; height: min(640px, calc(100vh - var(--taskbar-height) - 20px)); }
+    #pendingWindow .pd-content { background: linear-gradient(180deg, #f5f8fd 0%, #edf2fa 100%); padding: 14px 16px; }
+    #pendingWindow .pd-hero { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #1a4aa8 0%, #2b6ddc 55%, #4a90f0 100%); box-shadow: 0 6px 16px rgba(27, 79, 180, 0.28); flex: none; }
+    #pendingWindow .pd-hero-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+    #pendingWindow .pd-hero-t { font-size: 1.05rem; font-weight: 800; }
+    #pendingWindow .pd-hero-s { font-size: 0.74rem; opacity: 0.85; margin-top: 1px; }
+    #pendingWindow .pd-hero-kpi { margin-left: auto; text-align: center; background: rgba(255, 255, 255, 0.16); border-radius: 10px; padding: 5px 16px; }
+    #pendingWindow .pd-hero-kpi b { display: block; font-size: 1.2rem; line-height: 1.1; }
+    #pendingWindow .pd-hero-kpi span { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
+    #pendingWindow .pd-tools { flex: none; }
+    #pendingWindow .pd-search { background: #fff; border: 1px solid #c3d1e8; border-radius: 10px; box-shadow: inset 0 1px 2px rgba(10, 40, 98, 0.06); padding: 0 10px; }
+    #pendingWindow .pd-search input { border: 0; background: transparent; height: 36px; font-weight: 600; outline: none; }
+    #pendingWindow .pd-tools .aero-btn { height: 38px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
+    #pendingWindow .pd-tools .aero-btn.primary { color: #fff; background: linear-gradient(180deg, #3a85ee 0%, #1b4fb4 100%); border: 1px solid #143f94; box-shadow: 0 2px 6px rgba(27, 79, 180, 0.35); }
+    #pendingWindow .sr-chips { flex: none; gap: 8px; margin-bottom: 10px; }
+    #pendingWindow .sr-chip { border: 1px solid #c9d7ee; background: #fff; color: #27457f; border-radius: 20px; padding: 5px 14px; font-weight: 700; box-shadow: 0 1px 2px rgba(10, 40, 98, 0.06); }
+    #pendingWindow .sr-chip.active { color: #fff; background: linear-gradient(180deg, #3a85ee 0%, #1b4fb4 100%); border-color: #143f94; }
+    #pendingWindow .pd-opt { flex: none; border-radius: 12px; padding: 9px 12px; }
+    #pendingWindow .pd-msg:empty { display: none; }
+    #pendingWindow .pd-tablewrap { background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.06); }
+    #pendingWindow .pd-table th { background: #f0f5fd; color: #5b6f94; font-size: 0.64rem; letter-spacing: 0.07em; text-transform: uppercase; border-bottom: 1px solid #d5e0f2; padding: 10px 6px; }
+    #pendingWindow .pd-table td { padding: 9px 6px; border-bottom: 1px solid #edf2fa; }
+    #pendingWindow .pd-table tbody tr:nth-child(even) { background: #fafcff; }
+    #pendingWindow .pd-table tbody tr:hover { background: #f1f6ff; }
+    #pendingWindow .pd-table tfoot td { background: #eaf1fd; border-top: 1px solid #c3d1e8; color: #12408f; }
+    #pendingWindow .pd-sent-input { border: 1px solid #c3d1e8; border-radius: 8px; height: 32px; box-shadow: inset 0 1px 2px rgba(10, 40, 98, 0.06); outline: none; }
+    #pendingWindow .pd-sent-input:focus { border-color: #3f7ae0; box-shadow: 0 0 0 3px rgba(63, 122, 224, 0.18); }
+    #pendingWindow .pd-act .aero-btn { border-radius: 8px; min-height: 28px; }
+    .pd-prog { height: 5px; margin-top: 5px; border-radius: 3px; background: #e3ebf7; overflow: hidden; }
+    .pd-prog i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #4a90f0, #1f9a4d); transition: width 0.25s; }
+    .pd-cards, .pd-summary, .pd-fab { display: none; }
+    /* phone: app style */
+    html.mobile-app #pendingWindow .pd-content { padding: 10px 10px 0; }
+    html.mobile-app #pendingWindow .pd-hero { padding: 10px 12px; margin-bottom: 10px; }
+    html.mobile-app #pendingWindow .pd-hero-s { display: none; }
+    html.mobile-app #pendingWindow .pd-hero-ic { width: 38px; height: 38px; }
+    html.mobile-app #pendingWindow .pd-tools { gap: 8px; margin-bottom: 8px; }
+    html.mobile-app #pendingWindow .pd-search input { height: 44px; font-size: 1rem; }
+    html.mobile-app #pendingWindow #addPendingBtn { display: none !important; }
+    html.mobile-app #pendingWindow #pdPrintBtn { width: 46px; height: 46px; padding: 0; justify-content: center; }
+    html.mobile-app #pendingWindow .pd-lbl { display: none; }
+    html.mobile-app #pendingWindow .sr-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -10px 8px; padding: 0 10px 2px; scrollbar-width: none; }
+    html.mobile-app #pendingWindow .sr-chips::-webkit-scrollbar { display: none; }
+    html.mobile-app #pendingWindow .sr-chip { flex: 0 0 auto; padding: 9px 16px; font-size: 0.9rem; }
+    html.mobile-app #pendingWindow .pd-tablewrap { display: none; }
+    html.mobile-app #pendingWindow .pd-cards { display: block; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px 0 90px; }
+    html.mobile-app #pendingWindow .pd-card { background: #fff; border: 1px solid #d5e0f2; border-left: 5px solid #f0a53a; border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.08); }
+    html.mobile-app #pendingWindow .pd-card.done { border-left-color: #1f9a4d; }
+    html.mobile-app #pendingWindow .pd-card-top { display: flex; align-items: center; gap: 10px; }
+    html.mobile-app #pendingWindow .pd-no { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #e7f0ff; color: #15419c; font-weight: 800; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; }
+    html.mobile-app #pendingWindow .pd-card-name { flex: 1; min-width: 0; font-weight: 800; color: #0a2862; font-size: 1rem; line-height: 1.25; word-break: break-word; }
+    html.mobile-app #pendingWindow .pd-card .pd-unit { font-size: 0.78rem; padding: 3px 11px; }
+    html.mobile-app #pendingWindow .pd-card-stats { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 8px; margin-top: 10px; align-items: end; text-align: center; }
+    html.mobile-app #pendingWindow .pd-card-stats small { display: block; margin-bottom: 4px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #6d7f9f; }
+    html.mobile-app #pendingWindow .pd-card-stats b { display: block; font-size: 1.1rem; color: #0a2862; line-height: 38px; }
+    html.mobile-app #pendingWindow .pd-card-stats b.warn { color: #b45309; }
+    html.mobile-app #pendingWindow .pd-card-stats b.ok { color: #1a7a2a; font-size: 1rem; }
+    html.mobile-app #pendingWindow .pd-card-stats em { font-style: normal; font-size: 0.7rem; font-weight: 700; color: #6d7f9f; }
+    html.mobile-app #pendingWindow .pd-stepper { display: flex; align-items: center; gap: 4px; }
+    html.mobile-app #pendingWindow .pd-stepper button { flex: none; width: 38px; height: 40px; border-radius: 10px; border: 1px solid #c3d1e8; background: #f1f6ff; color: #12408f; font-size: 1.25rem; font-weight: 800; padding: 0; }
+    html.mobile-app #pendingWindow .pd-stepper button:active { background: #dbe8ff; }
+    html.mobile-app #pendingWindow .pd-stepper .pd-sent-input { flex: 1; min-width: 0; width: 100%; height: 40px; font-size: 1.1rem; border-radius: 10px; }
+    html.mobile-app #pendingWindow .pd-card-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    html.mobile-app #pendingWindow .pd-card-act .aero-btn { min-height: 38px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
+    html.mobile-app #pendingWindow .pd-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: none; margin: 0 -10px; padding: 8px 10px 10px; text-align: center; background: #f4f7fc; border-top: 1px solid #c3d1e8; box-shadow: 0 -4px 10px rgba(10, 40, 98, 0.12); }
+    html.mobile-app #pendingWindow .pd-summary:empty { display: none; }
+    html.mobile-app #pendingWindow .pd-summary small { display: block; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #6d7f9f; }
+    html.mobile-app #pendingWindow .pd-summary b { font-size: 0.9rem; color: #12408f; }
+    html.mobile-app #pendingWindow .pd-fab { display: flex; align-items: center; justify-content: center; position: absolute; right: 16px; bottom: 76px; z-index: 20; width: 56px; height: 56px; border-radius: 50%; border: 0; font-size: 1.9rem; line-height: 1; color: #fff; background: linear-gradient(180deg, #3a85ee 0%, #1b4fb4 100%); box-shadow: 0 6px 16px rgba(27, 79, 180, 0.5); }
+    html.mobile-app #pendingWindow .pd-fab:active { transform: scale(0.94); }
+    html.mobile-app #pendingWindow .pd-opt { margin-bottom: 8px; }
+    #pendingWindow .pd-content { container-type: inline-size; container-name: pd; }
+    @container pd (max-width: 580px) {
+      .pd-unit-col { display: none; }
+      .pd-unit-tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 8px; font-size: 0.66rem; font-weight: 800; vertical-align: middle; }
+      #pendingWindow .pd-table td { padding: 8px 4px; }
+    }
+    #pendingWindow .pd-sent-input { text-align: center; }
+    html.mobile-app #pendingWindow .pd-card-act .aero-btn { font-size: 0.9rem; min-width: 46px; justify-content: center; }
+    html.mobile-app #pendingWindow .pd-card-act .row-edit-btn { background: #f1f6ff; color: #12408f; border: 1px solid #c3d1e8; box-shadow: none; }
+
+    /* ---------- every text box: what you type starts from the left ---------- */
+    input:is(:not([type]), [type="text"], [type="search"], [type="email"], [type="tel"], [type="password"], [type="url"]):not([inputmode="decimal"]):not([inputmode="numeric"]),
+    textarea { text-align: left !important; }
+    #pdPendShow { text-align: center !important; }   /* a read-only number, not a text box */
     /* ---------- STOCK LIST: top buttons collapsed into a menu ---------- */
     .window-stock .stock-menu-wrap { position: relative; }
     .stock-menu-panel {
@@ -3774,7 +3875,7 @@
     html[data-theme="win7"] .st-content { background: #e6eef9; }
 
     /* ---------- admin switched off Add / Edit / Delete for this user ---------- */
-    html.perm-no-add :is(#addProductBtn, #addPendingBtn, #addStaffBtn, #addVehicleBtn, #addStockBtn, #addInvoiceBtn, #rgAdd, #remNewBtn, #notepadNewBtn, #srSave, #cashSaveBtn, #tpNew) { display: none !important; }
+    html.perm-no-add :is(#addProductBtn, #addPendingBtn, #pdFab, #addStaffBtn, #addVehicleBtn, #addStockBtn, #addInvoiceBtn, #rgAdd, #remNewBtn, #notepadNewBtn, #srSave, #cashSaveBtn, #tpNew) { display: none !important; }
     html.perm-no-addedit :is(#tpSave, #notepadSaveBtn) { display: none !important; }
     html.perm-no-edit :is(.row-edit-btn, #editStaffBtn, .ct-icon-btn[data-act="edit"]) { display: none !important; }
     html.perm-no-stockwin :is(#updateStockBtn, #bulkStockBtn, .row-stock-btn, .window-stock .row-edit-btn) { display: none !important; }
@@ -5551,10 +5652,15 @@
       </div>
     </div>
     <div class="window-content pd-content">
+      <div class="pd-hero">
+        <div class="pd-hero-ic">📦</div>
+        <div class="pd-hero-tx"><div class="pd-hero-t">Pending Order</div><div class="pd-hero-s">Track needed, sent and pending items</div></div>
+        <div class="pd-hero-kpi"><b id="pdKpiOpen">0</b><span>Pending</span></div>
+      </div>
       <div class="pd-tools">
         <div class="input-wrap pd-search"><input type="text" id="pdSearch" placeholder="🔍 Search product…" autocomplete="off" spellcheck="false"></div>
-        <button class="aero-btn primary" id="addPendingBtn" type="button"><span>➕</span> Add</button>
-        <button class="aero-btn" id="pdPrintBtn" type="button"><span>🖨️</span> Print</button>
+        <button class="aero-btn primary" id="addPendingBtn" type="button"><span>➕</span><span class="pd-lbl"> Add</span></button>
+        <button class="aero-btn" id="pdPrintBtn" type="button"><span>🖨️</span><span class="pd-lbl"> Print</span></button>
       </div>
       <div class="sr-chips" id="pdChips"></div>
       <label class="pd-opt" for="pdStockToggle">
@@ -5565,12 +5671,15 @@
       <div class="pd-msg" id="pdMsg"></div>
       <div class="pd-tablewrap">
         <table class="pd-table">
-          <thead><tr><th style="width:46px;">Sl.No</th><th>Product</th><th style="width:72px;">Needed</th><th style="width:78px;">Sent</th><th style="width:76px;">Pending</th><th style="width:78px;"></th></tr></thead>
+          <thead><tr><th style="width:42px;">Sl.No</th><th>Product</th><th class="pd-unit-col" style="width:54px;">Unit</th><th style="width:66px;">Needed</th><th style="width:72px;">Sent</th><th style="width:72px;">Pending</th><th style="width:70px;"></th></tr></thead>
           <tbody id="pdBody"></tbody>
           <tfoot id="pdFoot"></tfoot>
         </table>
       </div>
+      <div class="pd-cards" id="pdCards"></div>
+      <div class="pd-summary" id="pdSummary"></div>
     </div>
+    <button class="pd-fab" id="pdFab" type="button" title="Add order">＋</button>
   </div>
 
   <div class="window window-trip" id="tripWindow">
@@ -10536,11 +10645,27 @@
         }
         const setMsg = (text, kind) => { msgEl.textContent = text || ''; msgEl.className = 'pd-msg' + (kind ? ' ' + kind : ''); };
         const pendOf = (x) => Math.max(0, (Number(x.needed) || 0) - (Number(x.sent) || 0));
-        const fromRow = (r) => ({ id: String(r.id), product: r.product || '', needed: Number(r.needed) || 0, sent: Number(r.sent) || 0 });
+        const unitOf = (x) => x && x.unit === 'Bag' ? 'Bag' : 'Pcs';
+        const fromRow = (r) => ({ id: String(r.id), product: r.product || '', needed: Number(r.needed) || 0, sent: Number(r.sent) || 0, unit: r.unit === 'Bag' ? 'Bag' : 'Pcs' });
+        // totals are kept per unit ("5 Bag + 30 Pcs") because bags and pieces can't be added together
+        const totals = (list, key) => {
+          const t = { Bag: 0, Pcs: 0 };
+          list.forEach(x => { t[unitOf(x)] += key === 'pend' ? pendOf(x) : (Number(x[key]) || 0); });
+          return ['Bag', 'Pcs'].filter(u => t[u] > 0).map(u => `${t[u]} ${u}`).join(' + ') || '0';
+        };
+        // quantity in pieces, for the stock list (bags × pcs per bag of the matching stock item)
+        const toPcs = (product, unit, qty) => {
+          if (unit !== 'Bag' || !qty) return qty;
+          const it = findStock(product);
+          if (!it) return qty;
+          if (!(it.pcsPerBag > 0)) throw new Error(`Pcs per bag is not set for ${stockLbl(it)} — set it in the Stock List, or enter this order in Pcs.`);
+          return qty * it.pcsPerBag;
+        };
         const dbHint = (err) => {
           const m = (err && (err.message || err.details)) || 'Unknown error';
           return (err && (err.code === '42P01' || err.code === 'PGRST205' || /pending_orders/i.test(m) && /not|exist|find/i.test(m)))
-            ? 'Table "pending_orders" is missing — create it in Supabase first (SQL editor).' : m;
+            ? 'Table "pending_orders" is missing — create it in Supabase first (SQL editor).'
+            : (/'unit' column|column.*unit/i.test(m) ? 'The "unit" column is missing — run in Supabase: alter table pending_orders add column if not exists unit text default \'Pcs\';' : m);
         };
         async function fetchItems() {
           try {
@@ -10557,71 +10682,104 @@
         };
         const stCell = (x) => { const p = pendOf(x); return p > 0 ? `<span class="sr-st pending">${p}</span>` : '<span class="sr-st received">✓ Done</span>'; };
         function renderFoot(list) {
-          let n = 0, s = 0, p = 0; list.forEach(x => { n += x.needed; s += x.sent; p += pendOf(x); });
-          footEl.innerHTML = list.length ? `<tr class="pd-total"><td></td><td style="text-align:right;">Total</td><td class="pd-c">${n}</td><td class="pd-c">${s}</td><td class="pd-c">${p}</td><td></td></tr>` : '';
+          footEl.innerHTML = list.length ? `<tr class="pd-total"><td></td><td style="text-align:right;">Total</td><td class="pd-unit-col"></td><td class="pd-c">${totals(list, 'needed')}</td><td class="pd-c">${totals(list, 'sent')}</td><td class="pd-c">${totals(list, 'pend')}</td><td></td></tr>` : '';
         }
+        const progOf = (x) => x.needed > 0 ? Math.min(100, Math.round((x.sent / x.needed) * 100)) : 0;
+        const kpiEl = $('pdKpiOpen'), cardsEl = $('pdCards'), sumEl = $('pdSummary');
         function render() {
           const open = items.filter(x => pendOf(x) > 0).length;
+          kpiEl.textContent = open;
           chipsEl.innerHTML = [['PENDING', `Pending (${open})`], ['DONE', `Done (${items.length - open})`], ['ALL', `All (${items.length})`]]
             .map(([k, t]) => `<button type="button" class="sr-chip${filter === k ? ' active' : ''}" data-f="${k}">${t}</button>`).join('');
           const list = shown();
           if (!list.length) {
-            bodyEl.innerHTML = `<tr><td colspan="6"><div class="sr-empty">${items.length ? '🔍 Nothing matches' : '📦 No orders yet — tap ➕ Add'}</div></td></tr>`;
+            const m = items.length ? '🔍 Nothing matches' : '📦 No orders yet — tap ＋ to add';
+            bodyEl.innerHTML = `<tr><td colspan="7"><div class="sr-empty">${m}</div></td></tr>`;
+            cardsEl.innerHTML = `<div class="sr-empty">${m}</div>`;
           } else {
             bodyEl.innerHTML = list.map((x, i) => `<tr data-id="${escapeHtml(x.id)}">
               <td class="pd-c">${i + 1}</td>
-              <td class="pd-prod">${escapeHtml(x.product)}</td>
+              <td class="pd-prod">${escapeHtml(x.product)}<span class="pd-unit-tag ${unitOf(x)}">${unitOf(x)}</span><div class="pd-prog"><i style="width:${progOf(x)}%"></i></div></td>
+              <td class="pd-c pd-unit-col"><span class="pd-unit ${unitOf(x)}">${unitOf(x)}</span></td>
               <td class="pd-c">${x.needed}</td>
-              <td class="pd-c"><input type="number" class="pd-sent-input" inputmode="numeric" min="0" max="${x.needed}" step="1" value="${x.sent}"></td>
+              <td class="pd-c"><input type="number" class="pd-sent-input" inputmode="numeric" min="0" max="${x.needed}" step="1" value="${x.sent}" title="Sent (${unitOf(x)})"></td>
               <td class="pd-c pd-pend">${stCell(x)}</td>
               <td class="pd-act"><button class="aero-btn row-edit-btn" type="button" title="Edit">✎</button><button class="aero-btn danger row-delete-btn" type="button" title="Delete">🗑️</button></td>
             </tr>`).join('');
+            cardsEl.innerHTML = list.map((x, i) => {
+              const p = pendOf(x), u = unitOf(x);
+              return `<div class="pd-card${p === 0 ? ' done' : ''}" data-id="${escapeHtml(x.id)}">
+                <div class="pd-card-top"><span class="pd-no">${i + 1}</span><div class="pd-card-name">${escapeHtml(x.product)}</div><span class="pd-unit ${u}">${u}</span></div>
+                <div class="pd-prog"><i style="width:${progOf(x)}%"></i></div>
+                <div class="pd-card-stats">
+                  <div><small>Needed</small><b>${x.needed} <em>${u}</em></b></div>
+                  <div><small>Sent</small><div class="pd-stepper"><button type="button" class="pd-minus" aria-label="Less">−</button><input type="number" class="pd-sent-input" inputmode="numeric" min="0" max="${x.needed}" step="1" value="${x.sent}"><button type="button" class="pd-plus" aria-label="More">＋</button></div></div>
+                  <div><small>Pending</small><b class="${p === 0 ? 'ok' : 'warn'}">${p === 0 ? '✓ Done' : p + ' <em>' + u + '</em>'}</b></div>
+                </div>
+                <div class="pd-card-act"><button class="aero-btn row-edit-btn" type="button" title="Edit">✎ Edit</button><button class="aero-btn danger row-delete-btn" type="button" title="Delete">🗑️</button></div>
+              </div>`;
+            }).join('');
           }
           renderFoot(list);
+          sumEl.innerHTML = list.length ? `<div><small>Needed</small><b>${totals(list, 'needed')}</b></div><div><small>Sent</small><b>${totals(list, 'sent')}</b></div><div><small>Pending</small><b>${totals(list, 'pend')}</b></div>` : '';
         }
         chipsEl.addEventListener('click', (e) => { const c = e.target.closest('.sr-chip'); if (!c) return; filter = c.dataset.f; render(); });
         searchEl.addEventListener('input', () => { query = searchEl.value; render(); });
 
-        // quick update of "Sent" straight in the table
-        bodyEl.addEventListener('change', async (e) => {
-          const inp = e.target.closest('.pd-sent-input'); if (!inp) return;
-          const tr = inp.closest('tr'), x = items.find(i => i.id === tr.dataset.id); if (!x) return;
-          const prev = x.sent, v = inp.value.trim() === '' ? 0 : Number(inp.value);
-          if (!Number.isInteger(v) || v < 0 || v > x.needed) { inp.value = prev; setMsg(`⚠️ Sent must be a whole number from 0 to ${x.needed}.`, 'err'); return; }
-          if (v === prev) return;
-          let note = '', moved = false;
-          if (deductOn()) {
-            try {
-              const matched = await stockMove(x.product, prev, x.product, v);
-              moved = matched;
-              note = matched ? ` · stock ${v > prev ? 'reduced' : 'added back'} by ${Math.abs(v - prev)}` : ' · not in the stock list, stock unchanged';
-            } catch (err) { inp.value = prev; setMsg('⚠️ ' + (err.message || err), 'err'); return; }
-          }
-          x.sent = v;
-          tr.querySelector('.pd-pend').innerHTML = stCell(x); renderFoot(shown());
+        // quick update of "Sent" (typed in the box, or with the − / ＋ buttons on the phone)
+        const busy = new Set();
+        async function setSent(x, raw) {
+          if (busy.has(x.id)) return;
+          const prev = x.sent, v = String(raw).trim() === '' ? 0 : Number(raw);
+          if (!Number.isInteger(v) || v < 0 || v > x.needed) { setMsg(`⚠️ Sent must be a whole number from 0 to ${x.needed}.`, 'err'); render(); return; }
+          if (v === prev) { render(); return; }
+          busy.add(x.id);
           try {
-            const { error } = await supabase.from('pending_orders').update({ sent: v }).eq('id', x.id);
-            if (error) throw error;
-            saveCache(); setMsg('✅ Sent updated' + note + '.', 'ok');
-          } catch (err) {
-            if (moved) { try { await stockMove(x.product, v, x.product, prev); } catch (e2) {} }
-            x.sent = prev; inp.value = prev; tr.querySelector('.pd-pend').innerHTML = stCell(x); renderFoot(shown());
-            setMsg('❌ Failed to update: ' + dbHint(err), 'err');
-          }
+            let note = '', moved = false;
+            if (deductOn()) {
+              try {
+                const pa = toPcs(x.product, unitOf(x), prev), pb = toPcs(x.product, unitOf(x), v);
+                const matched = await stockMove(x.product, pa, x.product, pb);
+                moved = matched;
+                note = matched ? ` · stock ${pb > pa ? 'reduced' : 'added back'} by ${Math.abs(pb - pa)} pcs` : ' · not in the stock list, stock unchanged';
+              } catch (err) { setMsg('⚠️ ' + (err.message || err), 'err'); render(); return; }
+            }
+            x.sent = v; render();
+            try {
+              const { error } = await supabase.from('pending_orders').update({ sent: v }).eq('id', x.id);
+              if (error) throw error;
+              saveCache(); setMsg('✅ Sent updated' + note + '.', 'ok');
+            } catch (err) {
+              if (moved) { try { await stockMove(x.product, toPcs(x.product, unitOf(x), v), x.product, toPcs(x.product, unitOf(x), prev)); } catch (e2) {} }
+              x.sent = prev; render();
+              setMsg('❌ Failed to update: ' + dbHint(err), 'err');
+            }
+          } finally { busy.delete(x.id); }
+        }
+        const rowOf = (el) => { const r = el.closest('[data-id]'); return r && win.contains(r) ? r : null; };
+        win.addEventListener('change', (e) => {
+          const inp = e.target.closest && e.target.closest('.pd-sent-input'); if (!inp) return;
+          const row = rowOf(inp), x = row && items.find(i => i.id === row.dataset.id);
+          if (x) setSent(x, inp.value);
         });
-        bodyEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('pd-sent-input')) e.target.blur(); });
+        win.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('pd-sent-input')) e.target.blur(); });
 
         // ----- add / edit -----
         const stockLabels = () => stockItems.map(i => i.name.toUpperCase() + (i.size ? ` – ${formatQty(i.size)} ${i.sizeUnit}` : ''));
         function openForm(id) {
           const x = id ? items.find(i => i.id === id) : null, isEdit = !!x;
+          let lastUnit = 'Pcs'; try { lastUnit = localStorage.getItem('pd_last_unit') === 'Bag' ? 'Bag' : 'Pcs'; } catch (e) {}
+          const unit0 = isEdit ? unitOf(x) : lastUnit;
           const html = `
             <div class="modal-error" id="pdError"></div>
             <div class="modal-field"><label>Product</label><div class="input-wrap"><input type="text" id="pdProduct" placeholder="Type or pick from stock…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="text-transform:uppercase;" value="${isEdit ? escapeHtml(x.product) : ''}"></div><div class="sr-sugg" id="pdSugg"></div></div>
+            <div class="modal-field"><label>Enter in</label>
+              <div class="pd-unit-sel"><label class="pd-unit-opt"><input type="radio" name="pdUnit" value="Pcs"${unit0 === 'Pcs' ? ' checked' : ''}><span>Pcs</span></label><label class="pd-unit-opt"><input type="radio" name="pdUnit" value="Bag"${unit0 === 'Bag' ? ' checked' : ''}><span>Bag</span></label></div>
+              <div class="pd-unit-hint" id="pdUnitHint"></div></div>
             <div style="display:flex; gap:10px;">
-              <div class="modal-field" style="flex:1;"><label>Needed</label><div class="input-wrap"><input type="number" id="pdNeeded" inputmode="numeric" min="1" step="1" placeholder="0" value="${isEdit ? x.needed : ''}"></div></div>
-              <div class="modal-field" style="flex:1;"><label>Sent</label><div class="input-wrap"><input type="number" id="pdSent" inputmode="numeric" min="0" step="1" placeholder="0" value="${isEdit ? x.sent : ''}"></div></div>
-              <div class="modal-field" style="flex:1;"><label>Pending</label><div class="input-wrap"><input type="text" id="pdPendShow" readonly tabindex="-1" value="0" style="font-weight:800; background:#eef3fb;"></div></div>
+              <div class="modal-field" style="flex:1;"><label>Needed <span class="pd-u"></span></label><div class="input-wrap"><input type="number" id="pdNeeded" inputmode="numeric" min="1" step="1" placeholder="0" value="${isEdit ? x.needed : ''}"></div></div>
+              <div class="modal-field" style="flex:1;"><label>Sent <span class="pd-u"></span></label><div class="input-wrap"><input type="number" id="pdSent" inputmode="numeric" min="0" step="1" placeholder="0" value="${isEdit ? x.sent : ''}"></div></div>
+              <div class="modal-field" style="flex:1;"><label>Pending <span class="pd-u"></span></label><div class="input-wrap"><input type="text" id="pdPendShow" readonly tabindex="-1" value="0" style="font-weight:800; background:#eef3fb;"></div></div>
             </div>
             <div class="modal-actions">
               <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
@@ -10634,33 +10792,37 @@
             const product = content.querySelector('#pdProduct').value.trim().toUpperCase();
             const nRaw = content.querySelector('#pdNeeded').value.trim(), sRaw = content.querySelector('#pdSent').value.trim();
             const needed = Number(nRaw), sent = sRaw === '' ? 0 : Number(sRaw);
+            const unit = (content.querySelector('input[name="pdUnit"]:checked') || {}).value === 'Bag' ? 'Bag' : 'Pcs';
             if (!product) return fail('⚠️ Enter the product.', content.querySelector('#pdProduct'));
             if (!Number.isInteger(needed) || needed <= 0) return fail('⚠️ Needed must be a whole number above 0.', content.querySelector('#pdNeeded'));
             if (!Number.isInteger(sent) || sent < 0 || sent > needed) return fail('⚠️ Sent must be a whole number from 0 up to Needed.', content.querySelector('#pdSent'));
             btn.disabled = true; btn.textContent = '⏳ Saving…';
-            const oldP = isEdit ? x.product : '', oldS = isEdit ? x.sent : 0;
+            const oldP = isEdit ? x.product : '', oldS = isEdit ? x.sent : 0, oldU = isEdit ? unitOf(x) : unit;
+            let pcsOld = 0, pcsNew = 0;
             let moved = false, note = '';
             try {
-              if (deductOn() && (sent !== oldS || product !== oldP)) {
+              if (deductOn() && (sent !== oldS || product !== oldP || unit !== oldU)) {
                 try {
-                  const matched = await stockMove(oldP, oldS, product, sent);
+                  pcsOld = toPcs(oldP, oldU, oldS); pcsNew = toPcs(product, unit, sent);
+                  const matched = await stockMove(oldP, pcsOld, product, pcsNew);
                   moved = true;
                   if (sent > 0 || oldS > 0) note = matched ? ' Stock updated.' : ' (not in the stock list — stock unchanged)';
                 } catch (se) { btn.disabled = false; btn.textContent = isEdit ? '💾 Save' : '➕ Add'; return fail('⚠️ ' + (se.message || se)); }
               }
               if (isEdit) {
-                const { error } = await supabase.from('pending_orders').update({ product, needed, sent }).eq('id', x.id);
+                const { error } = await supabase.from('pending_orders').update({ product, needed, sent, unit }).eq('id', x.id);
                 if (error) throw error;
-                Object.assign(x, { product, needed, sent });
+                Object.assign(x, { product, needed, sent, unit });
               } else {
-                const { data, error } = await supabase.from('pending_orders').insert([{ product, needed, sent }]).select().single();
+                const { data, error } = await supabase.from('pending_orders').insert([{ product, needed, sent, unit }]).select().single();
                 if (error) throw error;
                 items.push(fromRow(data));
               }
+              try { localStorage.setItem('pd_last_unit', unit); } catch (e) {}
               saveCache(); render(); setMsg((isEdit ? '✅ Order updated.' : '✅ Order added.') + note, 'ok');
               return true;
             } catch (e) {
-              if (moved) { try { await stockMove(product, sent, oldP, oldS); } catch (e2) {} }
+              if (moved) { try { await stockMove(product, pcsNew, oldP, pcsOld); } catch (e2) {} }
               btn.disabled = false; btn.textContent = isEdit ? '💾 Save' : '➕ Add';
               return fail('❌ ' + dbHint(e));
             }
@@ -10668,6 +10830,17 @@
           const q = (sel) => overlay.querySelector(sel);
           const prodEl = q('#pdProduct'), needEl = q('#pdNeeded'), sentEl = q('#pdSent'), pendEl = q('#pdPendShow'), sugg = q('#pdSugg');
           const calc = () => { const n = Number(needEl.value) || 0, s = Number(sentEl.value) || 0; pendEl.value = Math.max(0, n - s); };
+          const curUnit = () => (q('input[name="pdUnit"]:checked') || {}).value === 'Bag' ? 'Bag' : 'Pcs';
+          const unitUi = () => {
+            const u = curUnit();
+            overlay.querySelectorAll('.pd-u').forEach(el => { el.textContent = '(' + u + ')'; });
+            const hint = q('#pdUnitHint');
+            if (u !== 'Bag') { hint.textContent = ''; return; }
+            const it = findStock(prodEl.value);
+            hint.textContent = !it ? 'Product is not in the stock list — bags are only recorded here.' : (it.pcsPerBag > 0 ? `1 Bag = ${it.pcsPerBag} pcs (from the Stock List)` : '⚠️ Pcs per bag is not set for this item in the Stock List.');
+          };
+          overlay.querySelectorAll('input[name="pdUnit"]').forEach(r => r.addEventListener('change', unitUi));
+          prodEl.addEventListener('input', unitUi);
           const showSugg = () => {
             const toks = prodEl.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
             const vals = stockLabels().filter(l => { const ll = l.toLowerCase(); return toks.every(t => ll.includes(t)) && ll !== prodEl.value.trim().toLowerCase(); }).slice(0, 10);
@@ -10675,15 +10848,22 @@
             sugg.style.display = vals.length ? 'block' : 'none';
           };
           prodEl.addEventListener('input', showSugg); prodEl.addEventListener('focus', showSugg);
-          sugg.addEventListener('click', (e) => { const it = e.target.closest('.sr-sugg-item'); if (!it) return; prodEl.value = it.dataset.v; sugg.style.display = 'none'; needEl.focus(); });
+          sugg.addEventListener('click', (e) => { const it = e.target.closest('.sr-sugg-item'); if (!it) return; prodEl.value = it.dataset.v; sugg.style.display = 'none'; unitUi(); needEl.focus(); });
           overlay.addEventListener('click', (e) => { if (!e.target.closest('#pdProduct, #pdSugg')) sugg.style.display = 'none'; });
-          needEl.addEventListener('input', calc); sentEl.addEventListener('input', calc); calc();
+          needEl.addEventListener('input', calc); sentEl.addEventListener('input', calc); calc(); unitUi();
           setTimeout(() => prodEl.focus(), 60);
         }
         $('addPendingBtn').addEventListener('click', () => openForm(null));
-        bodyEl.addEventListener('click', async (e) => {
-          const tr = e.target.closest('tr[data-id]'); if (!tr) return;
-          const x = items.find(i => i.id === tr.dataset.id); if (!x) return;
+        $('pdFab').addEventListener('click', () => openForm(null));
+        win.addEventListener('click', async (e) => {
+          const row = rowOf(e.target); if (!row) return;
+          const x = items.find(i => i.id === row.dataset.id); if (!x) return;
+          const stp = e.target.closest('.pd-minus, .pd-plus');
+          if (stp) {
+            const nv = Math.max(0, Math.min(x.needed, x.sent + (stp.classList.contains('pd-plus') ? 1 : -1)));
+            if (nv !== x.sent) setSent(x, nv);
+            return;
+          }
           if (e.target.closest('.row-edit-btn')) { openForm(x.id); return; }
           if (e.target.closest('.row-delete-btn')) {
             const ok = await showConfirm({ title: '🗑️ Delete order', message: `Delete <b>${escapeHtml(x.product)}</b> from the pending orders?`, confirmLabel: 'Yes, Delete', type: 'danger', icon: '🗑️', parentWindow: win });
@@ -10702,17 +10882,16 @@
           if (!list.length) { setMsg('⚠️ Nothing to print.', 'err'); return; }
           const w = window.open('', '_blank');
           if (!w) { setMsg('⚠️ Allow pop-ups to print.', 'err'); return; }
-          let n = 0, s = 0, p = 0; list.forEach(x => { n += x.needed; s += x.sent; p += pendOf(x); });
           const dateStr = new Date().toLocaleDateString('en-GB');
-          const rows = list.map((x, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${escapeHtml(x.product)}</td><td style="text-align:center;">${x.needed}</td><td style="text-align:center;">${x.sent}</td><td style="text-align:center;font-weight:700;">${pendOf(x)}</td></tr>`).join('');
+          const rows = list.map((x, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${escapeHtml(x.product)}</td><td style="text-align:center;">${unitOf(x)}</td><td style="text-align:center;">${x.needed}</td><td style="text-align:center;">${x.sent}</td><td style="text-align:center;font-weight:700;">${pendOf(x)}</td></tr>`).join('');
           w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pending Order</title><style>
             body{font-family:Arial,Helvetica,sans-serif;margin:18px;color:#111} h3{margin:10px 0 6px}
             table{border-collapse:collapse;width:100%;font-size:13px} th,td{border:1px solid #444;padding:5px 8px} th{background:#e8eef8}
             tfoot td{font-weight:700;background:#f3f3f3} .print-btn{margin-bottom:10px;padding:6px 14px;font-size:14px} @media print{.print-btn{display:none}}
           </style></head><body><button class="print-btn" onclick="window.print()">🖨️ Print</button>${getCompanySettingsHeaderHTML(true)}
           <h3>Pending Order — ${dateStr}</h3>
-          <table><thead><tr><th style="width:50px">Sl.No</th><th>Product</th><th style="width:80px">Needed</th><th style="width:80px">Sent</th><th style="width:80px">Pending</th></tr></thead><tbody>${rows}</tbody>
-          <tfoot><tr><td></td><td style="text-align:right;">Total</td><td style="text-align:center;">${n}</td><td style="text-align:center;">${s}</td><td style="text-align:center;">${p}</td></tr></tfoot></table></body></html>`);
+          <table><thead><tr><th style="width:50px">Sl.No</th><th>Product</th><th style="width:60px">Unit</th><th style="width:80px">Needed</th><th style="width:80px">Sent</th><th style="width:80px">Pending</th></tr></thead><tbody>${rows}</tbody>
+          <tfoot><tr><td></td><td style="text-align:right;">Total</td><td></td><td style="text-align:center;">${totals(list, 'needed')}</td><td style="text-align:center;">${totals(list, 'sent')}</td><td style="text-align:center;">${totals(list, 'pend')}</td></tr></tfoot></table></body></html>`);
           w.document.close();
         });
 
