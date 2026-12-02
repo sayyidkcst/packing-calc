@@ -2718,7 +2718,12 @@
     #pendingWindow .pd-hero-kpi span { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
     #pendingWindow .pd-tools { flex: none; }
     #pendingWindow .pd-search { background: #fff; border: 1px solid #c3d1e8; border-radius: 10px; box-shadow: inset 0 1px 2px rgba(10, 40, 98, 0.06); padding: 0 10px; }
-    #pendingWindow .pd-search input { border: 0; background: transparent; height: 36px; font-weight: 600; outline: none; }
+    #pendingWindow .pd-search { display: flex; align-items: center; gap: 6px; }
+    #pendingWindow .pd-search input { border: 0; background: transparent; height: 36px; font-weight: 600; outline: none; flex: 1; min-width: 0; }
+    #pendingWindow .pd-search-clear { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: #dbe3f1; color: #4a5f80; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    #pendingWindow .pd-search-clear[hidden] { display: none; }
+    #pendingWindow .pd-search-clear:hover { background: #c3d1e8; color: #12408f; }
+    html.mobile-app #pendingWindow .pd-search-clear { width: 30px; height: 30px; }
     #pendingWindow .pd-tools .aero-btn { height: 38px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
     #pendingWindow .pd-tools .aero-btn.primary { color: #fff; background: linear-gradient(180deg, #3a85ee 0%, #1b4fb4 100%); border: 1px solid #143f94; box-shadow: 0 2px 6px rgba(27, 79, 180, 0.35); }
     #pendingWindow .sr-chips { flex: none; gap: 8px; margin-bottom: 10px; }
@@ -5674,7 +5679,7 @@
         <div class="pd-hero-kpi"><b id="pdKpiOpen">0</b><span>Pending</span></div>
       </div>
       <div class="pd-tools">
-        <div class="input-wrap pd-search"><input type="text" id="pdSearch" placeholder="🔍 Search product…" autocomplete="off" spellcheck="false"></div>
+        <div class="input-wrap pd-search"><input type="text" id="pdSearch" placeholder="🔍 Search product…" autocomplete="off" spellcheck="false"><button type="button" id="pdSearchClear" class="pd-search-clear" aria-label="Clear search" title="Clear" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
         <button class="aero-btn primary" id="addPendingBtn" type="button"><span>➕</span><span class="pd-lbl"> Add</span></button>
         <button class="aero-btn" id="pdPrintBtn" type="button"><span>🖨️</span><span class="pd-lbl"> Print</span></button>
       </div>
@@ -10760,7 +10765,9 @@
           sumEl.innerHTML = '';   // summary bar removed
         }
         chipsEl.addEventListener('click', (e) => { const c = e.target.closest('.sr-chip'); if (!c) return; filter = c.dataset.f; render(); });
-        searchEl.addEventListener('input', () => { query = searchEl.value; render(); });
+        const clearBtn = $('pdSearchClear');
+        searchEl.addEventListener('input', () => { query = searchEl.value; clearBtn.hidden = !searchEl.value; render(); });
+        clearBtn.addEventListener('click', () => { searchEl.value = ''; query = ''; clearBtn.hidden = true; render(); searchEl.focus(); });
 
         // quick update of "Sent" (typed in the box, or with the − / ＋ buttons on the phone)
         const busy = new Set();
