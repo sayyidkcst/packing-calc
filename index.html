@@ -2848,16 +2848,11 @@
     .window-stock .stock-sub { font-size: 0.62rem; font-weight: 500; color: #4a6a8a; margin-top: 1px; }
     .window-stock .stock-kg-field input { width: 100%; text-align: right; }
     .window-stock .price-table.hide-mrp .mrp-col { display: none; }
-    /* freeze panes: column titles stay on top, and the Item Name column stays on the left when the list is scrolled sideways */
-    .window-stock .table-container { overflow-x: auto; }
-    #stockTable { min-width: 540px; overflow: visible; }   /* .price-table has overflow:hidden, which stops sticky headers from sticking */
+    /* column titles stay frozen at the top while the stock list scrolls */
+    #stockTable { overflow: visible; }   /* .price-table has overflow:hidden, which stops sticky headers from sticking */
     #stockTable thead th { position: sticky; top: 0; z-index: 3; background: linear-gradient(180deg, #f0f6ff 0%, #d8e8fb 100%); box-shadow: 0 1px 0 #a8c8f0, 0 2px 3px rgba(10, 40, 98, 0.18); }
-    #stockTable thead th:first-child { left: 0; z-index: 5; border-right: 0; }
+    #stockTable thead th:first-child { border-right: 0; }
     #stockTable thead th:nth-child(2) { border-left: 0; }
-    #stockTable tbody td:first-child { position: sticky; left: 0; z-index: 1; background: #ffffff; }
-    #stockTable tbody tr:nth-child(even) td:first-child { background: #f5f9ff; }
-    #stockTable tbody tr:hover td:first-child { background: #d8e8fb; }
-    #stockTable tbody tr.selected-row td:first-child { background: #b8d4f0; }
     .window-stock .price-table tbody td.stock-mrp-cell { text-align: right; font-weight: 700; color: #0a2862; }
     .window-stock .stock-hint { font-size: 0.66rem; color: #4a6a8a; margin-top: 3px; }
     .window-sreturn .stock-hint { font-size: 0.7rem; color: #4a5a78; margin: 2px 0; }
