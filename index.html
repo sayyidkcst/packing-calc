@@ -10535,7 +10535,7 @@
           document.body.appendChild(f);
           const d = f.contentWindow.document;
           d.open();
-          d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${SHEET_CSS}\n${PRINT_CSS}</style></head><body><div class="pg-top"></div>${inner}</body></html>`);
+          d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${SHEET_CSS}\n${PRINT_CSS}</style></head><body><div class="pg-top"></div>${getCompanySettingsHeaderHTML(true)}${inner}</body></html>`);
           d.close();
           const done = () => { try { f.remove(); } catch (e) {} };
           try { f.contentWindow.onafterprint = done; } catch (e) {}
@@ -10983,19 +10983,38 @@
         $('pdPrintBtn').addEventListener('click', () => {
           const list = shown();
           if (!list.length) { setMsg('⚠️ Nothing to print.', 'err'); return; }
-          const w = window.open('', '_blank');
-          if (!w) { setMsg('⚠️ Allow pop-ups to print.', 'err'); return; }
           const dateStr = new Date().toLocaleDateString('en-GB');
           const rows = list.map((x, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${escapeHtml(x.product)}</td><td style="text-align:center;">${unitOf(x)}</td><td style="text-align:center;">${x.needed}</td><td style="text-align:center;">${x.sent}</td><td style="text-align:center;font-weight:700;">${pendOf(x)}</td></tr>`).join('');
-          w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pending Order</title><style>
-            body{font-family:Arial,Helvetica,sans-serif;margin:18px;color:#111} h3{margin:10px 0 6px}
+          const docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pending Order</title><style>
+            @page{margin:10mm}
+            body{font-family:Arial,Helvetica,sans-serif;margin:18px;color:#111;background:#fff} h3{margin:10px 0 6px}
             table{border-collapse:collapse;width:100%;font-size:13px} th,td{border:1px solid #444;padding:5px 8px} th{background:#e8eef8}
-            tfoot td{font-weight:700;background:#f3f3f3} .print-btn{margin-bottom:10px;padding:6px 14px;font-size:14px} @media print{.print-btn{display:none}}
-          </style></head><body><button class="print-btn" onclick="window.print()">🖨️ Print</button>${getCompanySettingsHeaderHTML(true)}
+            thead{display:table-header-group} tr{page-break-inside:avoid} tfoot td{font-weight:700;background:#f3f3f3}
+          </style></head><body>${getCompanySettingsHeaderHTML(true)}
           <h3>Pending Order — ${dateStr}</h3>
           <table><thead><tr><th style="width:50px">Sl.No</th><th>Product</th><th style="width:60px">Unit</th><th style="width:80px">Needed</th><th style="width:80px">Sent</th><th style="width:80px">Pending</th></tr></thead><tbody>${rows}</tbody>
-          <tfoot><tr><td></td><td style="text-align:right;">Total</td><td></td><td style="text-align:center;">${totals(list, 'needed')}</td><td style="text-align:center;">${totals(list, 'sent')}</td><td style="text-align:center;">${totals(list, 'pend')}</td></tr></tfoot></table></body></html>`);
-          w.document.close();
+          <tfoot><tr><td></td><td style="text-align:right;">Total</td><td></td><td style="text-align:center;">${totals(list, 'needed')}</td><td style="text-align:center;">${totals(list, 'sent')}</td><td style="text-align:center;">${totals(list, 'pend')}</td></tr></tfoot></table></body></html>`;
+          // same-page preview with Back / Print / Close (no new tab)
+          const old = document.getElementById('pdPrintOverlay'); if (old) old.remove();
+          const ov = document.createElement('div');
+          ov.id = 'pdPrintOverlay';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#4b5565;display:flex;flex-direction:column;';
+          ov.innerHTML = `<div style="flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top, 0px));background:#1e3a6e;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.35);">
+              <button type="button" id="pdPvBack" style="border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:700;background:#e8eef8;color:#12408f;cursor:pointer;">← Back</button>
+              <div style="flex:1;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Pending Order — ${dateStr}</div>
+              <button type="button" id="pdPvPrint" style="border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:700;background:#2e7d32;color:#fff;cursor:pointer;">🖨️ Print</button>
+              <button type="button" id="pdPvClose" aria-label="Close" style="border:0;border-radius:8px;padding:9px 13px;font-size:15px;font-weight:800;background:#c62828;color:#fff;cursor:pointer;">✕</button>
+            </div>
+            <iframe id="pdPvFrame" style="flex:1;width:100%;border:0;background:#fff;"></iframe>`;
+          document.body.appendChild(ov);
+          const frame = ov.querySelector('#pdPvFrame');
+          frame.srcdoc = docHtml;
+          const closePv = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); };
+          const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePv(); } };
+          document.addEventListener('keydown', onKey, true);
+          ov.querySelector('#pdPvBack').addEventListener('click', closePv);
+          ov.querySelector('#pdPvClose').addEventListener('click', closePv);
+          ov.querySelector('#pdPvPrint').addEventListener('click', () => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { window.print(); } });
         });
 
         window.pdOnOpen = async () => {
