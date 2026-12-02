@@ -2668,6 +2668,8 @@
     #pendingWindow .sr-sugg-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     #pendingWindow .sr-sugg-nm { min-width: 0; overflow-wrap: anywhere; }
     #pendingWindow .sr-sugg-ppb { flex: none; font-size: 0.68rem; font-weight: 800; color: #15419c; background: #e7f0ff; border: 1px solid #b3cdf5; border-radius: 9px; padding: 1px 8px; white-space: nowrap; }
+    #pendingWindow .sr-sugg-tags { flex: none; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    #pendingWindow .sr-sugg-ppb.kg { color: #1a6b34; background: #e3f6e8; border-color: #9fd8b0; }
     #pendingWindow .sr-sugg-ppb.none { color: #8a5a00; background: #fff1d6; border-color: #f0c978; }
     .pd-unit-hint { min-height: 1em; margin-top: 4px; font-size: 0.72rem; color: #6d7f9f; font-weight: 600; }
     .pd-u { color: #12408f; font-weight: 800; }
@@ -10639,10 +10641,11 @@
         };
         stockToggle.addEventListener('change', () => { try { localStorage.setItem(PREF, stockToggle.checked ? '1' : '0'); } catch (e) {} });
         syncToggle();
-        const stockLbl = (i) => i.name.toUpperCase() + (i.size ? ` – ${formatQty(i.size)} ${i.sizeUnit}` : '');
+        const fullLbl = (i) => i.name.toUpperCase() + (i.size ? ` – ${formatQty(i.size)} ${i.sizeUnit}` : '');
+        const stockLbl = (i) => stockItems.filter(o => o.name.toLowerCase() === i.name.toLowerCase()).length > 1 ? fullLbl(i) : i.name.toUpperCase();
         const findStock = (v) => {
           const t = String(v || '').trim().toLowerCase(); if (!t) return null;
-          const ex = stockItems.find(i => stockLbl(i).toLowerCase() === t); if (ex) return ex;
+          const ex = stockItems.find(i => stockLbl(i).toLowerCase() === t || fullLbl(i).toLowerCase() === t); if (ex) return ex;   // old orders saved with the size still match
           const bn = stockItems.filter(i => i.name.toLowerCase() === t); return bn.length === 1 ? bn[0] : null;
         };
         // qty > 0 takes pieces out of stock, qty < 0 puts them back
@@ -10878,9 +10881,9 @@
           const showSugg = () => {
             const toks = prodEl.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
             const cur = prodEl.value.trim().toLowerCase();
-            const vals = stockItems.map(i => ({ l: stockLbl(i), ppb: i.pcsPerBag || 0 }))
+            const vals = stockItems.map(i => ({ l: stockLbl(i), ppb: i.pcsPerBag || 0, kg: bagKgText(i.size, i.sizeUnit, i.pcsPerBag) }))
               .filter(o => { const ll = o.l.toLowerCase(); return toks.every(t => ll.includes(t)) && ll !== cur; }).slice(0, 10);
-            sugg.innerHTML = vals.map(o => `<div class="sr-sugg-item" data-v="${escapeHtml(o.l)}"><span class="sr-sugg-nm">${escapeHtml(o.l)}</span><span class="sr-sugg-ppb${o.ppb > 0 ? '' : ' none'}">${o.ppb > 0 ? o.ppb + ' pcs/bag' : 'pcs/bag not set'}</span></div>`).join('');
+            sugg.innerHTML = vals.map(o => `<div class="sr-sugg-item" data-v="${escapeHtml(o.l)}"><span class="sr-sugg-nm">${escapeHtml(o.l)}</span><span class="sr-sugg-tags"><span class="sr-sugg-ppb${o.ppb > 0 ? '' : ' none'}">${o.ppb > 0 ? o.ppb + ' pcs/bag' : 'pcs/bag not set'}</span>${o.kg ? `<span class="sr-sugg-ppb kg">${escapeHtml(o.kg)}/bag</span>` : ''}</span></div>`).join('');
             sugg.style.display = vals.length ? 'block' : 'none';
           };
           prodEl.addEventListener('input', showSugg); prodEl.addEventListener('focus', showSugg);
