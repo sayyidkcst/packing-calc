@@ -10520,18 +10520,20 @@
           ${rows.map((r, i) => `<tr><td class="c">${i + 1}</td><td class="c">${escapeHtml(r.date)}</td><td>${escapeHtml(r.customer)}</td><td>${escapeHtml(r.item)}</td><td class="c">${escapeHtml(r.qty)}</td><td class="c">${escapeHtml(r.unit)}</td><td>${escapeHtml(r.remarks)}</td></tr>`).join('')}
           </tbody></table>`;
         // A4 landscape: fixed column widths so nothing runs off the page, header repeats on every page, rows are never cut in half
-        const PRINT_CSS = `@page{size:A4 landscape;margin:10mm}
-          html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        const PRINT_CSS = `@page{size:A4 landscape;margin:8mm}
+          *{box-sizing:border-box}
+          html,body{margin:0;padding:0;background:#fff;width:100%;max-width:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+          div{max-width:100%;overflow-wrap:anywhere}
           .pg-top{height:8mm}
-          .sr-sheet.sr-print{table-layout:fixed;width:100%;font-size:13px}
-          .sr-print td,.sr-print th{padding:4px 6px;overflow-wrap:anywhere;word-break:break-word}
-          .sr-print .t{font-size:24px;padding:8px 10px}
-          .sr-print .d{font-size:20px;white-space:nowrap;padding:4px}
+          .sr-sheet.sr-print{table-layout:fixed;width:100%;max-width:100%;font-size:12px}
+          .sr-print td,.sr-print th{padding:3px 5px;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+          .sr-print .t{font-size:20px;padding:6px 8px}
+          .sr-print .d{font-size:16px;padding:3px}
           .sr-print thead{display:table-header-group}
           .sr-print tr{page-break-inside:avoid;break-inside:avoid}`;
         function printSheet(title, inner) {
           const f = document.createElement('iframe');
-          f.style.cssText = 'position:fixed;left:-99999px;top:0;width:1123px;height:794px;border:0;';   // A4 landscape size, off-screen
+          f.style.cssText = 'position:fixed;left:-99999px;top:0;width:1047px;height:740px;border:0;';   // A4 landscape size, off-screen
           document.body.appendChild(f);
           const d = f.contentWindow.document;
           d.open();
@@ -10744,7 +10746,7 @@
                 <div class="pd-prog"><i style="width:${progOf(x)}%"></i></div>
                 <div class="pd-card-stats">
                   <div><small>Needed</small><b>${x.needed} <em>${u}</em></b></div>
-                  <div><small>Sent</small><div class="pd-stepper"><button type="button" class="pd-minus" aria-label="Less">−</button><input type="number" class="pd-sent-input" inputmode="numeric" min="0" max="${x.needed}" step="1" value="${x.sent}"><button type="button" class="pd-plus" aria-label="More">＋</button></div></div>
+                  <div><small>Sent</small><div class="pd-stepper"><input type="number" class="pd-sent-input" inputmode="numeric" min="0" max="${x.needed}" step="1" value="${x.sent}"></div></div>
                   <div><small>Pending</small><b class="${p === 0 ? 'ok' : 'warn'}">${p === 0 ? '✓ Done' : p + ' <em>' + u + '</em>'}</b></div>
                 </div>
                 <div class="pd-card-act"><button class="aero-btn row-upd-btn" type="button" title="Update Needed / Sent">🔄 Update</button><button class="aero-btn row-edit-btn" type="button" title="Edit">✎ Edit</button><button class="aero-btn danger row-delete-btn" type="button" title="Delete">🗑️</button></div>
@@ -10960,12 +10962,6 @@
         win.addEventListener('click', async (e) => {
           const row = rowOf(e.target); if (!row) return;
           const x = items.find(i => i.id === row.dataset.id); if (!x) return;
-          const stp = e.target.closest('.pd-minus, .pd-plus');
-          if (stp) {
-            const nv = Math.max(0, Math.min(x.needed, x.sent + (stp.classList.contains('pd-plus') ? 1 : -1)));
-            if (nv !== x.sent) setSent(x, nv);
-            return;
-          }
           if (e.target.closest('.row-upd-btn')) { openUpdate(x.id); return; }
           if (e.target.closest('.row-edit-btn')) { openForm(x.id); return; }
           if (e.target.closest('.row-delete-btn')) {
