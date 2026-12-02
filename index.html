@@ -5682,13 +5682,9 @@
         <div class="input-wrap pd-search"><input type="text" id="pdSearch" placeholder="🔍 Search product…" autocomplete="off" spellcheck="false"><button type="button" id="pdSearchClear" class="pd-search-clear" aria-label="Clear search" title="Clear" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
         <button class="aero-btn primary" id="addPendingBtn" type="button"><span>➕</span><span class="pd-lbl"> Add</span></button>
         <button class="aero-btn" id="pdPrintBtn" type="button"><span>🖨️</span><span class="pd-lbl"> Print</span></button>
+        <button class="aero-btn" id="pdSettingsBtn" type="button" title="Settings"><span>⚙️</span><span class="pd-lbl"> Settings</span></button>
       </div>
       <div class="sr-chips" id="pdChips"></div>
-      <label class="pd-opt" for="pdStockToggle">
-        <span class="pd-opt-ic">📦</span>
-        <span class="pd-opt-tx"><b>Deduct sent from stock</b><small id="pdStockHint">When you enter Sent, that quantity is reduced from the Stock List</small></span>
-        <span class="sr-sw"><input type="checkbox" id="pdStockToggle" checked><i></i></span>
-      </label>
       <div class="pd-msg" id="pdMsg"></div>
       <div class="pd-tablewrap">
         <table class="pd-table">
@@ -10636,16 +10632,10 @@
         try { items = JSON.parse(localStorage.getItem(CACHE) || '[]'); } catch (e) { items = []; }
         const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify(items)); } catch (e) {} };
         // ----- "Deduct sent from stock" -----
-        const stockToggle = $('pdStockToggle'), stockHint = $('pdStockHint'), PREF = 'pd_deduct_stock';
-        try { stockToggle.checked = localStorage.getItem(PREF) !== '0'; } catch (e) {}
-        const deductOn = () => stockToggle.checked && window.kcstPerm.stock;
-        const syncToggle = () => {            // stock changes count as editing, so the admin's Edit switch applies
-          const can = window.kcstPerm.stock;
-          stockToggle.disabled = !can;
-          stockHint.textContent = can ? 'When you enter Sent, that quantity is reduced from the Stock List' : 'Not allowed for your account — ask the admin to enable stock update';
-        };
-        stockToggle.addEventListener('change', () => { try { localStorage.setItem(PREF, stockToggle.checked ? '1' : '0'); } catch (e) {} });
-        syncToggle();
+        const PREF = 'pd_deduct_stock';
+        let deductPref = true;
+        try { deductPref = localStorage.getItem(PREF) !== '0'; } catch (e) {}
+        const deductOn = () => deductPref && window.kcstPerm.stock;   // stock changes count as editing, so the admin's Edit switch applies
         const fullLbl = (i) => i.name.toUpperCase() + (i.size ? ` – ${formatQty(i.size)} ${i.sizeUnit}` : '');
         const stockLbl = (i) => stockItems.filter(o => o.name.toLowerCase() === i.name.toLowerCase()).length > 1 ? fullLbl(i) : i.name.toUpperCase();
         const findStock = (v) => {
@@ -10967,6 +10957,28 @@
           calc();
           setTimeout(() => { sentEl.focus(); sentEl.select(); }, 60);
         }
+        // ----- Settings popup -----
+        $('pdSettingsBtn').addEventListener('click', () => {
+          const can = !!window.kcstPerm.stock;
+          const html = `
+            <label class="pd-opt" for="pdSetDeduct">
+              <span class="pd-opt-ic">📦</span>
+              <span class="pd-opt-tx"><b>Deduct sent from stock</b><small>${can ? 'When you enter Sent, that quantity is reduced from the Stock List' : 'Not allowed for your account — ask the admin to enable stock update'}</small></span>
+              <span class="sr-sw"><input type="checkbox" id="pdSetDeduct"${deductPref && can ? ' checked' : ''}${can ? '' : ' disabled'}><i></i></span>
+            </label>
+            <div class="modal-actions">
+              <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
+              <button class="aero-btn primary" id="modalSaveBtn" type="button">💾 Save</button>
+            </div>`;
+          openModal(win, '⚙️ Pending Order Settings', html, async (content) => {
+            if (can) {
+              deductPref = content.querySelector('#pdSetDeduct').checked;
+              try { localStorage.setItem(PREF, deductPref ? '1' : '0'); } catch (e) {}
+              setMsg(deductPref ? '✅ Settings saved — Sent will be reduced from the Stock List.' : '✅ Settings saved — Stock List will not be changed.', 'ok');
+            }
+            return true;
+          });
+        });
         $('addPendingBtn').addEventListener('click', () => openForm(null));
         $('pdFab').addEventListener('click', () => openForm(null));
         win.addEventListener('click', async (e) => {
@@ -11024,7 +11036,6 @@
         });
 
         window.pdOnOpen = async () => {
-          syncToggle();
           render();
           const r = await fetchItems();
           render();
