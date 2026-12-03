@@ -10540,16 +10540,30 @@
           .sr-print thead{display:table-header-group}
           .sr-print tr{page-break-inside:avoid;break-inside:avoid}`;
         function printSheet(title, inner) {
-          const f = document.createElement('iframe');
-          f.style.cssText = 'position:fixed;left:-99999px;top:0;width:1047px;height:740px;border:0;';   // A4 landscape size, off-screen
-          document.body.appendChild(f);
-          const d = f.contentWindow.document;
-          d.open();
-          d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${SHEET_CSS}\n${PRINT_CSS}</style></head><body><div class="pg-top"></div>${getCompanySettingsHeaderHTML(true)}${inner}</body></html>`);
-          d.close();
-          const done = () => { try { f.remove(); } catch (e) {} };
-          try { f.contentWindow.onafterprint = done; } catch (e) {}
-          setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(done, 120000); }, 350);
+          const docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${SHEET_CSS}\n${PRINT_CSS}</style></head><body><div class="pg-top"></div>${getCompanySettingsHeaderHTML(true)}${inner}</body></html>`;
+          // Printed from a visible same-page frame (an off-screen frame can cut off the left columns); Back / Print / Close buttons on top
+          const old = document.getElementById('srPrintOverlay'); if (old) old.remove();
+          const ov = document.createElement('div');
+          ov.id = 'srPrintOverlay';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#4b5565;display:flex;flex-direction:column;';
+          ov.innerHTML = `<div style="flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top, 0px));background:#1e3a6e;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.35);">
+              <button type="button" id="srPvBack" style="border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:700;background:#e8eef8;color:#12408f;cursor:pointer;">← Back</button>
+              <div style="flex:1;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(title)}</div>
+              <button type="button" id="srPvPrint" style="border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:700;background:#2e7d32;color:#fff;cursor:pointer;">🖨️ Print</button>
+              <button type="button" id="srPvClose" aria-label="Close" style="border:0;border-radius:8px;padding:9px 13px;font-size:15px;font-weight:800;background:#c62828;color:#fff;cursor:pointer;">✕</button>
+            </div>
+            <iframe id="srPvFrame" style="flex:1;width:100%;border:0;background:#fff;"></iframe>`;
+          document.body.appendChild(ov);
+          const frame = ov.querySelector('#srPvFrame');
+          const doPrint = () => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { window.print(); } };
+          const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePv(); } };
+          const closePv = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); };
+          document.addEventListener('keydown', onKey, true);
+          ov.querySelector('#srPvBack').addEventListener('click', closePv);
+          ov.querySelector('#srPvClose').addEventListener('click', closePv);
+          ov.querySelector('#srPvPrint').addEventListener('click', doPrint);
+          frame.onload = () => setTimeout(doPrint, 300);
+          frame.srcdoc = docHtml;
         }
         function openExcelPreview(rows, listName, dateIso) {
           const title = `${listName} Sales Return`, dateStr = dmy(dateIso);
