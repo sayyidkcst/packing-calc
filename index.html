@@ -4612,6 +4612,51 @@
     .theme-prev.p-win98 .tp-win::before { background: linear-gradient(90deg,#000080,#1084d0); }
     .theme-prev.p-win98 .tp-task { background: #c0c0c0; border-top: 1px solid #fff; }
     .theme-prev.p-win98 .tp-task::before { width: 24px; margin: 1px 2px; height: 7px; border-radius: 0; background: #c0c0c0; box-shadow: inset -1px -1px #000, inset 1px 1px #fff; }
+  
+    /* ==================== TASKBAR POSITION (Top / Left / Bottom) — set in Settings ==================== */
+    :root { --bar-w: 64px; --taskbar-width: 0px; }
+    html[data-tbpos="left"] { --taskbar-height: 0px; --taskbar-width: var(--bar-w); }
+    html[data-tbpos="left"].tb-autohide { --taskbar-width: 0px; }
+    html[data-tbpos="top"] .wallpaper-layer { top: var(--taskbar-height); bottom: 0; }
+    html[data-tbpos="left"] .wallpaper-layer { left: var(--taskbar-width); bottom: 0; }
+    html[data-tbpos="top"] .maximized[class*="window"] { top: var(--taskbar-height) !important; }
+    html[data-tbpos="left"] .maximized[class*="window"] { left: var(--taskbar-width) !important; width: calc(100vw - var(--taskbar-width)) !important; max-width: calc(100vw - var(--taskbar-width)) !important; }
+    html[data-tbpos="top"] #desktopGadget { margin-top: var(--taskbar-height); }
+    html[data-tbpos="left"] #desktopGadget { margin-left: var(--taskbar-width); }
+
+    /* ---- Top ---- */
+    html[data-tbpos="top"] .startbar { top: 0; bottom: auto; border-top: 0; border-bottom: 1px solid #0a2a5c; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.25); }
+    html[data-tbpos="top"] .start-menu { top: var(--taskbar-height) !important; bottom: auto !important; border-radius: 0 0 8px 8px !important; border-top: none; border-bottom: 2px solid #1c56b5; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 255, 255, 0.25); }
+    html[data-tbpos="top"] .start-menu.open { animation: xpMenuDown 0.18s ease; }
+    @keyframes xpMenuDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    html[data-tbpos="top"].tb-autohide .start-menu { top: var(--bar-h) !important; }
+    html[data-tbpos="top"] #tbHotzone { top: 0; bottom: auto; }
+    html[data-tbpos="top"].tb-autohide .startbar { transform: translateY(calc(-100% - 24px)); }
+    html[data-tbpos="top"].tb-autohide .startbar.tb-show { transform: translateY(0); }
+
+    /* ---- Left ---- */
+    html[data-tbpos="left"] .startbar { top: 0; bottom: 0; left: 0; right: auto; width: var(--bar-w); height: auto; flex-direction: column; align-items: stretch; gap: 3px; padding: 0 0 6px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; border-top: 0; border-right: 1px solid #0a2a5c; box-shadow: 2px 0 6px rgba(0, 0, 0, 0.5), inset -1px 0 0 rgba(255, 255, 255, 0.2); }
+    html[data-tbpos="left"] .startbar::-webkit-scrollbar { display: none; }
+    html[data-tbpos="left"] .start-btn { width: 100%; height: 46px; flex: none; padding: 0; justify-content: center; border-radius: 0 14px 14px 0; border-right: 0; }
+    html[data-tbpos="left"] .start-btn .start-label { display: none; }
+    html[data-tbpos="left"] .taskbar-divider { width: 36px; height: 2px; margin: 3px auto; flex: none; background: linear-gradient(90deg, transparent 0%, #0d3a7e 50%, transparent 100%); box-shadow: 0 1px 0 rgba(120, 170, 255, 0.5); }
+    html[data-tbpos="left"] .taskbar-item { width: 48px; height: 40px; max-width: none; padding: 0; margin: 0 auto; flex: none; justify-content: center; }
+    html[data-tbpos="left"] .taskbar-item .tb-label { display: none; }
+    html[data-tbpos="left"] .taskbar-item .tb-icon { font-size: 1.25rem; }
+    html[data-tbpos="left"] .system-tray { margin: auto 0 0 0; flex-direction: column; width: 100%; height: auto; padding: 8px 2px; gap: 6px; justify-content: center; border-left: 0; border-top: 1px solid #0a2a5c; box-shadow: inset 0 1px 0 rgba(120, 170, 255, 0.4); }
+    html[data-tbpos="left"] .clock { align-items: center; min-width: 0; padding: 0; width: 100%; }
+    html[data-tbpos="left"] .clock .time { font-size: 0.6rem; white-space: normal; text-align: center; }
+    html[data-tbpos="left"] .clock .date { font-size: 0.54rem; text-align: center; }
+    html[data-tbpos="left"] .start-menu { left: var(--taskbar-width) !important; bottom: 0 !important; top: auto !important; max-height: calc(100vh - 20px) !important; border-radius: 0 8px 8px 0 !important; border-left: none; border-bottom: 2px solid #1c56b5; }
+    html[data-tbpos="left"].tb-autohide .start-menu { left: var(--bar-w) !important; }
+    html[data-tbpos="left"] #tbHotzone { left: 0; top: 0; bottom: 0; right: auto; width: 8px; height: auto; }
+    html[data-tbpos="left"].tb-autohide .startbar { height: auto; transform: translateX(calc(-100% - 24px)); }
+    html[data-tbpos="left"].tb-autohide .startbar.tb-show { transform: translateX(0); }
+
+    /* Settings → Taskbar position buttons */
+    .tb-pos-btn { min-width: 86px; justify-content: center; }
+    .tb-pos-btn.active { outline: 2px solid #1c56b5; background: linear-gradient(180deg, #dff0ff 0%, #a9cdf5 100%); font-weight: 800; }
+    html.mobile-app .tb-pos-wrap { display: none; }
   </style>
 </head>
 <body class="not-connected">
@@ -5547,7 +5592,16 @@
         <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;font-weight:700;color:#0a2862;cursor:pointer;">
           <input type="checkbox" id="tbAutoHideChk"> Auto-hide the taskbar
         </label>
-        <div style="margin-top:6px;font-size:0.68rem;font-weight:700;color:#0a2862;" id="tbAutoHideStatus">The taskbar slides away. Move the mouse to the bottom edge of the screen to bring it back.</div>
+        <div style="margin-top:6px;font-size:0.68rem;font-weight:700;color:#0a2862;" id="tbAutoHideStatus">The taskbar slides away. Move the mouse to the screen edge where the taskbar sits to bring it back.</div>
+        <div class="tb-pos-wrap" style="margin-top:12px;">
+          <div style="font-size:0.78rem;font-weight:700;color:#0a2862;">Taskbar position</div>
+          <div id="tbPosRow" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+            <button type="button" class="aero-btn tb-pos-btn" data-pos="top"><span>⬆️</span> Top</button>
+            <button type="button" class="aero-btn tb-pos-btn" data-pos="left"><span>⬅️</span> Left</button>
+            <button type="button" class="aero-btn tb-pos-btn" data-pos="bottom"><span>⬇️</span> Bottom</button>
+          </div>
+          <div style="margin-top:6px;font-size:0.68rem;font-weight:700;color:#0a2862;" id="tbPosStatus">Choose which edge of the screen the taskbar sits on — it is saved automatically.</div>
+        </div>
       </div>
 
         </section>
@@ -6093,7 +6147,9 @@
 
     window.addEventListener('supabase-ready', async () => {
       const supabase = window.supabase;
-      let TASKBAR_HEIGHT = 40;
+      let TASKBAR_HEIGHT = 40;   // space reserved at the bottom of the screen
+      let TASKBAR_TOP = 0;       // space reserved at the top (taskbar position = Top)
+      let TASKBAR_LEFT = 0;      // space reserved on the left (taskbar position = Left)
 
       // ==================== DATE HELPERS ====================
       function formatDateDDMMYYYY(date) {
@@ -7047,25 +7103,26 @@
 
       function showSnapPreview(side) {
         const preview = createSnapPreview();
-        const halfW = Math.floor(window.innerWidth / 2);
-        const totalH = window.innerHeight - TASKBAR_HEIGHT;
+        const availW = window.innerWidth - TASKBAR_LEFT;
+        const halfW = Math.floor(availW / 2);
+        const totalH = window.innerHeight - TASKBAR_HEIGHT - TASKBAR_TOP;
         preview.style.display = 'block';
-        preview.style.top = '0px';
+        preview.style.top = TASKBAR_TOP + 'px';
         preview.style.height = totalH + 'px';
         if (side === 'left') {
-          preview.style.left = '0px';
+          preview.style.left = TASKBAR_LEFT + 'px';
           preview.style.width = halfW + 'px';
         } else if (side === 'right') {
-          preview.style.left = halfW + 'px';
-          preview.style.width = (window.innerWidth - halfW) + 'px';
+          preview.style.left = (TASKBAR_LEFT + halfW) + 'px';
+          preview.style.width = (availW - halfW) + 'px';
         }
       }
 
       function hideSnapPreview() { if (snapPreview) snapPreview.style.display = 'none'; }
 
       function snapWindowToSide(winEl, side) {
-        const halfW = Math.floor(window.innerWidth / 2);
-        const totalH = window.innerHeight - TASKBAR_HEIGHT;
+        const halfW = Math.floor((window.innerWidth - TASKBAR_LEFT) / 2);
+        const totalH = window.innerHeight - TASKBAR_HEIGHT - TASKBAR_TOP;
         const stateKey = winEl.id;
         if (windowState[stateKey] && !windowState[stateKey].origRect) {
           const rect = winEl.getBoundingClientRect();
@@ -7081,8 +7138,8 @@
           if (maxBtn) { maxBtn.textContent = '□'; maxBtn.title = 'Maximize'; }
         }
         winEl.classList.add('snap-' + side);
-        winEl.style.top = '0px';
-        winEl.style.left = (side === 'left' ? '0' : halfW) + 'px';
+        winEl.style.top = TASKBAR_TOP + 'px';
+        winEl.style.left = (side === 'left' ? TASKBAR_LEFT : TASKBAR_LEFT + halfW) + 'px';
         winEl.style.width = halfW + 'px';
         winEl.style.height = totalH + 'px';
         winEl.style.right = 'auto';
@@ -7132,14 +7189,14 @@
           }
           const snapEdge = 15;
           const screenW = window.innerWidth;
-          if (e.clientX <= snapEdge && !windowEl.classList.contains('maximized')) showSnapPreview('left');
+          if (e.clientX <= TASKBAR_LEFT + snapEdge && !windowEl.classList.contains('maximized')) showSnapPreview('left');
           else if (e.clientX >= screenW - snapEdge && !windowEl.classList.contains('maximized')) showSnapPreview('right');
           else hideSnapPreview();
-          if (nt < 5) nt = 5;
+          if (nt < TASKBAR_TOP + 5) nt = TASKBAR_TOP + 5;
           const maxTop = window.innerHeight - TASKBAR_HEIGHT - windowEl.offsetHeight;
           if (nt > maxTop) nt = maxTop;
           const maxLeft = window.innerWidth - windowEl.offsetWidth - 5;
-          if (nl < 5) nl = 5;
+          if (nl < TASKBAR_LEFT + 5) nl = TASKBAR_LEFT + 5;
           if (nl > maxLeft) nl = maxLeft;
           windowEl.style.left = nl + 'px';
           windowEl.style.top = nt + 'px';
@@ -7191,14 +7248,14 @@
           }
           const snapEdge = 15;
           const screenW = window.innerWidth;
-          if (touch.clientX <= snapEdge && !windowEl.classList.contains('maximized')) showSnapPreview('left');
+          if (touch.clientX <= TASKBAR_LEFT + snapEdge && !windowEl.classList.contains('maximized')) showSnapPreview('left');
           else if (touch.clientX >= screenW - snapEdge && !windowEl.classList.contains('maximized')) showSnapPreview('right');
           else hideSnapPreview();
-          if (nt < 5) nt = 5;
+          if (nt < TASKBAR_TOP + 5) nt = TASKBAR_TOP + 5;
           const maxTop = window.innerHeight - TASKBAR_HEIGHT - windowEl.offsetHeight;
           if (nt > maxTop) nt = maxTop;
           const maxLeft = window.innerWidth - windowEl.offsetWidth - 5;
-          if (nl < 5) nl = 5;
+          if (nl < TASKBAR_LEFT + 5) nl = TASKBAR_LEFT + 5;
           if (nl > maxLeft) nl = maxLeft;
           windowEl.style.left = nl + 'px';
           windowEl.style.top = nt + 'px';
@@ -7266,8 +7323,8 @@
           if (dir.includes('s')) newHeight = Math.max(MIN_HEIGHT, startHeight + dy);
           if (dir.includes('w')) { newWidth = Math.max(MIN_WIDTH, startWidth - dx); newLeft = startLeft + (startWidth - newWidth); }
           if (dir.includes('n')) { newHeight = Math.max(MIN_HEIGHT, startHeight - dy); newTop = startTop + (startHeight - newHeight); }
-          if (newLeft < 0) { newWidth += newLeft; newLeft = 0; }
-          if (newTop < 0) { newHeight += newTop; newTop = 0; }
+          if (newLeft < TASKBAR_LEFT) { newWidth += newLeft - TASKBAR_LEFT; newLeft = TASKBAR_LEFT; }
+          if (newTop < TASKBAR_TOP) { newHeight += newTop - TASKBAR_TOP; newTop = TASKBAR_TOP; }
           if (newLeft + newWidth > window.innerWidth) newWidth = window.innerWidth - newLeft;
           if (newTop + newHeight > window.innerHeight - TASKBAR_HEIGHT) newHeight = window.innerHeight - TASKBAR_HEIGHT - newTop;
           if (newWidth < MIN_WIDTH) newWidth = MIN_WIDTH;
@@ -7310,8 +7367,8 @@
         winEl.style.position = 'fixed';
         const rect = winEl.getBoundingClientRect();
         const w = rect.width, h = rect.height;
-        const left = Math.max(10, (window.innerWidth - w) / 2);
-        const top = Math.max(10, (window.innerHeight - TASKBAR_HEIGHT - h) / 2);
+        const left = TASKBAR_LEFT + Math.max(10, (window.innerWidth - TASKBAR_LEFT - w) / 2);
+        const top = TASKBAR_TOP + Math.max(10, (window.innerHeight - TASKBAR_HEIGHT - TASKBAR_TOP - h) / 2);
         winEl.style.left = left + 'px';
         winEl.style.top = top + 'px';
         winEl.style.right = 'auto';
@@ -13875,7 +13932,7 @@
         function apply(v) {
           on = !!v && !root.classList.contains('mobile-app');
           root.classList.toggle('tb-autohide', on);
-          TASKBAR_HEIGHT = on ? 0 : 40;
+          if (window.kcstTbMetrics) window.kcstTbMetrics(on); else TASKBAR_HEIGHT = on ? 0 : 40;
           if (chk) chk.checked = on;
           clearTimeout(timer);
           bar.classList.remove('tb-show');
@@ -13898,10 +13955,17 @@
         // like Windows: pushing the mouse to the bottom edge anywhere on screen reveals the taskbar
         document.addEventListener('mousemove', e => {
           if (!on) return;
-          if (e.clientY >= window.innerHeight - 5) show();
-          else if (bar.classList.contains('tb-show') && e.clientY < window.innerHeight - bar.offsetHeight - 2 && !busy()) scheduleHide(200);
+          const p = root.dataset.tbpos || 'bottom';
+          const atEdge = p === 'top' ? e.clientY <= 4 : p === 'left' ? e.clientX <= 4 : e.clientY >= window.innerHeight - 5;
+          const away = p === 'top' ? e.clientY > bar.offsetHeight + 2 : p === 'left' ? e.clientX > bar.offsetWidth + 2 : e.clientY < window.innerHeight - bar.offsetHeight - 2;
+          if (atEdge) show();
+          else if (bar.classList.contains('tb-show') && away && !busy()) scheduleHide(200);
         }, true);
-        document.documentElement.addEventListener('mouseleave', e => { if (on && e.clientY >= window.innerHeight - 6) show(); });
+        document.documentElement.addEventListener('mouseleave', e => {
+          if (!on) return;
+          const p = root.dataset.tbpos || 'bottom';
+          if (p === 'top' ? e.clientY <= 6 : p === 'left' ? e.clientX <= 6 : e.clientY >= window.innerHeight - 6) show();
+        });
         hot.addEventListener('pointerdown', show);
         hot.addEventListener('touchstart', show, { passive: true });
         bar.addEventListener('mouseenter', () => clearTimeout(timer));
@@ -13927,6 +13991,87 @@
           } catch (err) { console.warn('Could not load taskbar setting:', err && err.message); }
         };
         loadTbSetting(); window.kcstReloadTb = loadTbSetting;
+      })();
+
+      // ==================== TASKBAR POSITION (top / left / bottom) — saved in database ====================
+      (function () {
+        const POS_KEY = 'ui_taskbar_position', POS_CACHE = 'ui_taskbar_position_cache';
+        const root = document.documentElement;
+        const bar = document.getElementById('startbar');
+        const row = document.getElementById('tbPosRow');
+        const stat = document.getElementById('tbPosStatus');
+        if (!bar) return;
+        let pos = 'bottom';
+        const valid = (v) => v === 'top' || v === 'left' || v === 'bottom';
+        const setStat = (t, kind) => { if (!stat) return; stat.textContent = t; stat.style.color = kind === 'err' ? '#a02020' : kind === 'ok' ? '#1e6b3a' : '#0a2862'; };
+        // how much screen space each edge gives up to the taskbar (used by window dragging, snapping, centring)
+        window.kcstTbMetrics = function (autoHideOverride) {
+          const ah = typeof autoHideOverride === 'boolean' ? autoHideOverride : root.classList.contains('tb-autohide');
+          TASKBAR_HEIGHT = 0; TASKBAR_TOP = 0; TASKBAR_LEFT = 0;
+          if (ah) return;
+          if (pos === 'top') TASKBAR_TOP = 40;
+          else if (pos === 'left') TASKBAR_LEFT = 64;
+          else TASKBAR_HEIGHT = 40;
+        };
+        // keep open windows from hiding under the taskbar after it moves
+        function nudgeWindows() {
+          const vh = window.innerHeight;
+          document.querySelectorAll('[id$="Window"]').forEach(w => {
+            if (!/window/.test(w.className) || getComputedStyle(w).display === 'none') return;
+            if (w.classList.contains('maximized') || w.classList.contains('minimized') || w.classList.contains('snap-left') || w.classList.contains('snap-right')) return;
+            const r = w.getBoundingClientRect();
+            let t = r.top, l = r.left;
+            if (t < TASKBAR_TOP) t = TASKBAR_TOP;
+            if (l < TASKBAR_LEFT) l = TASKBAR_LEFT;
+            if (t + r.height > vh - TASKBAR_HEIGHT) t = Math.max(TASKBAR_TOP, vh - TASKBAR_HEIGHT - r.height);
+            if (t !== r.top || l !== r.left) { w.style.top = t + 'px'; w.style.left = l + 'px'; w.style.right = 'auto'; }
+          });
+        }
+        // in the narrow left bar the labels are hidden, so give every button a tooltip
+        function labelTitles() {
+          bar.querySelectorAll('.taskbar-item').forEach(it => { const l = it.querySelector('.tb-label'); if (l) it.title = l.textContent.trim(); });
+        }
+        function apply(v, moveWindows) {
+          if (!valid(v) || root.classList.contains('mobile-app')) v = 'bottom';
+          pos = v;
+          root.dataset.tbpos = v;
+          window.kcstTbMetrics();
+          labelTitles();
+          if (row) row.querySelectorAll('.tb-pos-btn').forEach(b => b.classList.toggle('active', b.dataset.pos === v));
+          const menu = document.getElementById('startMenu'); if (menu) menu.classList.remove('open');
+          const fly = document.getElementById('clockFlyout'); if (fly) fly.classList.remove('open');
+          if (moveWindows) nudgeWindows();
+        }
+        async function save(v) {
+          try { localStorage.setItem(POS_CACHE, v); } catch (e) {}
+          setStat('Saving…');
+          try {
+            const { error } = await supabase.from('app_settings').upsert(
+              { setting_key: POS_KEY, setting_value: v, updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
+            if (error) throw error;
+            setStat('✓ Taskbar moved to ' + v + ' — saved to database', 'ok');
+          } catch (err) {
+            console.warn('Could not save taskbar position:', err);
+            setStat('⚠ Applied on this device only — DB error: ' + (err.message || err), 'err');
+          }
+        }
+        if (row) row.addEventListener('click', (e) => {
+          const b = e.target.closest('.tb-pos-btn'); if (!b) return;
+          apply(b.dataset.pos, true); save(b.dataset.pos);
+        });
+        let cached = null;
+        try { cached = localStorage.getItem(POS_CACHE); } catch (e) {}
+        apply(cached, false);
+        const loadPos = async () => {
+          try {
+            const r = await withTimeout(supabase.from('app_settings').select('setting_value').eq('setting_key', POS_KEY).maybeSingle(), 4000);
+            const v = r && r.data && r.data.setting_value;
+            if (valid(v)) { try { localStorage.setItem(POS_CACHE, v); } catch (e) {} apply(v, true); }
+          } catch (err) { console.warn('Could not load taskbar position:', err && err.message); }
+        };
+        loadPos();
+        const prevReload = window.kcstReloadTb;
+        window.kcstReloadTb = () => { if (prevReload) prevReload(); return loadPos(); };
       })();
 
       // ==================== CLOCK FLYOUT (calendar popup from the taskbar clock) ====================
@@ -13980,8 +14125,12 @@
         }
         function place() {
           const bar = document.querySelector('.startbar');
-          const top = bar ? bar.getBoundingClientRect().top : window.innerHeight - 40;
-          fly.style.bottom = Math.max(0, window.innerHeight - top) + 'px';
+          const r = bar ? bar.getBoundingClientRect() : null;
+          const pos = document.documentElement.dataset.tbpos || 'bottom';
+          fly.style.top = ''; fly.style.left = ''; fly.style.right = ''; fly.style.bottom = '';
+          if (pos === 'top') { fly.style.top = (r ? r.bottom : 40) + 'px'; fly.style.bottom = 'auto'; }
+          else if (pos === 'left') { fly.style.left = (r ? r.right : 64) + 'px'; fly.style.right = 'auto'; fly.style.bottom = '0px'; }
+          else { const top = r ? r.top : window.innerHeight - 40; fly.style.bottom = Math.max(0, window.innerHeight - top) + 'px'; }
         }
         function open() {
           view = new Date(); view.setDate(1); view.setHours(0, 0, 0, 0);
