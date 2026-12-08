@@ -10692,7 +10692,7 @@
           syncStockToggle();
           updateCount();
           fetchReturns().then(r => { returns = r.list; updateCount(); if ($('srListView').style.display !== 'none') renderSaved(); });
-          if (!isMobile()) setTimeout(() => { const f = rowsEl.querySelector('.sr-item'); if ($('srFormView').style.display !== 'none' && f) f.focus(); }, 50);
+          if (!isMobile()) setTimeout(() => { if ($('srFormView').style.display !== 'none') { listNameEl.focus(); listNameEl.select(); } }, 120);   // cursor starts in the List name box
         };
         updateCount();
       }
