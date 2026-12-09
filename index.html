@@ -4613,6 +4613,48 @@
     .theme-prev.p-win98 .tp-task { background: #c0c0c0; border-top: 1px solid #fff; }
     .theme-prev.p-win98 .tp-task::before { width: 24px; margin: 1px 2px; height: 7px; border-radius: 0; background: #c0c0c0; box-shadow: inset -1px -1px #000, inset 1px 1px #fff; }
   
+
+    /* ==================== UPI ID WINDOW ==================== */
+    #upiWindow { width: 780px; height: min(620px, calc(100vh - var(--taskbar-height) - 20px)); }
+    #upiWindow .up-content { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: linear-gradient(180deg, #f5f8fd 0%, #edf2fa 100%); padding: 14px 16px; }
+    #upiWindow .up-hero { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #0f7a5a 0%, #18a37a 55%, #3cc79a 100%); box-shadow: 0 6px 16px rgba(15, 122, 90, 0.28); }
+    #upiWindow .up-hero-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+    #upiWindow .up-hero-t { font-size: 1.05rem; font-weight: 800; }
+    #upiWindow .up-hero-s { font-size: 0.74rem; opacity: 0.88; margin-top: 1px; }
+    #upiWindow .up-hero-kpi { margin-left: auto; text-align: center; background: rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 5px 16px; }
+    #upiWindow .up-hero-kpi b { display: block; font-size: 1.2rem; line-height: 1.1; }
+    #upiWindow .up-hero-kpi span { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; }
+    #upiWindow .up-tools { flex: none; display: flex; gap: 8px; margin-bottom: 10px; }
+    #upiWindow .up-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #c3d1e8; border-radius: 10px; padding: 0 10px; box-shadow: inset 0 1px 2px rgba(10, 40, 98, 0.06); }
+    #upiWindow .up-search input { flex: 1; min-width: 0; border: 0; background: transparent; height: 36px; font-weight: 600; outline: none; }
+    #upiWindow .up-search-clear { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: #dbe3f1; color: #4a5f80; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    #upiWindow .up-search-clear[hidden] { display: none; }
+    #upiWindow .up-search-clear:hover { background: #c3d1e8; color: #12408f; }
+    #upiWindow .up-tools .aero-btn { height: 38px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
+    #upiWindow .up-tools .aero-btn.primary { color: #fff; background: linear-gradient(180deg, #2fbf8e 0%, #0f7a5a 100%); border: 1px solid #0b5f46; box-shadow: 0 2px 6px rgba(15, 122, 90, 0.35); }
+    #upiWindow .up-chips { flex: none; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    #upiWindow .up-chips:empty { display: none; }
+    #upiWindow .up-chip { border: 1px solid #c9d7ee; background: #fff; color: #27457f; border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; box-shadow: 0 1px 2px rgba(10, 40, 98, 0.06); }
+    #upiWindow .up-chip.active { color: #fff; background: linear-gradient(180deg, #2fbf8e 0%, #0f7a5a 100%); border-color: #0b5f46; }
+    #upiWindow .up-msg { flex: none; font-size: 0.78rem; font-weight: 700; margin-bottom: 8px; }
+    #upiWindow .up-msg:empty { display: none; }
+    #upiWindow .up-msg.ok { color: #1e6b3a; }
+    #upiWindow .up-msg.err { color: #a02020; }
+    #upiWindow .up-tablewrap { flex: 1; min-height: 0; overflow: auto; background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.06); }
+    #upiWindow .up-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; }
+    #upiWindow .up-table th { position: sticky; top: 0; z-index: 2; background: #f0f5fd; color: #5b6f94; font-size: 0.64rem; letter-spacing: 0.07em; text-transform: uppercase; border-bottom: 1px solid #d5e0f2; padding: 10px 8px; text-align: left; }
+    #upiWindow .up-table td { padding: 9px 8px; border-bottom: 1px solid #edf2fa; vertical-align: middle; }
+    #upiWindow .up-table tbody tr:nth-child(even) { background: #fafcff; }
+    #upiWindow .up-table tbody tr:hover { background: #f1f6ff; }
+    #upiWindow .up-c { text-align: center; color: #6d7f9f; }
+    #upiWindow .up-name { font-weight: 800; color: #0a2862; overflow-wrap: anywhere; }
+    #upiWindow .up-idtx { font-family: Consolas, 'Courier New', monospace; font-weight: 700; color: #0f5f46; overflow-wrap: anywhere; }
+    #upiWindow .up-under { display: inline-block; background: #e7f0ff; color: #15419c; border: 1px solid #b3cdf5; border-radius: 10px; padding: 1px 9px; font-size: 0.72rem; font-weight: 700; }
+    #upiWindow .up-note { color: #5b6f94; font-size: 0.8rem; overflow-wrap: anywhere; }
+    #upiWindow .up-act { white-space: nowrap; text-align: right; }
+    #upiWindow .up-act .aero-btn { border-radius: 8px; min-height: 28px; padding: 0 9px; }
+    #upiWindow .up-empty { text-align: center; padding: 34px 10px; color: #6d7f9f; font-weight: 700; }
+
     /* ==================== TASKBAR POSITION (Top / Left / Bottom) — set in Settings ==================== */
     :root { --bar-w: 64px; --taskbar-width: 0px; }
     html[data-tbpos="left"] { --taskbar-height: 0px; --taskbar-width: var(--bar-w); }
@@ -5758,6 +5800,36 @@
     <button class="pd-fab" id="pdFab" type="button" title="Add order">＋</button>
   </div>
 
+  <div class="window window-upi" id="upiWindow">
+    <div class="title-bar" id="upiTitleBar">
+      <div class="title-text"><span>💳</span> UPI IDs</div>
+      <div class="caption-buttons">
+        <div class="caption-btn minimize" data-minimize="upiWindow" title="Minimize">_</div>
+        <div class="caption-btn maximize" data-maximize="upiWindow" title="Maximize">□</div>
+        <div class="caption-btn close" data-close="upiWindow" title="Close (remove from taskbar)">✕</div>
+      </div>
+    </div>
+    <div class="window-content up-content">
+      <div class="up-hero">
+        <div class="up-hero-ic">💳</div>
+        <div class="up-hero-tx"><div class="up-hero-t">UPI IDs</div><div class="up-hero-s">Names with their UPI IDs — copy in one tap</div></div>
+        <div class="up-hero-kpi"><b id="upKpi">0</b><span>Saved</span></div>
+      </div>
+      <div class="up-tools">
+        <div class="up-search"><input type="text" id="upSearch" placeholder="🔍 Search name, UPI ID, under, note…" autocomplete="off" spellcheck="false"><button type="button" id="upSearchClear" class="up-search-clear" aria-label="Clear search" title="Clear" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+        <button class="aero-btn primary" id="upAddBtn" type="button"><span>➕</span> Add</button>
+      </div>
+      <div class="up-chips" id="upChips"></div>
+      <div class="up-msg" id="upMsg"></div>
+      <div class="up-tablewrap">
+        <table class="up-table">
+          <thead><tr><th style="width:42px;text-align:center;">Sl.No</th><th style="width:22%;">Name</th><th style="width:28%;">UPI ID</th><th style="width:15%;">Under</th><th>Note</th><th style="width:118px;"></th></tr></thead>
+          <tbody id="upBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="window window-trip" id="tripWindow">
     <div class="title-bar" id="tripTitleBar">
       <div class="title-text"><span>🗒️</span> Trip Sheet</div>
@@ -5974,6 +6046,10 @@
     <div class="taskbar-item" id="taskbarPending" data-restore="pendingWindow" style="display:none;">
       <span class="tb-icon">📦</span>
       <span class="tb-label">Pending Order</span>
+    </div>
+    <div class="taskbar-item" id="taskbarUpi" data-restore="upiWindow" style="display:none;">
+      <span class="tb-icon">💳</span>
+      <span class="tb-label">UPI IDs</span>
     </div>
     <div class="taskbar-item" id="taskbarSalesReturn" data-restore="salesReturnWindow" style="display:none;">
       <span class="tb-icon">↩️</span>
@@ -7659,6 +7735,8 @@
       makeDraggable(salesReturnWindow, document.getElementById('srTitleBar'));
       const pendingWindow = document.getElementById('pendingWindow');
       makeDraggable(pendingWindow, document.getElementById('pdTitleBar'));
+      const upiWindow = document.getElementById('upiWindow');
+      makeDraggable(upiWindow, document.getElementById('upiTitleBar'));
       makeDraggable(priceWindow, priceTitleBar);
       makeDraggable(loadWindow, loadTitleBar);
       makeDraggable(cashWindow, cashTitleBar);
@@ -7668,7 +7746,7 @@
       makeDraggable(settingsWindow, settingsTitleBar);
       makeDraggable(stockWindow, stockTitleBar);
 
-      [calcWindow, numberWordWindow, priceWindow, loadWindow, cashWindow, notepadWindow, vehicleWindow, invoiceWindow, stockWindow, settingsWindow, rateWindow, reminderWindow, contactWindow, tripWindow, salesReturnWindow, pendingWindow].forEach(addResizeHandles);
+      [calcWindow, numberWordWindow, priceWindow, loadWindow, cashWindow, notepadWindow, vehicleWindow, invoiceWindow, stockWindow, settingsWindow, rateWindow, reminderWindow, contactWindow, tripWindow, salesReturnWindow, pendingWindow, upiWindow].forEach(addResizeHandles);
 
       calcWindow.addEventListener('mousedown', () => bringToFront(calcWindow));
       numberWordWindow.addEventListener('mousedown', () => bringToFront(numberWordWindow));
@@ -7678,6 +7756,7 @@
       tripWindow.addEventListener('mousedown', () => bringToFront(tripWindow));
       salesReturnWindow.addEventListener('mousedown', () => bringToFront(salesReturnWindow));
       pendingWindow.addEventListener('mousedown', () => bringToFront(pendingWindow));
+      upiWindow.addEventListener('mousedown', () => bringToFront(upiWindow));
       priceWindow.addEventListener('mousedown', () => bringToFront(priceWindow));
       loadWindow.addEventListener('mousedown', () => bringToFront(loadWindow));
       cashWindow.addEventListener('mousedown', () => bringToFront(cashWindow));
@@ -7711,6 +7790,7 @@
         tripWindow: { minimized: false, maximized: false, origRect: null },
         salesReturnWindow: { minimized: false, maximized: false, origRect: null },
         pendingWindow: { minimized: false, maximized: false, origRect: null },
+        upiWindow: { minimized: false, maximized: false, origRect: null },
         priceWindow: { minimized: false, maximized: false, origRect: null },
         loadWindow: { minimized: false, maximized: false, origRect: null },
         cashWindow: { minimized: false, maximized: false, origRect: null },
@@ -10697,6 +10777,148 @@
         updateCount();
       }
       srSetup();
+      // ==================== UPI ID WINDOW ====================
+      // Name · UPI ID · Under · Note. Saved in the Supabase table 'upi_ids' (id, name, upi_id, under, note, created_at).
+      function upSetup() {
+        const win = document.getElementById('upiWindow');
+        const $ = (id) => document.getElementById(id);
+        const bodyEl = $('upBody'), msgEl = $('upMsg'), searchEl = $('upSearch'), clearBtn = $('upSearchClear'), chipsEl = $('upChips'), kpiEl = $('upKpi');
+        const CACHE = 'upi_ids_cache';
+        let items = [], underSel = '', query = '', busy = false;
+        try { items = JSON.parse(localStorage.getItem(CACHE) || '[]'); } catch (e) { items = []; }
+        const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify(items)); } catch (e) {} };
+        const setMsg = (text, kind) => { msgEl.textContent = text || ''; msgEl.className = 'up-msg' + (kind ? ' ' + kind : ''); };
+        const fromRow = (r) => ({ id: String(r.id), name: r.name || '', upi: r.upi_id || '', under: r.under || '', note: r.note || '' });
+        const dbHint = (err) => {
+          const m = (err && (err.message || err.details)) || 'Unknown error';
+          return (err && (err.code === '42P01' || err.code === 'PGRST205' || (/upi_ids/i.test(m) && /not|exist|find/i.test(m))))
+            ? 'Table "upi_ids" is missing — create it in Supabase first (SQL editor).' : m;
+        };
+        async function fetchItems() {
+          try {
+            const res = await withTimeout(supabase.from('upi_ids').select('*').order('created_at', { ascending: true }), 6000);
+            if (!res || res.error) throw (res && res.error) || new Error('Timed out');
+            items = (res.data || []).map(fromRow); saveCache();
+            return { ok: true };
+          } catch (err) { return { ok: false, error: err }; }
+        }
+        const unders = () => [...new Set(items.map(x => x.under.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        const shown = () => {
+          const q = query.trim().toLowerCase();
+          return items.filter(x => (!underSel || x.under.trim().toLowerCase() === underSel.toLowerCase()) &&
+            (!q || [x.name, x.upi, x.under, x.note].some(v => v.toLowerCase().includes(q))));
+        };
+        function render() {
+          kpiEl.textContent = items.length;
+          const us = unders();
+          if (underSel && !us.some(u => u.toLowerCase() === underSel.toLowerCase())) underSel = '';
+          chipsEl.innerHTML = us.length ? [['', `All (${items.length})`], ...us.map(u => [u, `${u} (${items.filter(x => x.under.trim().toLowerCase() === u.toLowerCase()).length})`])]
+            .map(([k, t]) => `<button type="button" class="up-chip${underSel.toLowerCase() === k.toLowerCase() ? ' active' : ''}" data-u="${escapeHtml(k)}">${escapeHtml(t)}</button>`).join('') : '';
+          const list = shown();
+          if (!list.length) {
+            const m = items.length ? '🔍 Nothing matches' : '💳 No UPI IDs yet — tap ➕ Add';
+            bodyEl.innerHTML = `<tr><td colspan="6"><div class="up-empty">${m}</div></td></tr>`;
+            return;
+          }
+          bodyEl.innerHTML = list.map((x, i) => `<tr data-id="${escapeHtml(x.id)}">
+            <td class="up-c">${i + 1}</td>
+            <td class="up-name">${escapeHtml(x.name)}</td>
+            <td><span class="up-idtx">${escapeHtml(x.upi)}</span></td>
+            <td>${x.under ? `<span class="up-under">${escapeHtml(x.under)}</span>` : ''}</td>
+            <td class="up-note">${escapeHtml(x.note)}</td>
+            <td class="up-act"><button class="aero-btn row-copy-btn" type="button" title="Copy UPI ID">📋</button><button class="aero-btn row-edit-btn" type="button" title="Edit">✎</button><button class="aero-btn row-delete-btn" type="button" title="Delete">🗑️</button></td>
+          </tr>`).join('');
+        }
+        async function copyText(t) {
+          try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+          try { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px;top:0;'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; }
+        }
+        // ----- add / edit -----
+        const UPI_RE = /^[a-z0-9._\-]{2,}@[a-z0-9.\-]{2,}$/i;
+        function openForm(id) {
+          const x = id ? items.find(i => i.id === id) : null;
+          if (id && !x) return;
+          const opts = unders().map(u => `<option value="${escapeHtml(u)}"></option>`).join('');
+          const html = `
+            <div class="modal-error" id="upError"></div>
+            <div class="modal-field"><label>Name</label><div class="input-wrap"><input type="text" id="upName" maxlength="80" placeholder="e.g. Ramesh Traders" autocomplete="off" value="${x ? escapeHtml(x.name) : ''}"></div></div>
+            <div class="modal-field"><label>UPI ID</label><div class="input-wrap"><input type="text" id="upId" maxlength="80" placeholder="name@bank" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${x ? escapeHtml(x.upi) : ''}"></div></div>
+            <div class="modal-field"><label>Under</label><div class="input-wrap"><input type="text" id="upUnder" maxlength="40" list="upUnderList" placeholder="e.g. Customer, Supplier, Staff" autocomplete="off" value="${x ? escapeHtml(x.under) : (underSel ? escapeHtml(underSel) : '')}"></div><datalist id="upUnderList">${opts}</datalist></div>
+            <div class="modal-field"><label>Note</label><div class="input-wrap"><textarea id="upNote" rows="3" maxlength="300" placeholder="Optional" style="width:100%;resize:vertical;padding:8px 10px;border:1px solid #c3d1e8;border-radius:8px;font:inherit;box-sizing:border-box;">${x ? escapeHtml(x.note) : ''}</textarea></div></div>
+            <div class="modal-actions">
+              <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
+              <button class="aero-btn primary" id="modalSaveBtn" type="button">💾 ${x ? 'Update' : 'Save'}</button>
+            </div>`;
+          const overlay = openModal(win, x ? '✎ Edit UPI ID' : '➕ Add UPI ID', html, async (content) => {
+            const err = content.querySelector('#upError'), btn = content.querySelector('#modalSaveBtn');
+            const fail = (m, el) => { err.textContent = m; err.classList.add('show'); if (el) el.focus(); return false; };
+            err.classList.remove('show');
+            const nameEl = content.querySelector('#upName'), idEl = content.querySelector('#upId');
+            const name = nameEl.value.trim(), upi = idEl.value.trim().toLowerCase();
+            const under = content.querySelector('#upUnder').value.trim(), note = content.querySelector('#upNote').value.trim();
+            if (!name) return fail('⚠️ Enter the name.', nameEl);
+            if (!upi) return fail('⚠️ Enter the UPI ID.', idEl);
+            if (!UPI_RE.test(upi)) return fail('⚠️ UPI ID should look like name@bank (for example 9876543210@okbank).', idEl);
+            const dup = items.find(i => i.upi.toLowerCase() === upi && (!x || i.id !== x.id));
+            if (dup) return fail(`⚠️ This UPI ID is already saved for "${dup.name}".`, idEl);
+            if (busy) return fail('⏳ Please wait…');
+            busy = true; btn.disabled = true; btn.textContent = '⏳ Saving…';
+            try {
+              if (x) {
+                const { error } = await supabase.from('upi_ids').update({ name, upi_id: upi, under, note }).eq('id', x.id);
+                if (error) throw error;
+                Object.assign(x, { name, upi, under, note });
+                setMsg('✅ Updated.', 'ok');
+              } else {
+                const { data, error } = await supabase.from('upi_ids').insert({ name, upi_id: upi, under, note }).select().single();
+                if (error) throw error;
+                items.push(fromRow(data));
+                setMsg('✅ Saved.', 'ok');
+              }
+              saveCache(); render();
+              return true;
+            } catch (e) {
+              btn.disabled = false; btn.textContent = '💾 ' + (x ? 'Update' : 'Save');
+              return fail('❌ ' + dbHint(e));
+            } finally { busy = false; }
+          });
+          overlay.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); overlay.querySelector('#modalSaveBtn').click(); }
+          });
+        }
+        // ----- events -----
+        $('upAddBtn').addEventListener('click', () => openForm(null));
+        searchEl.addEventListener('input', () => { query = searchEl.value; clearBtn.hidden = !searchEl.value; render(); });
+        clearBtn.addEventListener('click', () => { searchEl.value = ''; query = ''; clearBtn.hidden = true; render(); searchEl.focus(); });
+        chipsEl.addEventListener('click', (e) => { const c = e.target.closest('.up-chip'); if (!c) return; underSel = c.dataset.u; render(); });
+        bodyEl.addEventListener('click', async (e) => {
+          const row = e.target.closest('tr[data-id]'); if (!row) return;
+          const x = items.find(i => i.id === row.dataset.id); if (!x) return;
+          if (e.target.closest('.row-copy-btn')) {
+            setMsg((await copyText(x.upi)) ? `📋 Copied ${x.upi}` : '⚠️ Could not copy — select the UPI ID and copy it manually.', 'ok');
+            return;
+          }
+          if (e.target.closest('.row-edit-btn')) { openForm(x.id); return; }
+          if (e.target.closest('.row-delete-btn')) {
+            const ok = await showConfirm({ title: '🗑️ Delete UPI ID', message: `Delete "${x.name}" (${x.upi})?`, parentWindow: win });
+            if (!ok) return;
+            try {
+              const { error } = await supabase.from('upi_ids').delete().eq('id', x.id);
+              if (error) throw error;
+              items = items.filter(i => i.id !== x.id); saveCache(); render(); setMsg('🗑️ Deleted.', 'ok');
+            } catch (err) { setMsg('❌ Failed to delete: ' + dbHint(err), 'err'); }
+          }
+        });
+        window.upOnOpen = async () => {
+          render();
+          const r = await fetchItems();
+          if (r.ok) setMsg(''); else setMsg('⚠️ ' + dbHint(r.error) + (items.length ? ' (showing the copy saved on this device)' : ''), 'err');
+          render();
+          if (!document.documentElement.classList.contains('mobile-app')) setTimeout(() => { searchEl.focus(); }, 60);
+        };
+        render();
+      }
+      upSetup();
       // ==================== PENDING ORDER WINDOW ====================
       // Sl.No · Product · Needed · Sent · Pending (= Needed − Sent). Saved in the Supabase table 'pending_orders'.
       function pdSetup() {
@@ -12930,6 +13152,7 @@
         { id: 'stockWindow', icon: '📋', name: 'Stock List', desc: 'Track stock levels' },
         { id: 'salesReturnWindow', icon: '↩️', name: 'Sales Return', desc: 'Record returned items' },
         { id: 'pendingWindow', icon: '📦', name: 'Pending Order', desc: 'Needed, sent & pending items' },
+        { id: 'upiWindow', icon: '💳', name: 'UPI IDs', desc: 'Names with their UPI IDs' },
         { id: 'contactWindow', icon: '📇', name: 'Contacts', desc: 'Call & WhatsApp your contacts' },
         { id: 'tripWindow', icon: '🗒️', name: 'Trip Sheet', desc: 'Daily route, sales & collection sheet' }
       ];
@@ -13115,10 +13338,11 @@
         const tbTrip = document.getElementById('taskbarTrip');
         const tbSalesReturn = document.getElementById('taskbarSalesReturn');
         const tbPending = document.getElementById('taskbarPending');
+        const tbUpi = document.getElementById('taskbarUpi');
         [
           ['calcWindow', tbCalc], ['numberWordWindow', tbNumberWord], ['priceWindow', tbPrice],
           ['loadWindow', tbLoad], ['cashWindow', tbCash], ['notepadWindow', tbNotepad],
-          ['vehicleWindow', tbVehicle], ['invoiceWindow', tbInvoice], ['stockWindow', tbStock], ['settingsWindow', tbSettings], ['rateWindow', tbRate], ['reminderWindow', tbReminder], ['contactWindow', tbContact], ['tripWindow', tbTrip], ['salesReturnWindow', tbSalesReturn], ['pendingWindow', tbPending]
+          ['vehicleWindow', tbVehicle], ['invoiceWindow', tbInvoice], ['stockWindow', tbStock], ['settingsWindow', tbSettings], ['rateWindow', tbRate], ['reminderWindow', tbReminder], ['contactWindow', tbContact], ['tripWindow', tbTrip], ['salesReturnWindow', tbSalesReturn], ['pendingWindow', tbPending], ['upiWindow', tbUpi]
         ].forEach(([id, tb]) => {
           const state = windowState[id];
           if (tb && tb.style.display !== 'none') {
@@ -13156,6 +13380,7 @@
         if (winId === 'tripWindow' && window.tpOnOpen) window.tpOnOpen();
         if (winId === 'salesReturnWindow' && window.srOnOpen) window.srOnOpen();
         if (winId === 'pendingWindow' && window.pdOnOpen) window.pdOnOpen();
+        if (winId === 'upiWindow' && window.upOnOpen) window.upOnOpen();
         if (winId === 'stockWindow' && window.kcstAccess) window.kcstAccess.refresh();
         if (winId === 'numberWordWindow') {
           initReceiptSuggest();
@@ -13171,7 +13396,7 @@
         ['cashWindow', '💵', 'Cash Collection'], ['vehicleWindow', '🚛', 'Vehicle Manager'], ['invoiceWindow', '🧾', 'Invoice'],
         ['stockWindow', '📋', 'Stock List'], ['salesReturnWindow', '↩️', 'Sales Return'], ['contactWindow', '📇', 'Contacts'],
         ['tripWindow', '🗒️', 'Trip Sheet'], ['numberWordWindow', '🧾', 'Receipt Voucher'], ['notepadWindow', '📝', 'Notepad'],
-        ['rateWindow', '🧮', 'Rate Calculator'], ['reminderWindow', '🔔', 'Reminders'], ['settingsWindow', '⚙️', 'Settings'], ['pendingWindow', '📦', 'Pending Order']
+        ['rateWindow', '🧮', 'Rate Calculator'], ['reminderWindow', '🔔', 'Reminders'], ['settingsWindow', '⚙️', 'Settings'], ['pendingWindow', '📦', 'Pending Order'], ['upiWindow', '💳', 'UPI IDs']
       ];
       (function () {
         const blocked = window.kcstBlocked;
@@ -13227,7 +13452,7 @@
         // ----- HISTORY: who added / updated / deleted what (shown to admins in Admin Panel → History) -----
         // Saved in the Supabase table 'audit_log' (see the SQL given with this feature). Logging never blocks or breaks the real action.
         let rawFrom = null;
-        const AUDIT_AREA = { stock_items: 'Stock List', products: 'Price List', vehicles: 'Vehicle Manager', invoices: 'Invoice', pending_orders: 'Pending Order', sales_returns: 'Sales Return', employees: 'Staff', notes: 'Notepad', cash_collections: 'Cash Collection', packing_records: 'Packing Calculator' };
+        const AUDIT_AREA = { stock_items: 'Stock List', products: 'Price List', vehicles: 'Vehicle Manager', invoices: 'Invoice', pending_orders: 'Pending Order', upi_ids: 'UPI IDs', sales_returns: 'Sales Return', employees: 'Staff', notes: 'Notepad', cash_collections: 'Cash Collection', packing_records: 'Packing Calculator' };
         const AUDIT_KEYS = { reminders: 'Reminders', trip_sheets: 'Trip Sheet', window_access: 'Access settings', login_users: 'User accounts' };
         const camel = (k) => k.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
         const short = (v) => { const t = typeof v === 'object' ? (Array.isArray(v) ? `${v.length} item${v.length === 1 ? '' : 's'}` : '') : String(v); return t.length > 60 ? t.slice(0, 57) + '…' : t; };
@@ -15617,7 +15842,7 @@ create policy "contacts_open_access" on public.contacts
 
       // ==================== INIT ====================
       // Hide all windows BEFORE anything loads — no auto-open
-      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow'].forEach(id => {
+      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow', 'upiWindow'].forEach(id => {
         const winEl = document.getElementById(id);
         if (winEl) {
           winEl.classList.add('minimized');      // .minimized already hides the window; no inline display:none so it can open at any time
@@ -15652,7 +15877,7 @@ create policy "contacts_open_access" on public.contacts
       calculateCash();
 
       // Keep all windows closed after loading — user must open them via Start Menu
-      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow'].forEach(id => {
+      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow', 'upiWindow'].forEach(id => {
         const winEl = document.getElementById(id);
         if (winEl) {
           winEl.classList.add('minimized');
