@@ -10835,15 +10835,23 @@
         }
         // ----- add / edit -----
         const UPI_RE = /^[a-z0-9._\-]{2,}@[a-z0-9.\-]{2,}$/i;
-        function openForm(id) {
+        async function openForm(id) {
           const x = id ? items.find(i => i.id === id) : null;
           if (id && !x) return;
-          const opts = unders().map(u => `<option value="${escapeHtml(u)}"></option>`).join('');
+          // "Under" is picked from the Cash Collection employees
+          if (!employeesList.length && !employeesLoading) { try { await loadEmployees(); } catch (e) {} }
+          const curUnder = x ? x.under : underSel;
+          const empNames = employeesList.map(e => e.name);
+          const extra = curUnder && !empNames.some(n => n.toLowerCase() === curUnder.toLowerCase()) ? [curUnder] : [];   // keeps an older value that is not an employee
+          const underOpts = '<option value="">— Select employee —</option>' +
+            employeesList.map(e => `<option value="${escapeHtml(e.name)}"${curUnder && e.name.toLowerCase() === curUnder.toLowerCase() ? ' selected' : ''}>${escapeHtml(e.name)}${e.section ? ' — ' + escapeHtml(e.section) : ''}</option>`).join('') +
+            extra.map(v => `<option value="${escapeHtml(v)}" selected>${escapeHtml(v)}</option>`).join('');
+          const underHint = employeesList.length ? '' : `<div style="font-size:0.7rem;color:#a02020;margin-top:3px;">⚠️ ${escapeHtml(employeesLoadError ? 'Could not load employees: ' + employeesLoadError : 'No employees found — add them in Cash Collection first.')}</div>`;
           const html = `
             <div class="modal-error" id="upError"></div>
             <div class="modal-field"><label>Name</label><div class="input-wrap"><input type="text" id="upName" maxlength="80" placeholder="e.g. Ramesh Traders" autocomplete="off" value="${x ? escapeHtml(x.name) : ''}"></div></div>
             <div class="modal-field"><label>UPI ID</label><div class="input-wrap"><input type="text" id="upId" maxlength="80" placeholder="name@bank" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${x ? escapeHtml(x.upi) : ''}"></div></div>
-            <div class="modal-field"><label>Under</label><div class="input-wrap"><input type="text" id="upUnder" maxlength="40" list="upUnderList" placeholder="e.g. Customer, Supplier, Staff" autocomplete="off" value="${x ? escapeHtml(x.under) : (underSel ? escapeHtml(underSel) : '')}"></div><datalist id="upUnderList">${opts}</datalist></div>
+            <div class="modal-field"><label>Under</label><div class="input-wrap"><select id="upUnder" style="width:100%;">${underOpts}</select></div>${underHint}</div>
             <div class="modal-field"><label>Note</label><div class="input-wrap"><textarea id="upNote" rows="3" maxlength="300" placeholder="Optional" style="width:100%;resize:vertical;padding:8px 10px;border:1px solid #c3d1e8;border-radius:8px;font:inherit;box-sizing:border-box;">${x ? escapeHtml(x.note) : ''}</textarea></div></div>
             <div class="modal-actions">
               <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
@@ -10910,6 +10918,7 @@
           }
         });
         window.upOnOpen = async () => {
+          if (!employeesList.length && !employeesLoading) loadEmployees();   // have the employee list ready for the Under box
           render();
           const r = await fetchItems();
           if (r.ok) setMsg(''); else setMsg('⚠️ ' + dbHint(r.error) + (items.length ? ' (showing the copy saved on this device)' : ''), 'err');
