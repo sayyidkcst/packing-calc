@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>window.kcstBlocked=new Set();window.kcstPerm={add:true,edit:true,del:true,stock:false,stockWin:false};document.documentElement.classList.add('perm-no-stock','perm-no-stockwin');try{if(sessionStorage.getItem("kcst_auth_token")||localStorage.getItem("kcst_auth_token"))document.documentElement.classList.add("authed");}catch(e){}try{var _t=localStorage.getItem("ui_theme_cache");if(_t==="win7"||_t==="win98"||_t==="xp")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+  <script>window.kcstBlocked=new Set();window.kcstPerm={add:true,edit:true,del:true,stock:false,stockWin:false};document.documentElement.classList.add('perm-no-stock','perm-no-stockwin');try{if(sessionStorage.getItem("kcst_auth_token")||localStorage.getItem("kcst_auth_token"))document.documentElement.classList.add("authed");}catch(e){}try{var _t=localStorage.getItem("ui_theme_cache");if(_t==="win7"||_t==="win98"||_t==="xp"||_t==="grid")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a3a9c">
@@ -4614,6 +4614,30 @@
     .theme-prev.p-win98 .tp-task::before { width: 24px; margin: 1px 2px; height: 7px; border-radius: 0; background: #c0c0c0; box-shadow: inset -1px -1px #000, inset 1px 1px #fff; }
   
 
+
+    /* ==================== GRID START MENU THEME (looks like Windows XP, Start menu shows app tiles in a grid) ==================== */
+    .theme-prev.p-grid .tp-win { left: 8%; top: 4px; width: 46%; height: 36px; border: 1px solid #0b1424; border-radius: 5px; background-color: #1e2a44; background-image: radial-gradient(circle, #7fb2ff 2px, transparent 2.6px); background-size: 10px 10px; background-position: 4px 4px; }
+    .theme-prev.p-grid .tp-win::before { display: none; }
+    html[data-theme="grid"] .start-menu { width: 460px; max-width: 98vw; bottom: calc(var(--taskbar-height) + 8px); left: 8px; background: linear-gradient(180deg, #25375c 0%, #18253f 100%); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18); max-height: calc(100vh - var(--taskbar-height) - 28px); }
+    html[data-theme="grid"] .xp-header { background: transparent; box-shadow: none; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    html[data-theme="grid"] .xp-header::after { display: none; }
+    html[data-theme="grid"] .xp-body { display: block; flex: 1; min-height: 0; overflow-y: auto; background: transparent; scrollbar-width: thin; }
+    html[data-theme="grid"] .xp-left-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: transparent; border-right: 0; padding: 14px 14px 6px; overflow: visible; }
+    html[data-theme="grid"] .xp-left-separator { grid-column: 1 / -1; height: 1px; margin: 2px 0; border: 0; background: rgba(255, 255, 255, 0.14); }
+    html[data-theme="grid"] .xp-app-item { flex-direction: column; justify-content: flex-start; text-align: center; gap: 6px; padding: 14px 6px 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; font-size: 0.76rem; }
+    html[data-theme="grid"] .xp-app-item:hover { background: linear-gradient(180deg, #3d7be0 0%, #2455b8 100%); border-color: rgba(255, 255, 255, 0.4); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35); transform: translateY(-2px); }
+    html[data-theme="grid"] .xp-app-icon { width: 46px; height: 46px; font-size: 1.9rem; border-radius: 12px; background: rgba(255, 255, 255, 0.12); }
+    html[data-theme="grid"] .xp-app-text { flex: none; width: 100%; }
+    html[data-theme="grid"] .xp-app-name { white-space: normal; line-height: 1.15; font-weight: 700; text-align: center; }
+    html[data-theme="grid"] .xp-app-desc { display: none; }
+    html[data-theme="grid"] .xp-right-panel { width: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 14px 14px; background: rgba(0, 0, 0, 0.18); border-top: 1px solid rgba(255, 255, 255, 0.1); overflow: visible; }
+    html[data-theme="grid"] .xp-right-panel > div:first-child { grid-column: 1 / -1; color: #9fbdf0 !important; padding: 0 2px 2px !important; }
+    html[data-theme="grid"] .xp-right-item { flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding: 10px 4px; font-size: 0.68rem; color: #fff; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; }
+    html[data-theme="grid"] .xp-right-item:hover { background: linear-gradient(180deg, #3d7be0 0%, #2455b8 100%); border-color: rgba(255, 255, 255, 0.4); }
+    html[data-theme="grid"] .xp-right-item .xp-right-icon { width: auto; height: auto; font-size: 1.35rem; }
+    html[data-theme="grid"] .xp-footer { background: rgba(0, 0, 0, 0.25); border-top: 1px solid rgba(255, 255, 255, 0.12); box-shadow: none; }
+    @media (max-width: 520px) { html[data-theme="grid"] .xp-left-panel { grid-template-columns: repeat(2, 1fr); } html[data-theme="grid"] .xp-right-panel { grid-template-columns: repeat(3, 1fr); } }
+
     /* ==================== UPI ID WINDOW ==================== */
     #upiWindow { width: 780px; height: min(620px, calc(100vh - var(--taskbar-height) - 20px)); }
     #upiWindow .up-content { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: linear-gradient(180deg, #f5f8fd 0%, #edf2fa 100%); padding: 14px 16px; }
@@ -5625,6 +5649,7 @@
           <button class="theme-card" type="button" data-theme="xp"><div class="theme-prev p-xp"><div class="tp-win"></div><div class="tp-task"></div></div>Windows XP</button>
           <button class="theme-card" type="button" data-theme="win7"><div class="theme-prev p-win7"><div class="tp-win"></div><div class="tp-task"></div></div>Windows 7</button>
           <button class="theme-card" type="button" data-theme="win98"><div class="theme-prev p-win98"><div class="tp-win"></div><div class="tp-task"></div></div>Windows 98</button>
+          <button class="theme-card" type="button" data-theme="grid"><div class="theme-prev p-grid"><div class="tp-win"></div><div class="tp-task"></div></div>Grid Start Menu</button>
         </div>
         <div style="margin-top:8px;font-size:0.68rem;font-weight:700;color:#0a2862;" id="themeStatus">Click a theme to apply it — it is saved automatically.</div>
       </div>
@@ -10834,24 +10859,24 @@
           try { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px;top:0;'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; }
         }
         // ----- add / edit -----
-        const UPI_RE = /^[a-z0-9._\-]{2,}@[a-z0-9.\-]{2,}$/i;
         async function openForm(id) {
           const x = id ? items.find(i => i.id === id) : null;
           if (id && !x) return;
-          // "Under" is picked from the Cash Collection employees
-          if (!employeesList.length && !employeesLoading) { try { await loadEmployees(); } catch (e) {} }
+          // "Under" is picked from the Cash Collection employees (the list may still be loading when this opens, so it fills in afterwards)
           const curUnder = x ? x.under : underSel;
-          const empNames = employeesList.map(e => e.name);
-          const extra = curUnder && !empNames.some(n => n.toLowerCase() === curUnder.toLowerCase()) ? [curUnder] : [];   // keeps an older value that is not an employee
-          const underOpts = '<option value="">— Select employee —</option>' +
-            employeesList.map(e => `<option value="${escapeHtml(e.name)}"${curUnder && e.name.toLowerCase() === curUnder.toLowerCase() ? ' selected' : ''}>${escapeHtml(e.name)}${e.section ? ' — ' + escapeHtml(e.section) : ''}</option>`).join('') +
-            extra.map(v => `<option value="${escapeHtml(v)}" selected>${escapeHtml(v)}</option>`).join('');
-          const underHint = employeesList.length ? '' : `<div style="font-size:0.7rem;color:#a02020;margin-top:3px;">⚠️ ${escapeHtml(employeesLoadError ? 'Could not load employees: ' + employeesLoadError : 'No employees found — add them in Cash Collection first.')}</div>`;
+          const underOptsHtml = (cur) => {
+            const extra = cur && !employeesList.some(e => e.name.toLowerCase() === cur.toLowerCase()) ? [cur] : [];   // keeps an older value that is not an employee
+            return '<option value="">— Select employee —</option>' +
+              employeesList.map(e => `<option value="${escapeHtml(e.name)}"${cur && e.name.toLowerCase() === cur.toLowerCase() ? ' selected' : ''}>${escapeHtml(e.name)}${e.section ? ' — ' + escapeHtml(e.section) : ''}</option>`).join('') +
+              extra.map(v => `<option value="${escapeHtml(v)}" selected>${escapeHtml(v)}</option>`).join('');
+          };
+          const hintText = () => employeesList.length ? '' : employeesLoading ? '⏳ Loading employees…' : ('⚠️ ' + (employeesLoadError ? 'Could not load employees: ' + employeesLoadError + ' — tap the box to retry' : 'No employees found — add them in Cash Collection first.'));
+          const underHint = '';
           const html = `
             <div class="modal-error" id="upError"></div>
             <div class="modal-field"><label>Name</label><div class="input-wrap"><input type="text" id="upName" maxlength="80" placeholder="e.g. Ramesh Traders" autocomplete="off" value="${x ? escapeHtml(x.name) : ''}"></div></div>
-            <div class="modal-field"><label>UPI ID</label><div class="input-wrap"><input type="text" id="upId" maxlength="80" placeholder="name@bank" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${x ? escapeHtml(x.upi) : ''}"></div></div>
-            <div class="modal-field"><label>Under</label><div class="input-wrap"><select id="upUnder" style="width:100%;">${underOpts}</select></div>${underHint}</div>
+            <div class="modal-field"><label>UPI ID</label><div class="input-wrap"><input type="text" id="upId" maxlength="80" placeholder="UPI ID / number" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${x ? escapeHtml(x.upi) : ''}"></div></div>
+            <div class="modal-field"><label>Under</label><div class="input-wrap"><select id="upUnder" style="width:100%;">${underOptsHtml(curUnder)}</select></div><div id="upUnderHint" style="font-size:0.7rem;color:#a02020;margin-top:3px;">${hintText()}</div></div>
             <div class="modal-field"><label>Note</label><div class="input-wrap"><textarea id="upNote" rows="3" maxlength="300" placeholder="Optional" style="width:100%;resize:vertical;padding:8px 10px;border:1px solid #c3d1e8;border-radius:8px;font:inherit;box-sizing:border-box;">${x ? escapeHtml(x.note) : ''}</textarea></div></div>
             <div class="modal-actions">
               <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
@@ -10862,12 +10887,11 @@
             const fail = (m, el) => { err.textContent = m; err.classList.add('show'); if (el) el.focus(); return false; };
             err.classList.remove('show');
             const nameEl = content.querySelector('#upName'), idEl = content.querySelector('#upId');
-            const name = nameEl.value.trim(), upi = idEl.value.trim().toLowerCase();
+            const name = nameEl.value.trim(), upi = idEl.value.trim();   // saved exactly as typed (no format check, @bank not needed)
             const under = content.querySelector('#upUnder').value.trim(), note = content.querySelector('#upNote').value.trim();
             if (!name) return fail('⚠️ Enter the name.', nameEl);
             if (!upi) return fail('⚠️ Enter the UPI ID.', idEl);
-            if (!UPI_RE.test(upi)) return fail('⚠️ UPI ID should look like name@bank (for example 9876543210@okbank).', idEl);
-            const dup = items.find(i => i.upi.toLowerCase() === upi && (!x || i.id !== x.id));
+            const dup = items.find(i => i.upi.toLowerCase() === upi.toLowerCase() && (!x || i.id !== x.id));
             if (dup) return fail(`⚠️ This UPI ID is already saved for "${dup.name}".`, idEl);
             if (busy) return fail('⏳ Please wait…');
             busy = true; btn.disabled = true; btn.textContent = '⏳ Saving…';
@@ -10890,6 +10914,19 @@
               return fail('❌ ' + dbHint(e));
             } finally { busy = false; }
           });
+          const underSelEl = overlay.querySelector('#upUnder'), underHintEl = overlay.querySelector('#upUnderHint');
+          const fillUnder = () => {
+            if (!underSelEl || !underSelEl.isConnected) return;
+            underSelEl.innerHTML = underOptsHtml(underSelEl.value || curUnder);
+            underHintEl.textContent = hintText();
+          };
+          const ensureEmployees = async () => {
+            for (let i = 0; i < 70 && employeesLoading; i++) await new Promise(r => setTimeout(r, 250));   // wait for a load that is already running
+            if (!employeesList.length) { try { await loadEmployees(); } catch (e) {} }
+            fillUnder();
+          };
+          if (!employeesList.length) { fillUnder(); ensureEmployees(); }
+          underSelEl.addEventListener('mousedown', () => { if (!employeesList.length && !employeesLoading) { fillUnder(); ensureEmployees(); } });   // retry after a failed load
           overlay.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); overlay.querySelector('#modalSaveBtn').click(); }
           });
@@ -14096,7 +14133,7 @@
       // ==================== DESKTOP THEME (Windows XP / 7 / 98) — saved in database ====================
       const THEME_KEY = 'ui_theme';
       const THEME_CACHE_KEY = 'ui_theme_cache';
-      const THEME_NAMES = { xp: 'Windows XP', win7: 'Windows 7', win98: 'Windows 98' };
+      const THEME_NAMES = { xp: 'Windows XP', win7: 'Windows 7', win98: 'Windows 98', grid: 'Grid Start Menu' };
       function applyTheme(t) {
         if (!THEME_NAMES[t]) t = 'xp';
         document.documentElement.setAttribute('data-theme', t);
