@@ -4679,6 +4679,51 @@
     #upiWindow .up-act .aero-btn { border-radius: 8px; min-height: 28px; padding: 0 9px; }
     #upiWindow .up-empty { text-align: center; padding: 34px 10px; color: #6d7f9f; font-weight: 700; }
 
+    /* ==================== SALE PRICE WINDOW ==================== */
+    #salePriceWindow { width: 780px; height: min(620px, calc(100vh - var(--taskbar-height) - 20px)); }
+    #salePriceWindow .up-content { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: linear-gradient(180deg, #f5f8fd 0%, #edf2fa 100%); padding: 14px 16px; }
+    #salePriceWindow .up-hero { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #c2570c 0%, #e0791a 55%, #f6a54a 100%); box-shadow: 0 6px 16px rgba(194, 87, 12, 0.28); }
+    #salePriceWindow .up-hero-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+    #salePriceWindow .up-hero-t { font-size: 1.05rem; font-weight: 800; }
+    #salePriceWindow .up-hero-s { font-size: 0.74rem; opacity: 0.88; margin-top: 1px; }
+    #salePriceWindow .up-hero-kpi { margin-left: auto; text-align: center; background: rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 5px 16px; }
+    #salePriceWindow .up-hero-kpi b { display: block; font-size: 1.2rem; line-height: 1.1; }
+    #salePriceWindow .up-hero-kpi span { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; }
+    #salePriceWindow .up-tools { flex: none; display: flex; gap: 8px; margin-bottom: 10px; }
+    #salePriceWindow .up-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #c3d1e8; border-radius: 10px; padding: 0 10px; box-shadow: inset 0 1px 2px rgba(10, 40, 98, 0.06); }
+    #salePriceWindow .up-search input { flex: 1; min-width: 0; border: 0; background: transparent; height: 36px; font-weight: 600; outline: none; }
+    #salePriceWindow .up-search-clear { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: #dbe3f1; color: #4a5f80; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    #salePriceWindow .up-search-clear[hidden] { display: none; }
+    #salePriceWindow .up-search-clear:hover { background: #c3d1e8; color: #12408f; }
+    #salePriceWindow .up-tools .aero-btn { height: 38px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
+    #salePriceWindow .up-tools .aero-btn.primary { color: #fff; background: linear-gradient(180deg, #f08a24 0%, #c2570c 100%); border: 1px solid #8f3f06; box-shadow: 0 2px 6px rgba(194, 87, 12, 0.35); }
+    #salePriceWindow .up-chips { flex: none; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    #salePriceWindow .up-chips:empty { display: none; }
+    #salePriceWindow .up-chip { border: 1px solid #c9d7ee; background: #fff; color: #27457f; border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; box-shadow: 0 1px 2px rgba(10, 40, 98, 0.06); }
+    #salePriceWindow .up-chip.active { color: #fff; background: linear-gradient(180deg, #f08a24 0%, #c2570c 100%); border-color: #8f3f06; }
+    #salePriceWindow .up-msg { flex: none; font-size: 0.78rem; font-weight: 700; margin-bottom: 8px; }
+    #salePriceWindow .up-msg:empty { display: none; }
+    #salePriceWindow .up-msg.ok { color: #1e6b3a; }
+    #salePriceWindow .up-msg.err { color: #a02020; }
+    #salePriceWindow .up-tablewrap { flex: 1; min-height: 0; overflow: auto; background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.06); }
+    #salePriceWindow .up-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; }
+    #salePriceWindow .up-table th { position: sticky; top: 0; z-index: 2; background: #f0f5fd; color: #5b6f94; font-size: 0.64rem; letter-spacing: 0.07em; text-transform: uppercase; border-bottom: 1px solid #d5e0f2; padding: 10px 8px; text-align: left; }
+    #salePriceWindow .up-table td { padding: 9px 8px; border-bottom: 1px solid #edf2fa; vertical-align: middle; }
+    #salePriceWindow .up-table tbody tr:nth-child(even) { background: #fafcff; }
+    #salePriceWindow .up-table tbody tr:hover { background: #f1f6ff; }
+    #salePriceWindow .up-c { text-align: center; color: #6d7f9f; }
+    #salePriceWindow .up-name { font-weight: 800; color: #0a2862; overflow-wrap: anywhere; }
+    #salePriceWindow .up-idtx { font-family: Consolas, 'Courier New', monospace; font-weight: 700; color: #0f5f46; overflow-wrap: anywhere; }
+    #salePriceWindow .up-under { display: inline-block; background: #e7f0ff; color: #15419c; border: 1px solid #b3cdf5; border-radius: 10px; padding: 1px 9px; font-size: 0.72rem; font-weight: 700; }
+    #salePriceWindow .up-note { color: #5b6f94; font-size: 0.8rem; overflow-wrap: anywhere; }
+    #salePriceWindow .up-act { white-space: nowrap; text-align: right; }
+    #salePriceWindow .up-act .aero-btn { border-radius: 8px; min-height: 28px; padding: 0 9px; }
+    #salePriceWindow .up-empty { text-align: center; padding: 34px 10px; color: #6d7f9f; font-weight: 700; }
+
+    #salePriceWindow { width: 700px; }
+    #salePriceWindow .sp-num { text-align: right; font-weight: 800; color: #8f3f06; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #salePriceWindow .up-table th.sp-num { color: #5b6f94; font-weight: 700; }
+
     /* ==================== TASKBAR POSITION (Top / Left / Bottom) — set in Settings ==================== */
     :root { --bar-w: 64px; --taskbar-width: 0px; }
     html[data-tbpos="left"] { --taskbar-height: 0px; --taskbar-width: var(--bar-w); }
@@ -5855,6 +5900,35 @@
     </div>
   </div>
 
+  <div class="window window-saleprice" id="salePriceWindow">
+    <div class="title-bar" id="spTitleBar">
+      <div class="title-text"><span>🏷️</span> Sale Price</div>
+      <div class="caption-buttons">
+        <div class="caption-btn minimize" data-minimize="salePriceWindow" title="Minimize">_</div>
+        <div class="caption-btn maximize" data-maximize="salePriceWindow" title="Maximize">□</div>
+        <div class="caption-btn close" data-close="salePriceWindow" title="Close (remove from taskbar)">✕</div>
+      </div>
+    </div>
+    <div class="window-content up-content">
+      <div class="up-hero">
+        <div class="up-hero-ic">🏷️</div>
+        <div class="up-hero-tx"><div class="up-hero-t">Sale Price</div><div class="up-hero-s">Item-wise starting price and until price</div></div>
+        <div class="up-hero-kpi"><b id="spKpi">0</b><span>Items</span></div>
+      </div>
+      <div class="up-tools">
+        <div class="up-search"><input type="text" id="spSearch" placeholder="🔍 Search item name…" autocomplete="off" spellcheck="false"><button type="button" id="spSearchClear" class="up-search-clear" aria-label="Clear search" title="Clear" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+        <button class="aero-btn primary" id="spAddBtn" type="button"><span>➕</span> Add</button>
+      </div>
+      <div class="up-msg" id="spMsg"></div>
+      <div class="up-tablewrap">
+        <table class="up-table">
+          <thead><tr><th style="width:56px;text-align:center;">Sl.No</th><th>Item Name</th><th class="sp-num" style="width:22%;">Starting Price</th><th class="sp-num" style="width:22%;">Until Price</th><th style="width:84px;"></th></tr></thead>
+          <tbody id="spBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="window window-trip" id="tripWindow">
     <div class="title-bar" id="tripTitleBar">
       <div class="title-text"><span>🗒️</span> Trip Sheet</div>
@@ -6071,6 +6145,10 @@
     <div class="taskbar-item" id="taskbarPending" data-restore="pendingWindow" style="display:none;">
       <span class="tb-icon">📦</span>
       <span class="tb-label">Pending Order</span>
+    </div>
+    <div class="taskbar-item" id="taskbarSalePrice" data-restore="salePriceWindow" style="display:none;">
+      <span class="tb-icon">🏷️</span>
+      <span class="tb-label">Sale Price</span>
     </div>
     <div class="taskbar-item" id="taskbarUpi" data-restore="upiWindow" style="display:none;">
       <span class="tb-icon">💳</span>
@@ -7762,6 +7840,8 @@
       makeDraggable(pendingWindow, document.getElementById('pdTitleBar'));
       const upiWindow = document.getElementById('upiWindow');
       makeDraggable(upiWindow, document.getElementById('upiTitleBar'));
+      const salePriceWindow = document.getElementById('salePriceWindow');
+      makeDraggable(salePriceWindow, document.getElementById('spTitleBar'));
       makeDraggable(priceWindow, priceTitleBar);
       makeDraggable(loadWindow, loadTitleBar);
       makeDraggable(cashWindow, cashTitleBar);
@@ -7771,7 +7851,7 @@
       makeDraggable(settingsWindow, settingsTitleBar);
       makeDraggable(stockWindow, stockTitleBar);
 
-      [calcWindow, numberWordWindow, priceWindow, loadWindow, cashWindow, notepadWindow, vehicleWindow, invoiceWindow, stockWindow, settingsWindow, rateWindow, reminderWindow, contactWindow, tripWindow, salesReturnWindow, pendingWindow, upiWindow].forEach(addResizeHandles);
+      [calcWindow, numberWordWindow, priceWindow, loadWindow, cashWindow, notepadWindow, vehicleWindow, invoiceWindow, stockWindow, settingsWindow, rateWindow, reminderWindow, contactWindow, tripWindow, salesReturnWindow, pendingWindow, upiWindow, salePriceWindow].forEach(addResizeHandles);
 
       calcWindow.addEventListener('mousedown', () => bringToFront(calcWindow));
       numberWordWindow.addEventListener('mousedown', () => bringToFront(numberWordWindow));
@@ -7782,6 +7862,7 @@
       salesReturnWindow.addEventListener('mousedown', () => bringToFront(salesReturnWindow));
       pendingWindow.addEventListener('mousedown', () => bringToFront(pendingWindow));
       upiWindow.addEventListener('mousedown', () => bringToFront(upiWindow));
+      salePriceWindow.addEventListener('mousedown', () => bringToFront(salePriceWindow));
       priceWindow.addEventListener('mousedown', () => bringToFront(priceWindow));
       loadWindow.addEventListener('mousedown', () => bringToFront(loadWindow));
       cashWindow.addEventListener('mousedown', () => bringToFront(cashWindow));
@@ -7816,6 +7897,7 @@
         salesReturnWindow: { minimized: false, maximized: false, origRect: null },
         pendingWindow: { minimized: false, maximized: false, origRect: null },
         upiWindow: { minimized: false, maximized: false, origRect: null },
+        salePriceWindow: { minimized: false, maximized: false, origRect: null },
         priceWindow: { minimized: false, maximized: false, origRect: null },
         loadWindow: { minimized: false, maximized: false, origRect: null },
         cashWindow: { minimized: false, maximized: false, origRect: null },
@@ -10191,7 +10273,12 @@
         const ctx = { input, onPick, getSource, hi: -1, matches: [] };
         const filter = () => {
           const q = input.value.trim().toLowerCase();
-          return getSource().filter(p => !q || (opts.match ? opts.match(p) : (p.name.toLowerCase() + ' ' + (p.customer || '').toLowerCase())).includes(q));
+          const words = opts.words ? q.split(/\s+/).filter(Boolean) : null;   // opts.words: every typed word must be found (any order)
+          return getSource().filter(p => {
+            if (!q) return true;
+            const hay = opts.match ? opts.match(p) : (p.name.toLowerCase() + ' ' + (p.customer || '').toLowerCase());
+            return words ? words.every(w => hay.includes(w)) : hay.includes(q);
+          });
         };
         const render = (matches) => {
           stockSuggestCtx = ctx;
@@ -10213,7 +10300,7 @@
           repositionStockSuggest();
         };
         const open = () => {
-          if (!input.value.trim()) { hideStockSuggest(); return; }   // empty box -> no list
+          if (!input.value.trim() && !opts.showAll) { hideStockSuggest(); return; }   // empty box -> no list (unless opts.showAll)
           render(filter());
         };
         const paint = () => {
@@ -10965,6 +11052,147 @@
         render();
       }
       upSetup();
+      // ==================== SALE PRICE WINDOW ====================
+      // Item Name · Starting Price · Until Price. Saved in the Supabase table 'sale_prices' (id, item_name, start_price, until_price, created_at).
+      function spSetup() {
+        const win = document.getElementById('salePriceWindow');
+        const $ = (id) => document.getElementById(id);
+        const bodyEl = $('spBody'), msgEl = $('spMsg'), searchEl = $('spSearch'), clearBtn = $('spSearchClear'), kpiEl = $('spKpi');
+        const CACHE = 'sale_prices_cache';
+        let items = [], query = '', busy = false;
+        try { items = JSON.parse(localStorage.getItem(CACHE) || '[]'); } catch (e) { items = []; }
+        const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify(items)); } catch (e) {} };
+        const setMsg = (text, kind) => { msgEl.textContent = text || ''; msgEl.className = 'up-msg' + (kind ? ' ' + kind : ''); };
+        const fmt = (n) => (n === null || n === undefined || n === '' || isNaN(Number(n))) ? '—' : '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        const fromRow = (r) => ({ id: String(r.id), item: r.item_name || '', start: Number(r.start_price) || 0, until: (r.until_price === null || r.until_price === undefined) ? null : Number(r.until_price) });
+        const dbHint = (err) => {
+          const m = (err && (err.message || err.details)) || 'Unknown error';
+          return (err && (err.code === '42P01' || err.code === 'PGRST205' || (/sale_prices/i.test(m) && /not|exist|find/i.test(m))))
+            ? 'Table "sale_prices" is missing — create it in Supabase first (SQL editor).' : m;
+        };
+        async function fetchItems() {
+          try {
+            const res = await withTimeout(supabase.from('sale_prices').select('*').order('created_at', { ascending: true }), 6000);
+            if (!res || res.error) throw (res && res.error) || new Error('Timed out');
+            items = (res.data || []).map(fromRow); saveCache();
+            return { ok: true };
+          } catch (err) { return { ok: false, error: err }; }
+        }
+        const shown = () => { const q = query.trim().toLowerCase(); return items.filter(x => !q || x.item.toLowerCase().includes(q)); };
+        function render() {
+          kpiEl.textContent = items.length;
+          const list = shown();
+          if (!list.length) {
+            bodyEl.innerHTML = `<tr><td colspan="5"><div class="up-empty">${items.length ? '🔍 Nothing matches' : '🏷️ No prices yet — tap ➕ Add'}</div></td></tr>`;
+            return;
+          }
+          bodyEl.innerHTML = list.map((x, i) => `<tr data-id="${escapeHtml(x.id)}">
+            <td class="up-c">${i + 1}</td>
+            <td class="up-name">${escapeHtml(x.item)}</td>
+            <td class="sp-num">${fmt(x.start)}</td>
+            <td class="sp-num">${fmt(x.until)}</td>
+            <td class="up-act"><button class="aero-btn row-edit-btn" type="button" title="Edit">✎</button><button class="aero-btn row-delete-btn" type="button" title="Delete">🗑️</button></td>
+          </tr>`).join('');
+        }
+        // ----- add / edit -----
+        function openForm(id) {
+          const x = id ? items.find(i => i.id === id) : null;
+          if (id && !x) return;
+          const html = `
+            <div class="modal-error" id="spError"></div>
+            <div class="modal-field"><label>Item Name</label><div class="input-wrap"><input type="text" id="spItem" maxlength="120" placeholder="🔍 Search or select item…" autocomplete="off" value="${x ? escapeHtml(x.item) : ''}"></div></div>
+            <div style="display:flex;gap:10px;">
+              <div class="modal-field" style="flex:1;"><label>Starting Price</label><div class="input-wrap"><input type="number" id="spStart" inputmode="decimal" min="0" step="any" placeholder="0" value="${x ? x.start : ''}"></div></div>
+              <div class="modal-field" style="flex:1;"><label>Until Price</label><div class="input-wrap"><input type="number" id="spUntil" inputmode="decimal" min="0" step="any" placeholder="0" value="${x && x.until !== null ? x.until : ''}"></div></div>
+            </div>
+            <div class="modal-actions">
+              <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
+              <button class="aero-btn primary" id="modalSaveBtn" type="button">💾 ${x ? 'Update' : 'Save'}</button>
+            </div>`;
+          const overlay = openModal(win, x ? '✎ Edit Sale Price' : '➕ Add Sale Price', html, async (content) => {
+            const err = content.querySelector('#spError'), btn = content.querySelector('#modalSaveBtn');
+            const fail = (m, el) => { err.textContent = m; err.classList.add('show'); if (el) el.focus(); return false; };
+            err.classList.remove('show');
+            const itemEl = content.querySelector('#spItem'), startEl = content.querySelector('#spStart'), untilEl = content.querySelector('#spUntil');
+            const item = itemEl.value.trim();
+            const startRaw = startEl.value.trim(), untilRaw = untilEl.value.trim();
+            if (!item) return fail('⚠️ Enter the item name.', itemEl);
+            if (startRaw === '' || isNaN(Number(startRaw)) || Number(startRaw) < 0) return fail('⚠️ Enter the starting price.', startEl);
+            const start = Number(startRaw);
+            let until = null;
+            if (untilRaw !== '') {
+              until = Number(untilRaw);
+              if (isNaN(until) || until < 0) return fail('⚠️ Until price must be a number.', untilEl);
+              if (until < start) return fail('⚠️ Until price cannot be less than the starting price.', untilEl);
+            }
+            const dup = items.find(i => i.item.toLowerCase() === item.toLowerCase() && (!x || i.id !== x.id));
+            if (dup) return fail('⚠️ This item is already in the list — edit that row instead.', itemEl);
+            if (busy) return fail('⏳ Please wait…');
+            busy = true; btn.disabled = true; btn.textContent = '⏳ Saving…';
+            try {
+              if (x) {
+                const { error } = await supabase.from('sale_prices').update({ item_name: item, start_price: start, until_price: until }).eq('id', x.id);
+                if (error) throw error;
+                Object.assign(x, { item, start, until });
+                setMsg('✅ Updated.', 'ok');
+              } else {
+                const { data, error } = await supabase.from('sale_prices').insert({ item_name: item, start_price: start, until_price: until }).select().single();
+                if (error) throw error;
+                items.push(fromRow(data));
+                setMsg('✅ Saved.', 'ok');
+              }
+              saveCache(); render();
+              return true;
+            } catch (e) {
+              btn.disabled = false; btn.textContent = '💾 ' + (x ? 'Update' : 'Save');
+              return fail('❌ ' + dbHint(e));
+            } finally { busy = false; }
+          });
+          // searchable list of the Stock List items (type any words to filter, pick with click / Enter); other names can still be typed
+          const itemInp = overlay.querySelector('#spItem'), startInp = overlay.querySelector('#spStart');
+          const itemLabel = (it) => (it.name.toUpperCase() + (it.size ? ' ' + it.size + ' ' + String(it.sizeUnit || '').toUpperCase() : '')).trim();
+          attachStockSuggest(itemInp, (it, focusNext) => {
+            itemInp.value = itemLabel(it);
+            if (focusNext) setTimeout(() => { startInp.focus(); startInp.select(); }, 30);
+          }, { source: () => stockItems, words: true, showAll: true, match: (p) => (p.name + ' ' + (p.size || '') + ' ' + (p.sizeUnit || '')).toLowerCase(), noneText: 'Stock list is empty — you can still type the item name', notFoundText: 'No stock item matches — keep typing to use your own name' });
+          setTimeout(() => { itemInp.focus(); }, 60);
+          overlay.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+            e.preventDefault();
+            const order = ['spItem', 'spStart', 'spUntil'], i = order.indexOf(e.target.id);
+            if (i >= 0 && i < order.length - 1) { const n = overlay.querySelector('#' + order[i + 1]); n.focus(); n.select(); }
+            else overlay.querySelector('#modalSaveBtn').click();
+          });
+        }
+        // ----- events -----
+        $('spAddBtn').addEventListener('click', () => openForm(null));
+        searchEl.addEventListener('input', () => { query = searchEl.value; clearBtn.hidden = !searchEl.value; render(); });
+        clearBtn.addEventListener('click', () => { searchEl.value = ''; query = ''; clearBtn.hidden = true; render(); searchEl.focus(); });
+        bodyEl.addEventListener('click', async (e) => {
+          const row = e.target.closest('tr[data-id]'); if (!row) return;
+          const x = items.find(i => i.id === row.dataset.id); if (!x) return;
+          if (e.target.closest('.row-edit-btn')) { openForm(x.id); return; }
+          if (e.target.closest('.row-delete-btn')) {
+            const ok = await showConfirm({ title: '🗑️ Delete Sale Price', message: `Delete "${x.item}" (${fmt(x.start)} – ${fmt(x.until)})?`, parentWindow: win });
+            if (!ok) return;
+            try {
+              const { error } = await supabase.from('sale_prices').delete().eq('id', x.id);
+              if (error) throw error;
+              items = items.filter(i => i.id !== x.id); saveCache(); render(); setMsg('🗑️ Deleted.', 'ok');
+            } catch (err) { setMsg('❌ Failed to delete: ' + dbHint(err), 'err'); }
+          }
+        });
+        window.spOnOpen = async () => {
+          if (!stockItems.length && typeof loadStock === 'function') { try { loadStock(); } catch (e) {} }   // have the stock list ready for the item box
+          render();
+          const r = await fetchItems();
+          if (r.ok) setMsg(''); else setMsg('⚠️ ' + dbHint(r.error) + (items.length ? ' (showing the copy saved on this device)' : ''), 'err');
+          render();
+          if (!document.documentElement.classList.contains('mobile-app')) setTimeout(() => { searchEl.focus(); }, 60);
+        };
+        render();
+      }
+      spSetup();
       // ==================== PENDING ORDER WINDOW ====================
       // Sl.No · Product · Needed · Sent · Pending (= Needed − Sent). Saved in the Supabase table 'pending_orders'.
       function pdSetup() {
@@ -13198,6 +13426,7 @@
         { id: 'stockWindow', icon: '📋', name: 'Stock List', desc: 'Track stock levels' },
         { id: 'salesReturnWindow', icon: '↩️', name: 'Sales Return', desc: 'Record returned items' },
         { id: 'pendingWindow', icon: '📦', name: 'Pending Order', desc: 'Needed, sent & pending items' },
+        { id: 'salePriceWindow', icon: '🏷️', name: 'Sale Price', desc: 'Starting & until price of items' },
         { id: 'contactWindow', icon: '📇', name: 'Contacts', desc: 'Call & WhatsApp your contacts' },
         { id: 'tripWindow', icon: '🗒️', name: 'Trip Sheet', desc: 'Daily route, sales & collection sheet' }
       ];
@@ -13386,10 +13615,11 @@
         const tbSalesReturn = document.getElementById('taskbarSalesReturn');
         const tbPending = document.getElementById('taskbarPending');
         const tbUpi = document.getElementById('taskbarUpi');
+        const tbSalePrice = document.getElementById('taskbarSalePrice');
         [
           ['calcWindow', tbCalc], ['numberWordWindow', tbNumberWord], ['priceWindow', tbPrice],
           ['loadWindow', tbLoad], ['cashWindow', tbCash], ['notepadWindow', tbNotepad],
-          ['vehicleWindow', tbVehicle], ['invoiceWindow', tbInvoice], ['stockWindow', tbStock], ['settingsWindow', tbSettings], ['rateWindow', tbRate], ['reminderWindow', tbReminder], ['contactWindow', tbContact], ['tripWindow', tbTrip], ['salesReturnWindow', tbSalesReturn], ['pendingWindow', tbPending], ['upiWindow', tbUpi]
+          ['vehicleWindow', tbVehicle], ['invoiceWindow', tbInvoice], ['stockWindow', tbStock], ['settingsWindow', tbSettings], ['rateWindow', tbRate], ['reminderWindow', tbReminder], ['contactWindow', tbContact], ['tripWindow', tbTrip], ['salesReturnWindow', tbSalesReturn], ['pendingWindow', tbPending], ['upiWindow', tbUpi], ['salePriceWindow', tbSalePrice]
         ].forEach(([id, tb]) => {
           const state = windowState[id];
           if (tb && tb.style.display !== 'none') {
@@ -13428,6 +13658,7 @@
         if (winId === 'salesReturnWindow' && window.srOnOpen) window.srOnOpen();
         if (winId === 'pendingWindow' && window.pdOnOpen) window.pdOnOpen();
         if (winId === 'upiWindow' && window.upOnOpen) window.upOnOpen();
+        if (winId === 'salePriceWindow' && window.spOnOpen) window.spOnOpen();
         if (winId === 'stockWindow' && window.kcstAccess) window.kcstAccess.refresh();
         if (winId === 'numberWordWindow') {
           initReceiptSuggest();
@@ -13443,7 +13674,7 @@
         ['cashWindow', '💵', 'Cash Collection'], ['vehicleWindow', '🚛', 'Vehicle Manager'], ['invoiceWindow', '🧾', 'Invoice'],
         ['stockWindow', '📋', 'Stock List'], ['salesReturnWindow', '↩️', 'Sales Return'], ['contactWindow', '📇', 'Contacts'],
         ['tripWindow', '🗒️', 'Trip Sheet'], ['numberWordWindow', '🧾', 'Receipt Voucher'], ['notepadWindow', '📝', 'Notepad'],
-        ['rateWindow', '🧮', 'Rate Calculator'], ['reminderWindow', '🔔', 'Reminders'], ['settingsWindow', '⚙️', 'Settings'], ['pendingWindow', '📦', 'Pending Order'], ['upiWindow', '💳', 'UPI IDs']
+        ['rateWindow', '🧮', 'Rate Calculator'], ['reminderWindow', '🔔', 'Reminders'], ['settingsWindow', '⚙️', 'Settings'], ['pendingWindow', '📦', 'Pending Order'], ['upiWindow', '💳', 'UPI IDs'], ['salePriceWindow', '🏷️', 'Sale Price']
       ];
       (function () {
         const blocked = window.kcstBlocked;
@@ -13499,7 +13730,7 @@
         // ----- HISTORY: who added / updated / deleted what (shown to admins in Admin Panel → History) -----
         // Saved in the Supabase table 'audit_log' (see the SQL given with this feature). Logging never blocks or breaks the real action.
         let rawFrom = null;
-        const AUDIT_AREA = { stock_items: 'Stock List', products: 'Price List', vehicles: 'Vehicle Manager', invoices: 'Invoice', pending_orders: 'Pending Order', upi_ids: 'UPI IDs', sales_returns: 'Sales Return', employees: 'Staff', notes: 'Notepad', cash_collections: 'Cash Collection', packing_records: 'Packing Calculator' };
+        const AUDIT_AREA = { stock_items: 'Stock List', products: 'Price List', vehicles: 'Vehicle Manager', invoices: 'Invoice', pending_orders: 'Pending Order', upi_ids: 'UPI IDs', sale_prices: 'Sale Price', sales_returns: 'Sales Return', employees: 'Staff', notes: 'Notepad', cash_collections: 'Cash Collection', packing_records: 'Packing Calculator' };
         const AUDIT_KEYS = { reminders: 'Reminders', trip_sheets: 'Trip Sheet', window_access: 'Access settings', login_users: 'User accounts' };
         const camel = (k) => k.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
         const short = (v) => { const t = typeof v === 'object' ? (Array.isArray(v) ? `${v.length} item${v.length === 1 ? '' : 's'}` : '') : String(v); return t.length > 60 ? t.slice(0, 57) + '…' : t; };
@@ -15889,7 +16120,7 @@ create policy "contacts_open_access" on public.contacts
 
       // ==================== INIT ====================
       // Hide all windows BEFORE anything loads — no auto-open
-      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow', 'upiWindow'].forEach(id => {
+      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow', 'upiWindow', 'salePriceWindow'].forEach(id => {
         const winEl = document.getElementById(id);
         if (winEl) {
           winEl.classList.add('minimized');      // .minimized already hides the window; no inline display:none so it can open at any time
@@ -15924,7 +16155,7 @@ create policy "contacts_open_access" on public.contacts
       calculateCash();
 
       // Keep all windows closed after loading — user must open them via Start Menu
-      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow', 'upiWindow'].forEach(id => {
+      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow', 'upiWindow', 'salePriceWindow'].forEach(id => {
         const winEl = document.getElementById(id);
         if (winEl) {
           winEl.classList.add('minimized');
