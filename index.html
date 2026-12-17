@@ -5452,6 +5452,9 @@
         <button class="aero-btn" id="mrpToggleBtn" type="button" title="Show / hide the MRP column">
           <span>🏷️</span> MRP: Off
         </button>
+        <button class="aero-btn" id="printOrderBtn" type="button" title="Choose the order used when printing / exporting (for example LOOSE, 100 gm, then others)">
+          <span>↕️</span> Print &amp; Excel Order
+        </button>
         <button class="aero-btn" id="exportStockBtn" type="button" title="Export the listed stock to an Excel file">
           <span>📊</span> Export Excel
         </button>
@@ -12211,13 +12214,65 @@
       window.addEventListener('resize', closeStockMenu);
       stockTableEl.parentElement.addEventListener('scroll', closeStockMenu);
 
+      // ==================== PRINT & EXCEL ORDER (LOOSE, 100 gm, … then others) ====================
+      // Used by: Stock List print, Export Excel and Order Excel → Bags print. Each group keeps the list's own order inside it.
+      const PO_KEY = 'stock_print_order';
+      let poCfg = { on: true, text: 'LOOSE, 100 gm' };
+      try { const c = JSON.parse(localStorage.getItem(PO_KEY) || 'null'); if (c && typeof c.text === 'string') poCfg = { on: c.on !== false, text: c.text }; } catch (e) {}
+      const poEsc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const poNorm = (t) => String(t || '').toLowerCase().replace(/(\d)\s+([a-z])/g, '$1$2')
+        .replace(/(\d)(gms|gm|grams?|g)\b/g, '$1gm').replace(/(\d)(kgs|kg)\b/g, '$1kg').replace(/(\d)(ltrs?|litres?|liters?|l)\b/g, '$1ltr');
+      const poTokens = (text) => String(text || '').split(',').map(t => t.trim()).filter(Boolean);
+      const poRegex = (tok) => {
+        const n = poNorm(tok);
+        return /^\d+(\.\d+)?[a-z]+$/.test(n) ? new RegExp('(^|[^0-9.])' + poEsc(n) + '(?![a-z])')                  // a size such as 100 gm
+          : new RegExp('(^|[^a-z0-9])' + poEsc(n).replace(/\s+/g, '\\s+') + '(?![a-z0-9])');                   // a word such as LOOSE
+      };
+      const poStockText = (s) => `${s.name} ${s.size || ''} ${s.sizeUnit || ''}`;
+      function poGroupOf(res, text) { const h = poNorm(text); const i = res.findIndex(re => re.test(h)); return i < 0 ? res.length : i; }
+      function poOrder(list, textFn) {
+        const toks = poTokens(poCfg.text);
+        if (!poCfg.on || !toks.length) return list;
+        const res = toks.map(poRegex);
+        return list.map((it, n) => ({ it, n, g: poGroupOf(res, textFn(it)) })).sort((a, b) => a.g - b.g || a.n - b.n).map(o => o.it);
+      }
+      function openPrintOrderModal() {
+        const html = `
+          <div class="modal-field"><label>Order of groups (separate with commas)</label><div class="input-wrap"><input type="text" id="poText" placeholder="LOOSE, 100 gm" autocomplete="off" value="${escapeHtml(poCfg.text)}"></div></div>
+          <div style="font-size:0.72rem;color:#4a6a8a;margin:-2px 0 8px;">Items with the first word or size come first, then the second, and so on. Everything else comes last as “other”. Inside each group the list keeps its normal order.</div>
+          <div id="poPreview" style="font-size:0.78rem;font-weight:700;color:#0a2862;margin-bottom:10px;line-height:1.5;"></div>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700;color:#0a2862;margin-bottom:12px;cursor:pointer;"><input type="checkbox" id="poOn"${poCfg.on ? ' checked' : ''}> Use this order for Print and Excel</label>
+          <div class="modal-actions">
+            <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
+            <button class="aero-btn primary" id="modalSaveBtn" type="button">💾 Save</button>
+          </div>`;
+        const overlay = openModal(stockWindow, '↕️ Print & Excel Order', html, async (content) => {
+          poCfg = { on: content.querySelector('#poOn').checked, text: content.querySelector('#poText').value.trim() };
+          try { localStorage.setItem(PO_KEY, JSON.stringify(poCfg)); } catch (e) {}
+          showToast(poCfg.on && poTokens(poCfg.text).length ? '✅ Print & Excel order saved' : '✅ Saved — normal list order will be used');
+          return true;
+        });
+        const txt = overlay.querySelector('#poText'), prev = overlay.querySelector('#poPreview');
+        const paint = () => {
+          const toks = poTokens(txt.value);
+          if (!stockItems.length) { prev.textContent = ''; return; }
+          const res = toks.map(poRegex), counts = new Array(toks.length + 1).fill(0);
+          stockItems.forEach(it => { counts[poGroupOf(res, poStockText(it))]++; });
+          prev.innerHTML = toks.map((t, i) => `${i + 1}. ${escapeHtml(t)} <span style="color:#15419c;">— ${counts[i]} item${counts[i] === 1 ? '' : 's'}</span>`).join('<br>') + (toks.length ? '<br>' : '') + `${toks.length + 1}. other <span style="color:#15419c;">— ${counts[toks.length]} item${counts[toks.length] === 1 ? '' : 's'}</span>`;
+        };
+        txt.addEventListener('input', paint); paint();
+        txt.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); overlay.querySelector('#modalSaveBtn').click(); } });
+        setTimeout(() => { txt.focus(); txt.select(); }, 60);
+      }
+      document.getElementById('printOrderBtn').addEventListener('click', openPrintOrderModal);
+
       printStockBtn.addEventListener('click', () => {
         if (filteredStock.length === 0) return;
         const dateStr = formatDateTimeDDMMYYYY(new Date());
         const searchLabel = stockSearchInput.value.trim() || '—';
         let rows = '';
         let totBags = 0, totPcs = 0, totKg = 0, totLiquidPcs = 0;
-        filteredStock.forEach((s, i) => {
+        poOrder(filteredStock, poStockText).forEach((s, i) => {
           totBags += s.bags; totPcs += s.pcs;
           if (isLiquidUnit(s.sizeUnit)) totLiquidPcs += stockTotalPcs(s); else totKg += s.totalKg;
           rows += `<tr>
@@ -12339,7 +12394,7 @@
       exportStockBtn.addEventListener('click', () => {
         if (filteredStock.length === 0) { showToast('Nothing to export', 'warning'); return; }
         let totBags = 0, totPcs = 0, totKg = 0, totLiquidPcs = 0;
-        const rows = filteredStock.map((s, i) => {
+        const rows = poOrder(filteredStock, poStockText).map((s, i) => {
           totBags += s.bags; totPcs += s.pcs;
           const liquid = isLiquidUnit(s.sizeUnit);
           if (liquid) totLiquidPcs += stockTotalPcs(s); else totKg += s.totalKg;
@@ -12454,6 +12509,7 @@
       }
 
       function obPrint(rows, title) {
+        rows = poOrder(rows, r => r.name);   // same LOOSE / 100 gm … order as the stock list
         const dateStr = formatDateTimeDDMMYYYY(new Date());
         let totBags = 0, totAmt = 0, totTax = 0, body = '';
         const hasAmt = rows.some(r => r.amount !== null);
