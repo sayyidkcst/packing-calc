@@ -2846,6 +2846,8 @@
     .window-stock .stock-bulk-note { grid-column: 1 / -1; font-size: 0.64rem; color: #4a6a8a; min-height: 0; margin-top: -2px; }
     .window-stock .stock-bulk-note.err { color: #c0392b; font-weight: 700; }
     .window-stock .stock-sub { font-size: 0.62rem; font-weight: 500; color: #4a6a8a; margin-top: 1px; }
+    .window-stock .stock-cat { display: inline-block; margin-top: 2px; background: #e7f0ff; color: #15419c; border: 1px solid #b3cdf5; border-radius: 9px; padding: 0 7px; font-size: 0.6rem; font-weight: 700; }
+    .window-stock .stock-cat-filter { height: 34px; max-width: 210px; border: 1px solid #a8c8f0; border-radius: 4px; padding: 0 8px; font-weight: 600; color: #0a2862; background: #fff; }
     .window-stock .stock-kg-field input { width: 100%; text-align: right; }
     .window-stock .price-table.hide-mrp .mrp-col { display: none; }
     /* column titles stay frozen at the top while the stock list scrolls */
@@ -5465,8 +5467,9 @@
       </div>
       </div>
 
-      <div class="top-row">
-        <div class="search-wrap">
+      <div class="top-row" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <select id="stockCategoryFilter" class="stock-cat-filter" title="Show one category only"><option value="">All categories</option></select>
+        <div class="search-wrap" style="flex:1; min-width:170px;">
           <span class="search-icon">🔍</span>
           <input type="text" id="stockSearchInput" placeholder="Search item..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
           <span class="clear-search" id="clearStockSearchBtn" title="Clear search">✕</span>
@@ -7821,6 +7824,7 @@
       const stockCount = document.getElementById('stockCount');
       const stockSearchInput = document.getElementById('stockSearchInput');
       const clearStockSearchBtn = document.getElementById('clearStockSearchBtn');
+      const stockCategoryFilter = document.getElementById('stockCategoryFilter');
       const addStockBtn = document.getElementById('addStockBtn');
       const printStockBtn = document.getElementById('printStockBtn');
       const exportStockBtn = document.getElementById('exportStockBtn');
@@ -10085,7 +10089,8 @@
         id: r.id, name: (r.name || '').toUpperCase(), size: r.size === null || r.size === undefined ? '' : String(r.size), sizeUnit: r.size_unit || 'kg',
         pcsPerBag: Number(r.pcs_per_bag) || 0, bags: Number(r.bags) || 0,
         pcs: Number(r.pcs) || 0, totalKg: Number(r.total_kg) || 0,
-        mrp: r.mrp === null || r.mrp === undefined ? 0 : Number(r.mrp) || 0
+        mrp: r.mrp === null || r.mrp === undefined ? 0 : Number(r.mrp) || 0,
+        category: (r.category || '').trim()
       });
 
       const formatQty = (n) => {
@@ -10152,12 +10157,23 @@
         if (e.target.closest('#stockRetryBtn')) { e.stopPropagation(); loadStock(); }
       });
 
-      const stockPayload = (i) => ({ name: (i.name || '').toUpperCase(), size: i.size === '' || i.size === undefined ? null : Number(i.size), size_unit: i.sizeUnit || 'kg', pcs_per_bag: i.pcsPerBag, bags: i.bags, pcs: i.pcs, total_kg: i.totalKg, mrp: Number(i.mrp) || 0 });
+      const stockPayload = (i) => ({ name: (i.name || '').toUpperCase(), size: i.size === '' || i.size === undefined ? null : Number(i.size), size_unit: i.sizeUnit || 'kg', pcs_per_bag: i.pcsPerBag, bags: i.bags, pcs: i.pcs, total_kg: i.totalKg, mrp: Number(i.mrp) || 0, category: (i.category || '').trim() });
 
+      // If the "category" column has not been added in Supabase yet, save everything else and warn once
+      const stockCatMissing = (err) => err && (err.code === 'PGRST204' || err.code === '42703' || (/category/i.test(err.message || '') && /column|schema cache/i.test(err.message || '')));
+      async function stockWrite(run, item) {
+        let res = await run(stockPayload(item));
+        if (res.error && stockCatMissing(res.error)) {
+          const pl = stockPayload(item); delete pl.category;
+          res = await run(pl);
+          if (!res.error) showToast('⚠️ Saved, but the category was not stored — add the "category" column in Supabase first (stock_category.sql)', 'warning');
+        }
+        return res;
+      }
       async function saveStock(item) {
         stockStatusDot.className = 'status-dot syncing';
         try {
-          const { data, error } = await supabase.from('stock_items').insert([stockPayload(item)]).select().single();
+          const { data, error } = await stockWrite((pl) => supabase.from('stock_items').insert([pl]).select().single(), item);
           if (error) throw error;
           stockStatusDot.className = 'status-dot online';
           return mapStockRow(data);
@@ -10167,7 +10183,7 @@
       async function updateStock(id, item) {
         stockStatusDot.className = 'status-dot syncing';
         try {
-          const { data, error } = await supabase.from('stock_items').update(stockPayload(item)).eq('id', id).select().single();
+          const { data, error } = await stockWrite((pl) => supabase.from('stock_items').update(pl).eq('id', id).select().single(), item);
           if (error) throw error;
           stockStatusDot.className = 'status-dot online';
           return mapStockRow(data);
@@ -10215,7 +10231,7 @@
         filteredStock.forEach(s => {
           const selected = (s.id === selectedStockId) ? ' selected-row' : '';
           html += `<tr class="${selected}" data-id="${s.id}">
-            <td class="stock-name-cell">${escapeHtml(s.name)}</td>
+            <td class="stock-name-cell">${escapeHtml(s.name)}${s.category ? `<div><span class="stock-cat">${escapeHtml(s.category)}</span></div>` : ''}</td>
             <td class="stock-unit-cell">${s.size ? escapeHtml(s.size + ' ' + s.sizeUnit) : '—'}</td>
             <td class="stock-mrp-cell mrp-col">${s.mrp ? '₹' + formatQty(s.mrp) : '<span style="color:#7a8aa8; font-weight:600; font-size:0.72rem;">No MRP</span>'}</td>
             <td class="stock-num-cell">${s.pcsPerBag || '—'}${bagKgText(s.size, s.sizeUnit, s.pcsPerBag) ? `<div class="stock-sub">${bagKgText(s.size, s.sizeUnit, s.pcsPerBag)}</div>` : ''}</td>
@@ -10234,7 +10250,19 @@
 
       function applyStockFilters() {
         const query = stockSearchInput.value.trim().toLowerCase();
-        filteredStock = stockItems.filter(s => !query || s.name.toLowerCase().includes(query));
+        // category drop-down: All / each category in use / items with no category
+        const cats = [...new Set(stockItems.map(i => i.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+        const wantCat = stockCategoryFilter.value;
+        stockCategoryFilter.innerHTML = '<option value="">All categories</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') + (stockItems.some(i => !i.category) && cats.length ? '<option value="__none__">— No category —</option>' : '');
+        stockCategoryFilter.value = [...stockCategoryFilter.options].some(o => o.value === wantCat) ? wantCat : '';
+        const catSel = stockCategoryFilter.value;
+        // A to Z by item name; items with no MRP go to the end (also A to Z); same name -> smaller size first
+        const sizeBase = (x) => { const u = String(x.sizeUnit || '').toLowerCase(); return (Number(x.size) || 0) * ((u === 'kg' || u === 'kgs' || u === 'ltr' || u === 'l') ? 1000 : 1); };
+        filteredStock = stockItems.filter(s => (!query || s.name.toLowerCase().includes(query) || (s.category || '').toLowerCase().includes(query)) &&
+          (!catSel || (catSel === '__none__' ? !s.category : s.category === catSel))).sort((a, b) =>
+          ((b.mrp > 0) - (a.mrp > 0)) ||
+          a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }) ||
+          (sizeBase(a) - sizeBase(b)));
         renderStockTable();
       }
 
@@ -11944,6 +11972,7 @@
         const html = `
           <div class="modal-error" id="stockModalError"></div>
           <div class="modal-field"><label>📦 Product</label><div class="input-wrap"><input type="text" id="stockName" placeholder="Type product name…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="text-transform:uppercase;" value="${isEdit ? escapeHtml(s.name) : ''}"></div></div>
+          <div class="modal-field"><label>🏷️ Category</label><div class="input-wrap"><input type="text" id="stockCategory" list="stockCatList" placeholder="e.g. Powder, Flour, Spices (optional)" autocomplete="off" maxlength="40" value="${escapeHtml(s.category || '')}"></div><datalist id="stockCatList">${[...new Set(stockItems.map(i => i.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)).map(c => `<option value="${escapeHtml(c)}"></option>`).join('')}</datalist></div>
           <div class="modal-field"><label>📐 Size</label>
             <div class="size-input-row">
               <div class="input-wrap size-value-input"><input type="number" id="stockSize" min="0" step="0.01" placeholder="e.g. 10" value="${isEdit ? s.size : ''}"></div>
@@ -11990,7 +12019,9 @@
           const sizeKey = sizeKeyOf;   // 500 gm and 0.5 kg count as the same size
           const dup = stockItems.some(i => (!isEdit || i.id !== existing.id) && normKey(i.name) === normKey(name) && sizeKey(i.size, i.sizeUnit) === sizeKey(sizeRaw, sizeUnitSel));
           if (dup) return fail('⚠️ This item (same name and size) is already in the stock list. Use ± Update Stock to change its quantity.', nameEl);
-          const payload = { name, size: sizeRaw, sizeUnit: sizeUnitSel, pcsPerBag: ppb, bags, pcs, totalKg: kg, mrp };
+          const typedCat = content.querySelector('#stockCategory').value.trim().replace(/\s+/g, ' ');
+          const category = (stockItems.find(i => i.category && i.category.toLowerCase() === typedCat.toLowerCase()) || { category: typedCat }).category;   // reuse an existing spelling
+          const payload = { name, size: sizeRaw, sizeUnit: sizeUnitSel, pcsPerBag: ppb, bags, pcs, totalKg: kg, mrp, category };
           saveBtn.disabled = true;
           saveBtn.textContent = isEdit ? '⏳ Updating…' : '⏳ Saving…';
           try {
@@ -12160,6 +12191,7 @@
         applyStockFilters();
       });
       clearStockSearchBtn.addEventListener('click', () => { stockSearchInput.value = ''; applyStockFilters(); stockSearchInput.focus(); });
+      stockCategoryFilter.addEventListener('change', applyStockFilters);
       stockSearchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
 
       clearAllStockBtn.addEventListener('click', async () => {
@@ -12281,11 +12313,12 @@
         let rows = '';
         let totBags = 0, totPcs = 0, totKg = 0, totLiquidPcs = 0;
         const poList = poOrder(filteredStock, poStockText), poBrk = poBreaks(poList, poStockText);
+        const hasCat = poList.some(x => x.category);
         poList.forEach((s, i) => {
           totBags += s.bags; totPcs += s.pcs;
           if (isLiquidUnit(s.sizeUnit)) totLiquidPcs += stockTotalPcs(s); else totKg += s.totalKg;
           rows += `<tr${poBrk[i] ? ' class="grp-end"' : ''}>
-            <td>${i + 1}</td><td>${escapeHtml(s.name)}</td>
+            <td>${i + 1}</td><td>${escapeHtml(s.name)}</td>${hasCat ? `<td>${escapeHtml(s.category || '')}</td>` : ''}
             <td style="text-align:center;">${s.size ? escapeHtml(s.size + ' ' + s.sizeUnit) : '—'}</td>
             ${showMrp ? `<td style="text-align:right;">${s.mrp ? '₹' + formatQty(s.mrp) : 'No MRP'}</td>` : ''}
             <td style="text-align:center;">${s.pcsPerBag || '—'}${bagKgText(s.size, s.sizeUnit, s.pcsPerBag) ? `<br><small style="color:#4a6a8a;">${bagKgText(s.size, s.sizeUnit, s.pcsPerBag)}</small>` : ''}</td>
@@ -12317,18 +12350,19 @@
             <div style="text-align:center; font-size:0.9rem; color:#15419c; font-weight:700; margin-bottom:12px;">📋 Stock List</div>
             <div class="meta">
               <span>🔍 Search: ${escapeHtml(searchLabel)}</span>
+              ${stockCategoryFilter.value ? `<span>🏷️ Category: ${escapeHtml(stockCategoryFilter.value === '__none__' ? 'No category' : stockCategoryFilter.value)}</span>` : ''}
               <span>📅 ${dateStr}</span>
               <span>📦 Items: ${filteredStock.length}</span>
             </div>
             <table><thead><tr>
-              <th style="width:50px;">#</th><th>Item Name</th><th style="text-align:center; width:90px;">Size</th>
+              <th style="width:50px;">#</th><th>Item Name</th>${hasCat ? '<th style="width:120px;">Category</th>' : ''}<th style="text-align:center; width:90px;">Size</th>
               ${showMrp ? '<th style="text-align:right; width:80px;">MRP</th>' : ''}
               <th style="text-align:center; width:90px;">Pcs/Bag</th>
               <th style="text-align:center; width:80px;">Bag</th><th style="text-align:center; width:80px;">Pcs</th>
               <th style="text-align:right; width:110px;">Total kg / Pcs</th>
             </tr></thead><tbody>
               ${rows}
-              <tr class="total-row"><td colspan="${showMrp ? 5 : 4}" style="text-align:right;">Total:</td>
+              <tr class="total-row"><td colspan="${(showMrp ? 5 : 4) + (hasCat ? 1 : 0)}" style="text-align:right;">Total:</td>
                 <td style="text-align:center;">${totBags}</td><td style="text-align:center;">${totPcs}</td>
                 <td style="text-align:right;">${totKg > 0 || totLiquidPcs === 0 ? formatQty(parseFloat(totKg.toFixed(3))) + ' kg' : ''}${totKg > 0 && totLiquidPcs > 0 ? '<br>' : ''}${totLiquidPcs > 0 ? totLiquidPcs + ' pcs' : ''}</td></tr>
             </tbody></table>
@@ -12404,7 +12438,9 @@
       exportStockBtn.addEventListener('click', () => {
         if (filteredStock.length === 0) { showToast('Nothing to export', 'warning'); return; }
         let totBags = 0, totPcs = 0, totKg = 0, totLiquidPcs = 0;
-        const rows = poOrder(filteredStock, poStockText).map((s, i) => {
+        const exList = poOrder(filteredStock, poStockText);
+        const exHasCat = exList.some(x => x.category);
+        const rows = exList.map((s, i) => {
           totBags += s.bags; totPcs += s.pcs;
           const liquid = isLiquidUnit(s.sizeUnit);
           if (liquid) totLiquidPcs += stockTotalPcs(s); else totKg += s.totalKg;
@@ -12425,9 +12461,9 @@
         exportTableToExcel({
           fileBase: 'Stock_List_' + exportDateStamp(),
           sheetName: 'Stock List',
-          headers: ['#', 'Item Name', 'Size', 'MRP', 'Pcs/Bag', 'Bag', 'Pcs', 'Total Qty', 'Unit'],
-          rows,
-          colWidths: [5, 34, 12, 10, 10, 8, 8, 12, 8]
+          headers: exHasCat ? ['#', 'Item Name', 'Category', 'Size', 'MRP', 'Pcs/Bag', 'Bag', 'Pcs', 'Total Qty', 'Unit'] : ['#', 'Item Name', 'Size', 'MRP', 'Pcs/Bag', 'Bag', 'Pcs', 'Total Qty', 'Unit'],
+          rows: exHasCat ? rows.map((r, i) => [r[0], r[1], i < exList.length ? (exList[i].category || '') : '', ...r.slice(2)]) : rows,
+          colWidths: exHasCat ? [5, 34, 16, 12, 10, 10, 8, 8, 12, 8] : [5, 34, 12, 10, 10, 8, 8, 12, 8]
         });
       });
 
