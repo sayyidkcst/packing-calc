@@ -12249,15 +12249,16 @@
       // ==================== PRINT & EXCEL ORDER (LOOSE, 100 gm, … then others) ====================
       // Used by: Stock List print, Export Excel and Order Excel → Bags print. Each group keeps the list's own order inside it.
       const PO_KEY = 'stock_print_order';
-      const PO_DEFAULT = 'LOOSE, 100 gm + 50 gm + vineger 1 ltr + vineger 500 ml, 250 gm';   // commas = groups in order, + = several things in one group
+      const PO_DEFAULT = 'LOOSE, 250 gm, 100 gm, 50 gm, ltr, ml';   // commas = groups in order, + = several things in one group, a bare unit (ltr, ml) = any size in that unit
       let poCfg = { on: true, text: PO_DEFAULT };
-      try { const c = JSON.parse(localStorage.getItem(PO_KEY) || 'null'); if (c && typeof c.text === 'string') poCfg = { on: c.on !== false, text: ['loose,100gm', 'loose,100gm,250gm'].includes(c.text.toLowerCase().replace(/\s+/g, '')) ? PO_DEFAULT : c.text }; } catch (e) {}   // the earlier defaults are upgraded
+      try { const c = JSON.parse(localStorage.getItem(PO_KEY) || 'null'); if (c && typeof c.text === 'string') poCfg = { on: c.on !== false, text: ['loose,100gm', 'loose,100gm,250gm', 'loose,100gm+50gm+vineger1ltr+vineger500ml,250gm'].includes(c.text.toLowerCase().replace(/\s+/g, '')) ? PO_DEFAULT : c.text }; } catch (e) {}   // the earlier defaults are upgraded
       const poEsc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const poNorm = (t) => String(t || '').toLowerCase().replace(/(\d)\s+([a-z])/g, '$1$2')
         .replace(/(\d)(gms|gm|grams?|g)\b/g, '$1gm').replace(/(\d)(kgs|kg)\b/g, '$1kg').replace(/(\d)(ltrs?|litres?|liters?|l)\b/g, '$1ltr').replace(/vineg[ae]r/g, 'vinegar');   // vineger / vinegar count the same
       const poTokens = (text) => String(text || '').split(',').map(t => t.trim()).filter(Boolean);
       const poRegex = (tok) => {
         const n = poNorm(tok);
+        if (/^(kg|gm|ltr|ml)$/.test(n)) return new RegExp('\\d' + n + '(?![a-z])');   // just a unit: any size in that unit (ltr, ml …)
         return /^\d+(\.\d+)?[a-z]+$/.test(n) ? new RegExp('(^|[^0-9.])' + poEsc(n) + '(?![a-z])')                  // a size such as 100 gm
           : new RegExp('(^|[^a-z0-9])' + poEsc(n).replace(/\s+/g, '\\s+') + '(?![a-z0-9])');                   // a word such as LOOSE
       };
@@ -12272,8 +12273,8 @@
       }
       function openPrintOrderModal() {
         const html = `
-          <div class="modal-field"><label>Order of groups (separate with commas)</label><div class="input-wrap"><input type="text" id="poText" placeholder="LOOSE, 100 gm + 50 gm, 250 gm" autocomplete="off" value="${escapeHtml(poCfg.text)}"></div></div>
-          <div style="font-size:0.72rem;color:#4a6a8a;margin:-2px 0 8px;">Items in the first group come first, then the second, and so on. Use + to put several in one group (for example 100 gm + 50 gm). Everything else comes last as “other”. Inside each group the list keeps its normal order.</div>
+          <div class="modal-field"><label>Order of groups (separate with commas)</label><div class="input-wrap"><input type="text" id="poText" placeholder="LOOSE, 250 gm, 100 gm, 50 gm, ltr, ml" autocomplete="off" value="${escapeHtml(poCfg.text)}"></div></div>
+          <div style="font-size:0.72rem;color:#4a6a8a;margin:-2px 0 8px;">Items in the first group come first, then the second, and so on. Use + to put several in one group (for example 100 gm + 50 gm). A unit alone (ltr, ml) means every size in that unit. Everything else comes last as “other”. Inside each group the list keeps its normal order.</div>
           <div id="poPreview" style="font-size:0.78rem;font-weight:700;color:#0a2862;margin-bottom:10px;line-height:1.5;"></div>
           <label style="display:flex;gap:8px;align-items:center;font-weight:700;color:#0a2862;margin-bottom:12px;cursor:pointer;"><input type="checkbox" id="poOn"${poCfg.on ? ' checked' : ''}> Use this order for Print and Excel</label>
           <div class="modal-actions">
