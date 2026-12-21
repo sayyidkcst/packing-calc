@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>window.kcstBlocked=new Set();window.kcstPerm={add:true,edit:true,del:true,stock:false,stockWin:false};document.documentElement.classList.add('perm-no-stock','perm-no-stockwin');try{if(sessionStorage.getItem("kcst_auth_token")||localStorage.getItem("kcst_auth_token"))document.documentElement.classList.add("authed");}catch(e){}try{var _t=localStorage.getItem("ui_theme_cache");if(_t==="win7"||_t==="win98"||_t==="xp"||_t==="grid")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+  <script>window.kcstBlocked=new Set();window.kcstPerm={add:true,edit:true,del:true,spAdd:true,spEdit:true,spDel:true,stock:false,stockWin:false};document.documentElement.classList.add('perm-no-stock','perm-no-stockwin');try{if(sessionStorage.getItem("kcst_auth_token")||localStorage.getItem("kcst_auth_token"))document.documentElement.classList.add("authed");}catch(e){}try{var _t=localStorage.getItem("ui_theme_cache");if(_t==="win7"||_t==="win98"||_t==="xp"||_t==="grid")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a3a9c">
@@ -3907,6 +3907,13 @@
     html.perm-no-edit .sr-recv-edit { pointer-events: none; opacity: 0.6; }
     html.perm-no-del :is(.row-delete-btn, .note-del-btn, .rv-i-del, #deleteStaffBtn, #clearAllBtn, #clearAllVehiclesBtn, #clearAllStockBtn, #clearAllInvoicesBtn, #notepadDeleteBtn, .sr-card-del, .ct-icon-btn[data-act="del"], #rvClearAll, #remClearDone) { display: none !important; }
     html.perm-no-del #stockMenuPanel .stock-menu-sep { display: none; }
+    /* the Sale Price switches win over the general ones inside the Sale Price window */
+    html.perm-no-edit:not(.perm-no-spedit) #salePriceWindow .row-edit-btn { display: inline-flex !important; }
+    html.perm-no-del:not(.perm-no-spdel) #salePriceWindow .row-delete-btn { display: inline-flex !important; }
+    html.perm-no-add:not(.perm-no-spadd) #spAddBtn { display: inline-flex !important; }
+    html.perm-no-spadd #spAddBtn { display: none !important; }
+    html.perm-no-spedit #salePriceWindow .row-edit-btn { display: none !important; }
+    html.perm-no-spdel #salePriceWindow .row-delete-btn { display: none !important; }
 
     /* ==================== ADMIN PANEL ==================== */
     #adminPanel { position: fixed; inset: 0; z-index: 150000; display: none; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;
@@ -5924,6 +5931,7 @@
       <div class="up-tools">
         <div class="up-search"><input type="text" id="spSearch" placeholder="🔍 Search item name…" autocomplete="off" spellcheck="false"><button type="button" id="spSearchClear" class="up-search-clear" aria-label="Clear search" title="Clear" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
         <button class="aero-btn primary" id="spAddBtn" type="button"><span>➕</span> Add</button>
+        <button class="aero-btn" id="spPrintBtn" type="button" title="Print the list"><span>🖨️</span> Print</button>
       </div>
       <div class="up-msg" id="spMsg"></div>
       <div class="up-tablewrap">
@@ -11195,7 +11203,43 @@
             else overlay.querySelector('#modalSaveBtn').click();
           });
         }
+        // ----- print (same page, with Back / Print / Close) -----
+        function printList() {
+          const list = shown();
+          if (!list.length) { setMsg('⚠️ Nothing to print.', 'err'); return; }
+          const dateStr = new Date().toLocaleDateString('en-GB');
+          const rows = list.map((x, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${escapeHtml(x.item)}</td><td style="text-align:right;white-space:nowrap;">${fmt(x.start)}</td><td style="text-align:right;white-space:nowrap;">${fmt(x.until)}</td></tr>`).join('');
+          const docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sale Price</title><style>
+            @page{size:A4;margin:12mm}
+            body{font-family:Arial,Helvetica,sans-serif;margin:18px;color:#111;background:#fff} h3{margin:10px 0 8px;text-align:center}
+            table{border-collapse:collapse;width:100%;font-size:14px} th,td{border:1px solid #444;padding:6px 9px} th{background:#e8eef8}
+            thead{display:table-header-group} tr{page-break-inside:avoid}
+          </style></head><body>${getCompanySettingsHeaderHTML(true)}
+          <h3>Sale Price List — ${dateStr}</h3>
+          <table><thead><tr><th style="width:56px">Sl.No</th><th>Item Name</th><th style="width:130px;text-align:right;">Starting Price</th><th style="width:130px;text-align:right;">Until Price</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+          const old = document.getElementById('spPrintOverlay'); if (old) old.remove();
+          const ov = document.createElement('div');
+          ov.id = 'spPrintOverlay';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#4b5565;display:flex;flex-direction:column;';
+          ov.innerHTML = `<div style="flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top, 0px));background:#1e3a6e;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.35);">
+              <button type="button" id="spPvBack" style="border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:700;background:#e8eef8;color:#12408f;cursor:pointer;">← Back</button>
+              <div style="flex:1;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Sale Price List — ${dateStr}</div>
+              <button type="button" id="spPvPrint" style="border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:700;background:#2e7d32;color:#fff;cursor:pointer;">🖨️ Print</button>
+              <button type="button" id="spPvClose" aria-label="Close" style="border:0;border-radius:8px;padding:9px 13px;font-size:15px;font-weight:800;background:#c62828;color:#fff;cursor:pointer;">✕</button>
+            </div>
+            <iframe id="spPvFrame" style="flex:1;width:100%;border:0;background:#fff;"></iframe>`;
+          document.body.appendChild(ov);
+          const frame = ov.querySelector('#spPvFrame');
+          frame.srcdoc = docHtml;
+          const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePv(); } };
+          const closePv = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); };
+          document.addEventListener('keydown', onKey, true);
+          ov.querySelector('#spPvBack').addEventListener('click', closePv);
+          ov.querySelector('#spPvClose').addEventListener('click', closePv);
+          ov.querySelector('#spPvPrint').addEventListener('click', () => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { window.print(); } });
+        }
         // ----- events -----
+        $('spPrintBtn').addEventListener('click', printList);
         $('spAddBtn').addEventListener('click', () => openForm(null));
         searchEl.addEventListener('input', () => { query = searchEl.value; clearBtn.hidden = !searchEl.value; render(); });
         clearBtn.addEventListener('click', () => { searchEl.value = ''; query = ''; clearBtn.hidden = true; render(); searchEl.focus(); });
@@ -13777,10 +13821,17 @@
         const RIGHT = { startNumberWord: 'numberWordWindow', startNotepad: 'notepadWindow', startRate: 'rateWindow', startReminder: 'reminderWindow', startSettings: 'settingsWindow', startUpi: 'upiWindow' };
         let curKey = null, curUser = null, permLoaded = false;
         // ----- Add / Edit / Delete switches -----
-        const MSG = { stockWin: '🔒 Update Stock is not allowed for your account — ask the admin', stock: '🔒 Automatic stock changes are not allowed for your account — ask the admin', add: '🔒 Adding is turned off by the admin', edit: '🔒 Editing is turned off by the admin', del: '🔒 Deleting is turned off by the admin' };
-        function setPerm(actions, key, stockCfg, winCfg) {
+        const MSG = { stockWin: '🔒 Update Stock is not allowed for your account — ask the admin', stock: '🔒 Automatic stock changes are not allowed for your account — ask the admin', add: '🔒 Adding is turned off by the admin', edit: '🔒 Editing is turned off by the admin', del: '🔒 Deleting is turned off by the admin', spAdd: '🔒 Adding in Sale Price is turned off by the admin', spEdit: '🔒 Editing in Sale Price is turned off by the admin', spDel: '🔒 Deleting in Sale Price is turned off by the admin' };
+        function setPerm(actions, key, stockCfg, winCfg, saleCfg) {
           const P = window.kcstPerm, off = new Set(actions ? [...(actions.all || []), ...((actions.users || {})[key] || [])] : []);
           P.add = !off.has('add'); P.edit = !off.has('edit'); P.del = !off.has('del');
+          // Sale Price window has its own Add / Edit / Delete switches (admins are never limited)
+          // off = switched off here; on = switched ON here on purpose (then it works even if the general Add / Edit / Delete switch is off); neither = follows the general switch
+          const spOff = new Set(saleCfg && key ? [...(saleCfg.all || []), ...((saleCfg.users || {})[key] || [])] : []);
+          const spOn = new Set(saleCfg && saleCfg.on && key ? [...(saleCfg.on.all || []), ...((saleCfg.on.users || {})[key] || [])] : []);
+          P.spAdd = !spOff.has('add') && (spOn.has('add') || P.add);
+          P.spEdit = !spOff.has('edit') && (spOn.has('edit') || P.edit);
+          P.spDel = !spOff.has('del') && (spOn.has('del') || P.del);
           // stock update is opt-in: only admins and the users the admin selected (or "all users" when switched on)
           // two separate opt-in switches: automatic changes (Sales Return / Pending Order) and the Stock List window's own Update Stock buttons
           P.stock = !key ? true : !!(stockCfg && (stockCfg.all || (stockCfg.users || []).includes(key)));
@@ -13788,6 +13839,7 @@
           const c = document.documentElement.classList;
           c.toggle('perm-no-stock', !P.stock); c.toggle('perm-no-stockwin', !P.stockWin);
           c.toggle('perm-no-add', !P.add); c.toggle('perm-no-edit', !P.edit); c.toggle('perm-no-del', !P.del); c.toggle('perm-no-addedit', !P.add && !P.edit);
+          c.toggle('perm-no-spadd', !P.spAdd); c.toggle('perm-no-spedit', !P.spEdit); c.toggle('perm-no-spdel', !P.spDel);
         }
         let lastToast = 0;
         const say = (m) => { if (Date.now() - lastToast < 1500) return; lastToast = Date.now(); try { showToast(m, 'warning'); } catch (e) {} };
@@ -13808,6 +13860,10 @@
             const row = (Array.isArray(args[0]) ? args[0][0] : args[0]) || {};
             // quantity-only change (Update Stock, Bulk Update, Sales Return / Pending Order) → no Edit switch needed
             if (Object.keys(row).every(k => k === 'bags' || k === 'pcs' || k === 'total_kg')) return null;
+          }
+          if (table === 'sale_prices') {                           // the Sale Price window's own switches
+            const k = m === 'insert' || m === 'upsert' ? 'spAdd' : m === 'update' ? 'spEdit' : m === 'delete' ? 'spDel' : null;
+            if (k) return P[k] === false ? MSG[k] : null;        // these switches are final for the Sale Price table
           }
           if (P.add && P.edit && P.del) return null;
           if (table === 'app_settings') {                          // only the data lists are guarded; settings, theme, login etc. always work
@@ -13981,7 +14037,7 @@
           if (!cfg) { applySep(null); return; }               // nothing known (offline, first time) — leave the rest as is
           if (key) {
             const off = new Set([...(cfg.all || []), ...((cfg.users || {})[key] || [])]);
-            blocked.clear(); off.forEach(id => blocked.add(id)); setPerm(cfg.actions, key, cfg.stock, cfg.stockWin !== undefined ? cfg.stockWin : cfg.stock); permLoaded = true; apply();
+            blocked.clear(); off.forEach(id => blocked.add(id)); setPerm(cfg.actions, key, cfg.stock, cfg.stockWin !== undefined ? cfg.stockWin : cfg.stock, cfg.salePrice); permLoaded = true; apply();
           }
           applySep(cfg);
         }
@@ -15235,8 +15291,11 @@
           if (r.error) throw r.error;
           let v = {}; try { v = r.data && r.data.setting_value ? JSON.parse(r.data.setting_value) : {}; } catch (e) {}
           const ac = v.actions && typeof v.actions === 'object' ? v.actions : {};
+          const sp = v.salePrice && typeof v.salePrice === 'object' ? v.salePrice : {};
           return { all: Array.isArray(v.all) ? v.all : [], users: v.users && typeof v.users === 'object' ? v.users : {}, separateSettings: v.separateSettings !== false,
                    actions: { all: Array.isArray(ac.all) ? ac.all : [], users: ac.users && typeof ac.users === 'object' ? ac.users : {} },
+                   salePrice: { all: Array.isArray(sp.all) ? sp.all : [], users: sp.users && typeof sp.users === 'object' ? sp.users : {},
+                                on: { all: sp.on && Array.isArray(sp.on.all) ? sp.on.all : [], users: sp.on && sp.on.users && typeof sp.on.users === 'object' ? sp.on.users : {} } },
                    stock: { all: !!(v.stock && v.stock.all), users: v.stock && Array.isArray(v.stock.users) ? v.stock.users : [] },
                    stockWin: (() => { const sw = v.stockWin !== undefined ? v.stockWin : v.stock; return { all: !!(sw && sw.all), users: sw && Array.isArray(sw.users) ? sw.users : [] }; })() };
         }
@@ -15271,6 +15330,9 @@
           const defs = window.KCST_WINDOW_DEFS;
           const ACTIONS = [['add', '➕', 'Add', 'Create new products, stock, returns, contacts…'], ['edit', '✏️', 'Edit', 'Change existing records and quantities'], ['del', '🗑️', 'Delete', 'Remove records, clear lists']];
           const actOwn = new Set(isAll ? cfg.actions.all : (cfg.actions.users[wScope] || [])), actAll = new Set(cfg.actions.all);
+          const SPA = [['add', '➕', 'Add', 'Add new items to the Sale Price list'], ['edit', '✏️', 'Edit', 'Change starting / until price and item names'], ['del', '🗑️', 'Delete', 'Remove items from the Sale Price list']];
+          const spOff = new Set(isAll ? cfg.salePrice.all : (cfg.salePrice.users[wScope] || [])), spAll = new Set(cfg.salePrice.all);
+          const spOnS = new Set(isAll ? cfg.salePrice.on.all : [...cfg.salePrice.on.all, ...(cfg.salePrice.on.users[wScope] || [])]);
           const offCount = defs.filter(([id]) => own.has(id) || (!isAll && allOff.has(id))).length;
           body().innerHTML = `
             <div class="ap-tools">
@@ -15303,6 +15365,12 @@
                 return mk('ap-swtog', '📋', 'Stock List — Update Stock', 'Shows the Update Stock and Bulk Update buttons (and item editing) in the Stock List window. Off by default for every user.', cfg.stockWin)
                      + mk('ap-stog', '🔄', 'Automatic stock changes', 'Lets the “Update stock” switch in Sales Return and “Deduct sent from stock” in Pending Order change the stock. Off by default for every user.', cfg.stock);
               })()}</div>
+            <h3 class="ap-h" style="margin-top:20px;">🏷️ Sale Price <span style="font-weight:500;color:#6a7898;">— what ${isAll ? 'users' : 'this user'} can do in the Sale Price window</span></h3>
+            <div class="ap-wgrid">${SPA.map(([id, ic, nm, ds]) => {
+              const forced = !isAll && spAll.has(id), glob = !actOwn.has(id) && !(!isAll && actAll.has(id));   // glob = allowed by the general Actions switches above
+              const on = !spOff.has(id) && !forced && (spOnS.has(id) || glob);
+              return `<label class="ap-wcard${on ? '' : ' off'}"><span class="ap-wic">${ic}</span><span class="ap-wnm">${esc(nm)}<small style="color:#6a7898;font-weight:600;">${esc(ds)}</small>${forced ? '<small>Off for all users</small>' : ''}</span><span class="ap-sw"><input type="checkbox" class="ap-sptog" data-a="${id}"${on ? ' checked' : ''}${forced ? ' disabled' : ''}><i></i></span></label>`;
+            }).join('')}</div>
             <h3 class="ap-h" style="margin-top:20px;">👤 Personal settings</h3>
             <div class="ap-wgrid">
               <label class="ap-wcard${cfg.separateSettings ? '' : ' off'}"><span class="ap-wic">🎛️</span><span class="ap-wnm">Separate settings for each user<small style="color:#6a7898;font-weight:600;">Theme, wallpaper, taskbar, profile &amp; reminders are saved per user</small></span><span class="ap-sw"><input type="checkbox" class="ap-septog"${cfg.separateSettings ? ' checked' : ''}><i></i></span></label>
@@ -15349,6 +15417,22 @@
             if (wScope === '__all__') cfg.actions.all = [...set]; else if (set.size) cfg.actions.users[wScope] = [...set]; else delete cfg.actions.users[wScope];
             await writeAccess(cfg);
             toast(enabled ? '✅ Action enabled' : '⛔ Action disabled');
+          } catch (e) { toast('⚠️ Could not save: ' + (e.message || e), 'warning'); }
+          viewWindows();
+        }
+        async function setSaleActions(ids, enabled) {
+          try {
+            const cfg = await readAccess();
+            const sp = cfg.salePrice, all = wScope === '__all__';
+            const off = new Set(all ? sp.all : (sp.users[wScope] || [])), on = new Set(all ? sp.on.all : (sp.on.users[wScope] || []));
+            ids.forEach(id => { if (enabled) { off.delete(id); on.add(id); } else { off.add(id); on.delete(id); } });   // ON is remembered, so it also works when the general switch is off
+            if (all) { sp.all = [...off]; sp.on.all = [...on]; }
+            else {
+              if (off.size) sp.users[wScope] = [...off]; else delete sp.users[wScope];
+              if (on.size) sp.on.users[wScope] = [...on]; else delete sp.on.users[wScope];
+            }
+            await writeAccess(cfg);
+            toast(enabled ? '✅ Sale Price action enabled' : '⛔ Sale Price action disabled');
           } catch (e) { toast('⚠️ Could not save: ' + (e.message || e), 'warning'); }
           viewWindows();
         }
@@ -15577,6 +15661,7 @@
           if (e.target.id === 'apHT') { hArea = e.target.value; viewHistory(false); }
           if (e.target.classList.contains('ap-wtog')) setWindows([e.target.dataset.w], e.target.checked);
           if (e.target.classList.contains('ap-atog')) setActions([e.target.dataset.a], e.target.checked);
+          if (e.target.classList.contains('ap-sptog')) setSaleActions([e.target.dataset.a], e.target.checked);
           if (e.target.classList.contains('ap-septog')) setSeparate(e.target.checked);
           if (e.target.classList.contains('ap-stog')) setStockAccess('stock', e.target.checked);
           if (e.target.classList.contains('ap-swtog')) setStockAccess('stockWin', e.target.checked);
