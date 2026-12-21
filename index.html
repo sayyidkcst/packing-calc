@@ -3496,7 +3496,8 @@
     /* the one visible app screen */
     html.mobile-app #priceWindow.mobile-active, html.mobile-app #stockWindow.mobile-active,
     html.mobile-app #loadWindow.mobile-active,  html.mobile-app #calcWindow.mobile-active,
-    html.mobile-app #contactWindow.mobile-active, html.mobile-app #salesReturnWindow.mobile-active, html.mobile-app #pendingWindow.mobile-active {
+    html.mobile-app #contactWindow.mobile-active, html.mobile-app #salesReturnWindow.mobile-active, html.mobile-app #pendingWindow.mobile-active,
+    html.mobile-app #upiWindow.mobile-active, html.mobile-app #salePriceWindow.mobile-active {
       display: flex !important; flex-direction: column;
       position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
       bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
@@ -3505,7 +3506,7 @@
       border: none !important; border-radius: 0 !important; box-shadow: none !important;
     }
     html.mobile-app #loadWindow.mobile-active > .window-content,
-    html.mobile-app #calcWindow.mobile-active > .window-content, html.mobile-app #salesReturnWindow.mobile-active > .window-content, html.mobile-app #pendingWindow.mobile-active > .window-content { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    html.mobile-app #calcWindow.mobile-active > .window-content, html.mobile-app #salesReturnWindow.mobile-active > .window-content, html.mobile-app #pendingWindow.mobile-active > .window-content, html.mobile-app #upiWindow.mobile-active > .window-content, html.mobile-app #salePriceWindow.mobile-active > .window-content { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     html.mobile-app .window-content { overflow-x: hidden; }
     /* 16px inputs stop iOS from zooming the page when a box is tapped */
     html.mobile-app input, html.mobile-app select, html.mobile-app textarea { font-size: 16px !important; }
@@ -3701,15 +3702,21 @@
     html.mobile-app #salesReturnWindow .sr-sw input:checked + i::after { transform: translateX(22px); }
     /* bottom tab bar */
     html.mobile-app #mobileNav {
-      display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; overflow-x: auto; scrollbar-width: none;   /* many tabs: swipe the bar sideways */
       height: calc(58px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
       background: linear-gradient(180deg, #2f6fe0 0%, #0a3a9c 100%); border-top: 1px solid #a8c8f0;
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.35);
     }
     html.mobile-app #mobileNav button {
-      flex: 1; min-width: 0; border: none; background: transparent; color: #cfe2ff; font: inherit; font-size: 0.62rem; font-weight: 700;
+      flex: 1 0 52px; min-width: 0; border: none; background: transparent; color: #cfe2ff; font: inherit; font-size: 0.62rem; font-weight: 700;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 0; cursor: pointer;
     }
+    html.mobile-app #mobileNav::-webkit-scrollbar { display: none; }
+    html.mobile-app #upiWindow .up-content, html.mobile-app #salePriceWindow .up-content { padding: 10px; }
+    html.mobile-app #upiWindow .up-table { min-width: 560px; }
+    html.mobile-app #salePriceWindow .up-table { min-width: 430px; }
+    html.mobile-app #upiWindow .up-tools .aero-btn, html.mobile-app #salePriceWindow .up-tools .aero-btn { height: 44px; }
+    html.mobile-app #upiWindow .up-search input, html.mobile-app #salePriceWindow .up-search input { height: 44px; }
     html.mobile-app #mobileNav button .mn-icon { font-size: 1.35rem; line-height: 1; }
     html.mobile-app #mobileNav button.active { color: #fff; background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 3px 0 #ffce54; }
   
@@ -6270,6 +6277,8 @@
     <button type="button" data-mtab="loadWindow"><span class="mn-icon">🚚</span><span>Load Calc</span></button>
     <button type="button" data-mtab="calcWindow"><span class="mn-icon">📦</span><span>Packing Calc</span></button>
     <button type="button" data-mtab="contactWindow"><span class="mn-icon">📇</span><span>Contacts</span></button>
+    <button type="button" data-mtab="upiWindow"><span class="mn-icon">💳</span><span>UPI IDs</span></button>
+    <button type="button" data-mtab="salePriceWindow"><span class="mn-icon">🏷️</span><span>Sale Price</span></button>
   </nav>
 
   <div class="desktop-context-menu" id="desktopContextMenu">
@@ -16274,7 +16283,7 @@ create policy "contacts_open_access" on public.contacts
 
       // ==================== MOBILE APP MODE ====================
       const IS_MOBILE_APP = document.documentElement.classList.contains('mobile-app');
-      const MOBILE_TABS = ['priceWindow', 'stockWindow', 'salesReturnWindow', 'pendingWindow', 'loadWindow', 'calcWindow', 'contactWindow'];
+      const MOBILE_TABS = ['priceWindow', 'stockWindow', 'salesReturnWindow', 'pendingWindow', 'loadWindow', 'calcWindow', 'contactWindow', 'upiWindow', 'salePriceWindow'];
       function mobileShowTab(winId) {
         if (!MOBILE_TABS.includes(winId)) winId = MOBILE_TABS[0];
         if (window.kcstBlocked.has(winId)) winId = MOBILE_TABS.find(id => !window.kcstBlocked.has(id)) || winId;   // switched off by the admin
@@ -16293,6 +16302,8 @@ create policy "contacts_open_access" on public.contacts
         document.querySelectorAll('#mobileNav [data-mtab]').forEach(b => b.classList.toggle('active', b.dataset.mtab === winId));
         try { localStorage.setItem('mobile_last_tab', winId); } catch (e) {}
         if (winId === 'pendingWindow' && window.pdOnOpen) window.pdOnOpen();
+        if (winId === 'upiWindow' && window.upOnOpen) window.upOnOpen();
+        if (winId === 'salePriceWindow' && window.spOnOpen) window.spOnOpen();
         if (winId === 'stockWindow' && window.kcstAccess) window.kcstAccess.refresh();
       }
       if (IS_MOBILE_APP) {
