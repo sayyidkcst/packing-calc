@@ -3,6 +3,9 @@
 <head>
   <script>window.kcstBlocked=new Set();window.kcstPerm={add:true,edit:true,del:true,spAdd:true,spEdit:true,spDel:true,stock:false,stockWin:false};document.documentElement.classList.add('perm-no-stock','perm-no-stockwin');try{if(sessionStorage.getItem("kcst_auth_token")||localStorage.getItem("kcst_auth_token"))document.documentElement.classList.add("authed");}catch(e){}try{var _t=localStorage.getItem("ui_theme_cache");if(_t==="win7"||_t==="win98"||_t==="xp"||_t==="grid")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
   <meta charset="UTF-8">
+  <link rel="preconnect" href="https://rrtpnknbrrcwzmlqeyha.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a3a9c">
   <meta name="mobile-web-app-capable" content="yes">
@@ -6304,7 +6307,7 @@
     const bootOverlay = document.getElementById('bootOverlay');
     const bootStatus = document.getElementById('bootStatus');
     const BOOT_START_TIME = Date.now();
-    const MIN_BOOT_DURATION = 1800;
+    const MIN_BOOT_DURATION = 300;   // was 1800 ms of waiting for nothing
 
     function setBootStatus(text, type = '') {
       if (!bootStatus) return;
@@ -6984,6 +6987,8 @@
           const cached = localStorage.getItem(WALLPAPER_UPLOADS_KEY);
           if (cached) uploadedWallpapers = JSON.parse(cached) || [];
         } catch (e) { uploadedWallpapers = []; }
+        rebuildAllWallpapers();
+        await new Promise(r => setTimeout(r, 2500));   // the uploaded pictures can be several MB: fetch them after the desktop is ready
 
         try {
           const result = await withTimeout(
@@ -7033,6 +7038,7 @@
         try { cached = localStorage.getItem('wallpaper'); } catch (e) {}
         if (cached) applyWallpaper(cached);
         try { applyWallpaperMode(localStorage.getItem('wallpaper_mode') || 'fill'); } catch (e) { applyWallpaperMode('fill'); }
+        if (cached) await new Promise(r => setTimeout(r, 1500));   // the saved picture is already on screen — refresh it quietly later, not during start-up
 
         try {
           const result = await withTimeout(
@@ -8080,6 +8086,9 @@
       });
 
       async function loadProducts(attempt = 1) {
+        if (attempt === 1 && !products.length) {
+          try { const c = JSON.parse(localStorage.getItem('products_cache_v1') || 'null'); if (Array.isArray(c) && c.length) { products = c; filteredProducts = [...products]; renderCustomerFilter(); applyFilters(); } } catch (e) {}
+        }
         showLoading('price'); setSyncing();
         try {
           const result = await withTimeout(
@@ -8095,6 +8104,7 @@
             unit: p.unit || 'Pcs', size: p.size || '', sizeUnit: p.size_unit || 'mm'
           }));
           filteredProducts = [...products];
+          try { localStorage.setItem('products_cache_v1', JSON.stringify(products)); } catch (e) {}
           setOnlineStatus(true);
           renderCustomerFilter();
           applyFilters();
@@ -8588,7 +8598,10 @@
         priceCount.textContent = filteredProducts.length;
       }
 
+      let productsCacheTimer = null;
       function applyFilters() {
+        clearTimeout(productsCacheTimer);
+        productsCacheTimer = setTimeout(() => { if (products.length) { try { localStorage.setItem('products_cache_v1', JSON.stringify(products)); } catch (e) {} } }, 1500);
         const customerQuery = customerFilter.value;
         const searchQuery = searchInput.value.trim().toLowerCase();
         filteredProducts = products.filter(p => {
@@ -10146,6 +10159,9 @@
       const stockTotalText = (i, kg) => isLiquidUnit(i.sizeUnit) ? `${stockTotalPcs(i)} pcs` : `${formatQty(kg === undefined ? i.totalKg : kg)} kg`;
 
       async function loadStock(attempt = 1) {
+        if (attempt === 1 && !stockItems.length) {
+          try { const c = JSON.parse(localStorage.getItem('stock_cache_v1') || 'null'); if (Array.isArray(c) && c.length) { stockItems = c; applyStockFilters(); } } catch (e) {}
+        }
         showLoading('stock');
         stockStatusDot.className = 'status-dot syncing';
         try {
@@ -10157,6 +10173,7 @@
           const { data, error } = result;
           if (error) throw error;
           stockItems = (data || []).map(mapStockRow);
+          try { localStorage.setItem('stock_cache_v1', JSON.stringify(stockItems)); } catch (e) {}
           stockStatusDot.className = 'status-dot online';
           applyStockFilters();
         } catch (err) {
@@ -10265,7 +10282,10 @@
         stockTableBody.innerHTML = html;
       }
 
+      let stockCacheTimer = null;
       function applyStockFilters() {
+        clearTimeout(stockCacheTimer);
+        stockCacheTimer = setTimeout(() => { if (stockItems.length) { try { localStorage.setItem('stock_cache_v1', JSON.stringify(stockItems)); } catch (e) {} } }, 1500);
         const query = stockSearchInput.value.trim().toLowerCase();
         // category drop-down: All / each category in use / items with no category
         const cats = [...new Set(stockItems.map(i => i.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
@@ -16326,20 +16346,20 @@ create policy "contacts_open_access" on public.contacts
 
       // Load data in parallel (capped with timeouts so nothing hangs)
       // never let a slow database keep the desktop waiting: continue after 6 s, the lists fill in when the data arrives
-      await Promise.race([new Promise(r => setTimeout(r, 6000)), Promise.allSettled([
-        loadCompanySettings(),
-        loadUserProfile(),
-        loadReminders(),
-        loadContacts(),
-        loadUploadedWallpapers(),
-        loadWallpaper(),
-        loadEmployees(),
-        loadNotes(),
-        loadProducts(),
-        loadVehicles(),
-        loadInvoices(),
-        loadStock()
-      ])]);
+      // Everything starts at once, but the desktop only waits for what is on screen first (company, profile, wallpaper — all painted
+      // from the saved copy straight away). Lists (stock, prices, vehicles, invoices …) keep loading behind the scenes and fill in when ready.
+      let firstVisit = true; try { firstVisit = !localStorage.getItem(COMPANY_SETTINGS_KEY); } catch (e) {}
+      const firstScreen = [loadCompanySettings(), loadUserProfile(), loadReminders(), loadContacts(), loadWallpaper()];
+      const lists = [loadStock(), loadProducts(), loadEmployees(), loadVehicles(), loadInvoices(), loadNotes(), loadUploadedWallpapers()];
+      // returning visitor: everything is already on screen from the saved copy, so open at once; first visit on this device: wait a moment for the real names / wallpaper
+      if (firstVisit) await Promise.race([new Promise(r => setTimeout(r, 1500)), Promise.allSettled(firstScreen)]);
+      if (IS_MOBILE_APP) {
+        // on a phone the first tab is a list: if there is no saved copy of it yet, give its data a short head start so it is not empty
+        const lastTab = (() => { try { return localStorage.getItem('mobile_last_tab') || 'priceWindow'; } catch (e) { return 'priceWindow'; } })();
+        const cacheKey = lastTab === 'stockWindow' ? 'stock_cache_v1' : lastTab === 'priceWindow' ? 'products_cache_v1' : null;
+        let haveCache = true; try { haveCache = !cacheKey || !!localStorage.getItem(cacheKey); } catch (e) {}
+        if (!haveCache) await Promise.race([new Promise(r => setTimeout(r, 2500)), (lastTab === 'stockWindow' ? lists[0] : lists[1]).catch(() => {})]);
+      }
 
       loadNotepadDraft();
       resetAllFields();
