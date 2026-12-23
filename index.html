@@ -12329,9 +12329,9 @@
       // ==================== PRINT & EXCEL ORDER (LOOSE, 100 gm, … then others) ====================
       // Used by: Stock List print, Export Excel and Order Excel → Bags print. Each group keeps the list's own order inside it.
       const PO_KEY = 'stock_print_order';
-      const PO_DEFAULT = 'LOOSE + RAW RAGI, 250 gm, 100 gm, 50 gm, ltr, ml';   // commas = groups in order, + = several things in one group, a bare unit (ltr, ml) = any size in that unit
+      const PO_DEFAULT = 'LOOSE + RAW RAGI, 250 gm, 100 gm + 50 gm + vinegar, ltr, ml';   // commas = groups in order, + = several things in one group, a bare unit (ltr, ml) = any size in that unit
       let poCfg = { on: true, text: PO_DEFAULT };
-      try { const c = JSON.parse(localStorage.getItem(PO_KEY) || 'null'); if (c && typeof c.text === 'string') poCfg = { on: c.on !== false, text: ['loose,100gm', 'loose,100gm,250gm', 'loose,100gm+50gm+vineger1ltr+vineger500ml,250gm', 'loose,250gm,100gm,50gm,ltr,ml'].includes(c.text.toLowerCase().replace(/\s+/g, '')) ? PO_DEFAULT : c.text }; } catch (e) {}   // the earlier defaults are upgraded
+      try { const c = JSON.parse(localStorage.getItem(PO_KEY) || 'null'); if (c && typeof c.text === 'string') poCfg = { on: c.on !== false, text: ['loose,100gm', 'loose,100gm,250gm', 'loose,100gm+50gm+vineger1ltr+vineger500ml,250gm', 'loose,250gm,100gm,50gm,ltr,ml', 'loose+rawragi,250gm,100gm,50gm,ltr,ml', 'loose+rawragi,250gm,100gm+50gm,ltr,ml'].includes(c.text.toLowerCase().replace(/\s+/g, '')) ? PO_DEFAULT : c.text }; } catch (e) {}   // the earlier defaults are upgraded
       const poEsc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const poNorm = (t) => String(t || '').toLowerCase().replace(/(\d)\s+([a-z])/g, '$1$2')
         .replace(/(\d)(gms|gm|grams?|g)\b/g, '$1gm').replace(/(\d)(kgs|kg)\b/g, '$1kg').replace(/(\d)(ltrs?|litres?|liters?|l)\b/g, '$1ltr').replace(/vineg[ae]r/g, 'vinegar');   // vineger / vinegar count the same
@@ -12351,9 +12351,16 @@
         const res = toks.map(poRegexes);
         return list.map((it, n) => ({ it, n, g: poGroupOf(res, textFn(it)) })).sort((a, b) => a.g - b.g || a.n - b.n).map(o => o.it);
       }
+      // true at position i when the next item belongs to another group (and after the last item): a thin line is drawn there in the Order Excel print
+      function poBreaks(list, textFn) {
+        const toks = poTokens(poCfg.text);
+        if (!poCfg.on || !toks.length) return list.map(() => false);
+        const res = toks.map(poRegexes), g = list.map(it => poGroupOf(res, textFn(it)));
+        return g.map((v, i) => i === g.length - 1 || v !== g[i + 1]);
+      }
       function openPrintOrderModal() {
         const html = `
-          <div class="modal-field"><label>Order of groups (separate with commas)</label><div class="input-wrap"><input type="text" id="poText" placeholder="LOOSE + RAW RAGI, 250 gm, 100 gm, 50 gm, ltr, ml" autocomplete="off" value="${escapeHtml(poCfg.text)}"></div></div>
+          <div class="modal-field"><label>Order of groups (separate with commas)</label><div class="input-wrap"><input type="text" id="poText" placeholder="LOOSE + RAW RAGI, 250 gm, 100 gm + 50 gm + vinegar, ltr, ml" autocomplete="off" value="${escapeHtml(poCfg.text)}"></div></div>
           <div style="font-size:0.72rem;color:#4a6a8a;margin:-2px 0 8px;">Items in the first group come first, then the second, and so on. Use + to put several in one group (for example 100 gm + 50 gm). A unit alone (ltr, ml) means every size in that unit. Everything else comes last as “other”. Inside each group the list keeps its normal order.</div>
           <div id="poPreview" style="font-size:0.78rem;font-weight:700;color:#0a2862;margin-bottom:10px;line-height:1.5;"></div>
           <label style="display:flex;gap:8px;align-items:center;font-weight:700;color:#0a2862;margin-bottom:12px;cursor:pointer;"><input type="checkbox" id="poOn"${poCfg.on ? ' checked' : ''}> Use this order for Print and Excel</label>
@@ -12625,11 +12632,57 @@
           obCompute(row);
           rows.push(row);
         });
-        return { rows, title };
+        return { rows, title, listDate: obFindDate(aoa.slice(0, hi)) || obListDate(title) };
       }
 
-      function obPrint(rows, title) {
+      // Extra names printed after an item for a particular party (the party is found in the Excel's heading lines / file name,
+      // or chosen by hand in the preview). Add more parties or items here. `items` can also be a function of isSaturday.
+      const OB_CORIANDER_BB = [
+        { re: /coriander\s*powder\s*loose\s*premium?e?\b/i, add: '(മഞ്ഞൾ മല്ലി)' },   // Premium first, so it is not taken as the plain one
+        { re: /coriander\s*powder\s*loose\b/i, add: '(റബ്ബർ മല്ലി)' }
+      ];
+      const OB_CORIANDER_BBA = [
+        { re: /coriander\s*powder\s*loose\s*premium?e?\b/i, add: '(D മല്ലി)' },
+        { re: /coriander\s*powder\s*loose\b/i, add: '(കെട്ടിയ മല്ലി)' }
+      ];
+      const OB_PARTY_NAMES = [
+        { label: 'BB Executive', party: /bb\s*ex[ei]c/i, items: OB_CORIANDER_BB },
+        { label: 'BBA Executive', party: /bba\s*ex[ei]c/i, items: (isSat) => isSat ? OB_CORIANDER_BB : OB_CORIANDER_BBA }   // Saturday = same names as BB Executive, other days = their own
+      ];
+      // The list's date, read from the Excel itself: text such as 26-12-2026, 26/12/26, 2026-12-26, 26 Dec 2026, or a real Excel date cell
+      // (stored as a number like 46387) anywhere in the heading rows. Returns null when the Excel has no date.
+      function obListDate(title) {
+        const t = title.join(' ');
+        let m = t.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+        if (m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) return new Date(+m[3], +m[2] - 1, +m[1]);
+        m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) return new Date(+m[1], +m[2] - 1, +m[3]);
+        m = t.match(/(\d{1,2})[\s-]+([A-Za-z]{3})[a-z]*[\s,.-]+(\d{4})/);
+        if (m) { const mi = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(m[2].toLowerCase()); if (mi >= 0) return new Date(+m[3], mi, +m[1]); }
+        m = t.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2})(?!\d)/);
+        if (m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) return new Date(2000 + +m[3], +m[2] - 1, +m[1]);
+        return null;
+      }
+      function obFindDate(headRows) {
+        const fromCell = (c) => {
+          if (c instanceof Date && !isNaN(c)) return new Date(c.getFullYear(), c.getMonth(), c.getDate());
+          if (typeof c === 'number' && c > 40000 && c < 60000) { const u = new Date(Math.round((c - 25569) * 86400000)); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }
+          if (typeof c === 'string' && c.trim()) return obListDate([c]);
+          return null;
+        };
+        const labelled = headRows.filter(r => r.some(c => /date|delivery|dispatch/i.test(String(c))));
+        for (const group of [labelled, headRows]) for (const r of group) for (const c of r) { const d = fromCell(c); if (d) return d; }
+        return null;
+      }
+      function obPartyName(name, party, isSat) {
+        if (!party) return name;
+        const list = typeof party.items === 'function' ? party.items(!!isSat) : party.items;
+        const hit = list.find(a => a.re.test(name));
+        return hit ? name + ' ' + hit.add : name;
+      }
+      function obPrint(rows, title, party = null, isSat = false) {
         rows = poOrder(rows, r => r.name);   // same LOOSE / 100 gm … order as the stock list
+        const poBrk = poBreaks(rows, r => r.name);
         const dateStr = formatDateTimeDDMMYYYY(new Date());
         let totBags = 0, totAmt = 0, totTax = 0, body = '';
         const hasAmt = rows.some(r => r.amount !== null);
@@ -12640,8 +12693,8 @@
           if (r.amount !== null) totAmt += r.amount;
           if (r.taxable !== null) totTax += r.taxable;
           const per = parseFloat(r.perBag) || 0;
-          body += `<tr>
-            <td>${i + 1}</td><td>${escapeHtml(r.name)}</td>
+          body += `<tr${poBrk[i] ? ' class="grp-end"' : ''}>
+            <td>${i + 1}</td><td>${escapeHtml(obPartyName(r.name, party, isSat))}</td>
             <td style="text-align:center;">${formatQty(r.qty)} ${escapeHtml(r.unit)}</td>
             <td style="text-align:center; font-weight:700;">${r.bags === null ? '—' : (r.bags || '-')}</td>
             <td style="text-align:center; font-weight:700;">${fmtQtyU(r.extra, r.countUnit)}${per > 0 ? '' : ' ' + r.countUnit}</td>
@@ -12665,6 +12718,7 @@
               .footer { margin-top: 20px; text-align: center; font-size: 0.7rem; color: #4a6a8a; border-top: 1px solid #a8c8f0; padding-top: 12px; }
               .print-btn { position: fixed; top: 16px; right: 16px; padding: 10px 22px; background: #15419c; color: white; border: 1px solid #0a2862; border-radius: 3px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
               @media print { body { padding: 15px; } .print-btn { display: none; } tr { page-break-inside: avoid; } }
+            tbody tr.grp-end td { border-bottom: 1px solid #0a2862; }
             </style></head><body>
             <button class="print-btn" onclick="window.print()">🖨️ Print</button>
             ${getCompanySettingsHeaderHTML(true)}
@@ -12690,21 +12744,32 @@
         w.document.close();
       }
 
-      function openOrderBagModal(rows, title, fileName) {
+      function openOrderBagModal(rows, title, fileName, listDate = null) {
         const missing = rows.filter(r => !(parseFloat(r.perBag) > 0)).length;
         const grand = rows.reduce((a, r) => a + (r.amount || 0), 0);
         const grandTax = rows.reduce((a, r) => a + (r.taxable || 0), 0);
         const fmtMoney = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const grandTxt = (rows.some(r => r.taxable !== null) ? ` · 🧾 Taxable ₹ ${fmtMoney(grandTax)}` : '') +
           (rows.some(r => r.amount !== null) ? ` · 💰 Total ₹ ${fmtMoney(grand)}` : '');
+        const detIdx = OB_PARTY_NAMES.findIndex(pt => pt.party.test(title.join(' ') + ' ' + fileName));
+        const detected = detIdx >= 0 ? OB_PARTY_NAMES[detIdx] : null;
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const autoSat = !!listDate && listDate.getDay() === 6;   // only the date inside the Excel counts, never today's date
+        const autoTxt = listDate ? `Excel date — ${dayNames[listDate.getDay()]} ${pad2(listDate.getDate())}-${pad2(listDate.getMonth() + 1)}-${listDate.getFullYear()}` : 'No date found in the Excel — choose the day';
         const html = `
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-weight:700; color:#0a2862; margin:0 0 8px;">Extra Malayalam names for:
+            <select id="obParty" style="height:30px; border:1px solid #a8c8f0; border-radius:4px; padding:0 8px; font-weight:700; color:#0a2862;"><option value="">None</option>${OB_PARTY_NAMES.map((pt, i) => `<option value="${i}"${i === detIdx ? ' selected' : ''}>${escapeHtml(pt.label)}</option>`).join('')}</select>
+            Day:
+            <select id="obDay" style="height:30px; border:1px solid #a8c8f0; border-radius:4px; padding:0 8px; font-weight:700; color:#0a2862;"><option value="auto">${escapeHtml(autoTxt)}</option><option value="sat">Saturday</option><option value="other">Other day</option></select>
+            <span class="stock-hint" style="flex-basis:100%; font-weight:600; margin:0;">Coriander powder loose · Premium — BB: റബ്ബർ മല്ലി / മഞ്ഞൾ മല്ലി · BBA: on Saturday the same as BB, other days കെട്ടിയ മല്ലി / D മല്ലി</span></div>
           <div class="stock-hint" style="margin-bottom:6px;">📄 ${escapeHtml(fileName)} · ${rows.length} items${grandTxt}${missing ? ` · <b style="color:#c0392b;">${missing} without Pcs/Bag (type it below, or leave blank to print the total only)</b>` : ' · all matched'}</div>
           <div style="max-height:50vh; overflow:auto; border:1px solid #a8c8f0;">
             <table class="price-table" style="width:100%;">
               <thead><tr><th>Item</th><th style="text-align:center;">Order</th><th style="text-align:center;">Total</th><th style="text-align:center;">Pcs/Bag</th><th style="text-align:center;">Bags</th><th style="text-align:center;">Extra</th></tr></thead>
               <tbody>
                 ${rows.map((r, i) => `<tr data-i="${i}" style="${parseFloat(r.perBag) > 0 ? '' : 'background:#fff1e8;'}">
-                  <td style="font-weight:700;">${escapeHtml(r.name)}<div class="stock-sub">${r.src ? '✔ ' + r.src : '⚠ not found in Stock / Price List'}</div></td>
+                  <td style="font-weight:700;"><span class="ob-nm">${escapeHtml(obPartyName(r.name, detected, autoSat))}</span><div class="stock-sub">${r.src ? '✔ ' + r.src : '⚠ not found in Stock / Price List'}</div></td>
                   <td style="text-align:center;">${formatQty(r.qty)} ${escapeHtml(r.unit)}</td>
                   <td style="text-align:center;">${formatQty(r.total)} ${r.countUnit}</td>
                   <td style="text-align:center;"><input type="number" class="ob-per" min="0" step="1" value="${r.perBag}" style="width:64px; text-align:center;"></td>
@@ -12718,8 +12783,16 @@
             <button class="aero-btn" id="modalCancelBtn" type="button">Close</button>
             <button class="aero-btn primary" id="modalSaveBtn" type="button">🖨️ Print</button>
           </div>`;
-        const overlay = openModal(stockWindow, '📥 Order → Bags & Extra Pcs', html, async () => { obPrint(rows, title); return false; });
+        const pickedParty = () => { const v = overlay.querySelector('#obParty').value; return v === '' ? null : OB_PARTY_NAMES[+v]; };
+        const isSatNow = () => { const d = overlay.querySelector('#obDay').value; return d === 'sat' ? true : d === 'other' ? false : autoSat; };
+        const overlay = openModal(stockWindow, '📥 Order → Bags & Extra Pcs', html, async () => { obPrint(rows, title, pickedParty(), isSatNow()); return false; });
         overlay.querySelector('.window-modal').style.maxWidth = '820px';
+        const repaintNames = () => {
+          const pt = pickedParty(), sat = isSatNow();
+          overlay.querySelectorAll('tbody tr[data-i]').forEach(tr => { tr.querySelector('.ob-nm').textContent = obPartyName(rows[+tr.dataset.i].name, pt, sat); });
+        };
+        overlay.querySelector('#obParty').addEventListener('change', repaintNames);
+        overlay.querySelector('#obDay').addEventListener('change', repaintNames);
         overlay.querySelector('tbody').addEventListener('input', (e) => {
           const inp = e.target.closest('.ob-per'); if (!inp) return;
           const tr = inp.closest('tr'), r = rows[+tr.dataset.i];
@@ -12740,9 +12813,9 @@
           const X = await loadXlsxLib();
           const wb = X.read(await file.arrayBuffer(), { type: 'array' });
           const aoa = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-          const { rows, title } = obBuildRows(aoa, obBuildIndex(stockItems), obBuildIndex(products));
+          const { rows, title, listDate } = obBuildRows(aoa, obBuildIndex(stockItems), obBuildIndex(products));
           if (!rows.length) { showToast('No items found in this Excel', 'warning'); return; }
-          openOrderBagModal(rows, title, file.name);
+          openOrderBagModal(rows, title, file.name, listDate);
         } catch (err) {
           showToast('Could not read Excel: ' + (err.message || err), 'warning');
         } finally { hideLoading('stock'); }
