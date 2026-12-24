@@ -4784,10 +4784,29 @@
     #routeWindow .up-act .aero-btn { border-radius: 8px; min-height: 28px; padding: 0 9px; }
     #routeWindow .up-empty { text-align: center; padding: 34px 10px; color: #6d7f9f; font-weight: 700; }
 
-    #routeWindow { width: 760px; }
+    #routeWindow { width: 1000px; }
     #routeWindow .sp-num { text-align: right; font-weight: 800; color: #26357f; font-variant-numeric: tabular-nums; white-space: nowrap; }
     #routeWindow .up-table th.sp-num { color: #5b6f94; font-weight: 700; }
 
+    #routeWindow .rm-calwrap { background: transparent; border: 0; box-shadow: none; }
+    #routeWindow .rm-cal { display: grid; grid-template-columns: repeat(6, minmax(128px, 1fr)); gap: 8px; align-items: start; min-height: 100%; }
+    #routeWindow .rm-col { background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.06); min-height: 120px; }
+    #routeWindow .rm-col.today { border-color: #3a4fb5; box-shadow: 0 0 0 2px rgba(58, 79, 181, 0.25), 0 2px 8px rgba(10, 40, 98, 0.08); }
+    #routeWindow .rm-colh { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; background: #f0f5fd; border-bottom: 1px solid #d5e0f2; font-weight: 800; color: #26357f; }
+    #routeWindow .rm-col.today .rm-colh { background: linear-gradient(180deg, #5a6fd6 0%, #3a4fb5 100%); color: #fff; }
+    #routeWindow .rm-colh small { font-size: 0.62rem; font-weight: 700; opacity: 0.85; }
+    #routeWindow .rm-cnt { background: rgba(58, 79, 181, 0.14); border-radius: 10px; padding: 0 8px; font-size: 0.7rem; }
+    #routeWindow .rm-col.today .rm-cnt { background: rgba(255, 255, 255, 0.25); }
+    #routeWindow .rm-cards { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+    #routeWindow .rm-card { position: relative; background: #f7f9ff; border: 1px solid #dbe3f7; border-left: 4px solid #5a6fd6; border-radius: 8px; padding: 6px 8px; }
+    #routeWindow .rm-card:hover { background: #eef2ff; }
+    #routeWindow .rm-rn { font-weight: 800; color: #0a2862; font-size: 0.8rem; line-height: 1.2; overflow-wrap: anywhere; padding-right: 2px; }
+    #routeWindow .rm-ex { margin-top: 2px; color: #4a5f80; font-size: 0.7rem; font-weight: 600; overflow-wrap: anywhere; }
+    #routeWindow .rm-acts { display: flex; gap: 4px; margin-top: 5px; }
+    #routeWindow .rm-acts .aero-btn { min-height: 22px; padding: 0 7px; border-radius: 6px; font-size: 0.7rem; }
+    #routeWindow .rm-none { text-align: center; color: #9aa8c6; font-size: 0.72rem; padding: 14px 4px; }
+    html.mobile-app #routeWindow .rm-cal { grid-template-columns: 1fr; }
+    html.mobile-app #routeWindow .rm-acts .aero-btn { min-height: 34px; padding: 0 12px; }
     #routeWindow .rm-day { display: inline-block; margin: 1px 3px 1px 0; background: #eef1ff; color: #26357f; border: 1px solid #c3ccf5; border-radius: 8px; padding: 0 7px; font-size: 0.68rem; font-weight: 700; }
     #routeWindow .rm-day.today { background: #3a4fb5; color: #fff; border-color: #26357f; }
     #routeWindow .rm-daypick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
@@ -4796,8 +4815,56 @@
     #routeWindow .rm-daypick span { display: inline-block; min-width: 46px; text-align: center; padding: 6px 8px; border: 1px solid #c3ccf5; border-radius: 9px; background: #fff; color: #26357f; font-weight: 700; font-size: 0.8rem; }
     #routeWindow .rm-daypick input:checked + span { background: linear-gradient(180deg, #5a6fd6 0%, #3a4fb5 100%); color: #fff; border-color: #26357f; }
     html.mobile-app #routeWindow .up-content { padding: 10px; }
-    html.mobile-app #routeWindow .up-table { min-width: 460px; }
     html.mobile-app #routeWindow .up-tools .aero-btn, html.mobile-app #routeWindow .up-search input { height: 44px; }
+
+    /* --- Route Manager: polished look --- */
+    #routeWindow .up-content { background: linear-gradient(180deg, #f3f5fc 0%, #e8ecf8 100%); }
+    #routeWindow .up-hero { position: relative; overflow: hidden; background: linear-gradient(120deg, #1f2c6b 0%, #3a4fb5 55%, #5a6fd6 100%); box-shadow: 0 8px 22px rgba(38, 53, 127, 0.32); padding: 14px 16px; }
+    #routeWindow .up-hero::after { content: ''; position: absolute; right: -36px; top: -46px; width: 170px; height: 170px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
+    #routeWindow .up-hero-ic { width: 46px; height: 46px; background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+    #routeWindow .up-hero-t { font-size: 1.18rem; letter-spacing: 0.2px; }
+    #routeWindow .up-hero-s { font-size: 0.76rem; opacity: 0.92; }
+    #routeWindow .rm-kpis { margin-left: auto; display: flex; gap: 8px; position: relative; z-index: 1; }
+    #routeWindow .rm-kpis .up-hero-kpi { margin-left: 0; min-width: 62px; padding: 6px 12px; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
+    #routeWindow .up-search { border-radius: 12px; border-color: #cdd6f0; box-shadow: 0 1px 3px rgba(38, 53, 127, 0.08); }
+    #routeWindow .up-tools .aero-btn.primary { border-radius: 12px; background: linear-gradient(180deg, #5a6fd6 0%, #3a4fb5 100%); border-color: #26357f; box-shadow: 0 3px 8px rgba(58, 79, 181, 0.4); }
+    #routeWindow .rm-chips .up-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 13px 4px 8px; border-color: #d3dbf2; }
+    #routeWindow .rm-chips .up-chip.active { background: linear-gradient(180deg, #5a6fd6 0%, #3a4fb5 100%); border-color: #26357f; }
+    #routeWindow .rm-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--rc, #9aa8c6); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); flex: none; }
+    #routeWindow .rm-cal { gap: 10px; }
+    #routeWindow .rm-col { border-radius: 14px; border: 1px solid #d9e0f3; background: #fbfcff; box-shadow: 0 3px 10px rgba(38, 53, 127, 0.08); }
+    #routeWindow .rm-col.today { border-color: #3a4fb5; box-shadow: 0 0 0 2px rgba(58, 79, 181, 0.28), 0 6px 16px rgba(38, 53, 127, 0.16); }
+    #routeWindow .rm-colh { padding: 10px 11px; background: linear-gradient(180deg, #eef1ff 0%, #e2e8fb 100%); border-bottom: 1px solid #d4dcf3; letter-spacing: 0.01em; }
+    #routeWindow .rm-col.wkend .rm-colh { background: linear-gradient(180deg, #fff4e8 0%, #fde5cc 100%); color: #8f4a06; border-bottom-color: #f2d4b0; }
+    #routeWindow .rm-col.today .rm-colh { background: linear-gradient(180deg, #5a6fd6 0%, #3a4fb5 100%); color: #fff; border-bottom-color: #26357f; }
+    #routeWindow .rm-cards { padding: 9px; gap: 8px; }
+    #routeWindow .rm-card { --rc: #3a4fb5; background: #fff; border: 1px solid #e3e8f7; border-left: 4px solid var(--rc); border-radius: 10px; padding: 8px 9px 8px 10px; box-shadow: 0 1px 3px rgba(38, 53, 127, 0.1); transition: box-shadow 0.15s, transform 0.15s; }
+    #routeWindow .rm-card:hover { background: #fff; box-shadow: 0 7px 16px rgba(38, 53, 127, 0.18); transform: translateY(-1px); }
+    #routeWindow .rm-rn { font-size: 0.85rem; padding-right: 0; }
+    #routeWindow .rm-ex { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: #3b4d73; font-size: 0.72rem; font-weight: 700; }
+    #routeWindow .rm-av { flex: none; width: 21px; height: 21px; border-radius: 50%; background: var(--rc); color: #fff; font-size: 0.58rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; letter-spacing: 0.02em; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+    #routeWindow .rm-acts { position: absolute; top: 5px; right: 5px; margin: 0; display: flex; gap: 3px; opacity: 0; transition: opacity 0.15s; }
+    #routeWindow .rm-card:hover .rm-acts, #routeWindow .rm-card:focus-within .rm-acts { opacity: 1; }
+    #routeWindow .rm-acts .aero-btn { width: 24px; min-height: 24px; padding: 0; border-radius: 7px; background: rgba(255, 255, 255, 0.96); border: 1px solid #cdd6f0; box-shadow: 0 1px 3px rgba(38, 53, 127, 0.18); }
+    #routeWindow .rm-none { border: 1px dashed #cdd6f0; border-radius: 10px; background: rgba(255, 255, 255, 0.55); color: #9aa8c6; padding: 16px 4px; }
+    html.mobile-app #routeWindow .rm-acts { position: static; opacity: 1; margin-top: 8px; }
+    html.mobile-app #routeWindow .rm-acts .aero-btn { width: auto; min-height: 36px; padding: 0 14px; }
+    html.mobile-app #routeWindow .rm-kpis .up-hero-kpi { min-width: 0; padding: 5px 8px; }
+    html.mobile-app #routeWindow .up-hero-s { display: none; }
+
+    /* --- Route Manager: tidy columns (wider, cards at the top, whole words, date under each day) --- */
+    #routeWindow { width: min(1180px, calc(100vw - 30px)); }
+    #routeWindow .rm-cal { grid-template-columns: repeat(6, minmax(158px, 1fr)); align-items: stretch; align-content: start; }
+    #routeWindow .rm-col { display: flex; flex-direction: column; align-self: stretch; }
+    #routeWindow .rm-cards { flex: 1; justify-content: flex-start; align-content: flex-start; }
+    #routeWindow .rm-card { flex: none; height: auto; }
+    #routeWindow .rm-rn { font-size: 0.82rem; overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+    #routeWindow .rm-colh { align-items: center; gap: 6px; }
+    #routeWindow .rm-dn { display: block; font-size: 0.86rem; line-height: 1.2; }
+    #routeWindow .rm-dt { display: block; font-size: 0.66rem; font-weight: 700; opacity: 0.75; margin-top: 1px; }
+    #routeWindow .rm-hr { display: flex; align-items: center; gap: 6px; flex: none; }
+    #routeWindow .rm-todaytag { background: #fff; color: #3a4fb5; border-radius: 8px; padding: 1px 7px; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.08em; }
+    html.mobile-app #routeWindow { width: auto; }
 
     /* ==================== TASKBAR POSITION (Top / Left / Bottom) — set in Settings ==================== */
     :root { --bar-w: 64px; --taskbar-width: 0px; }
@@ -6021,21 +6088,20 @@
     <div class="window-content up-content">
       <div class="up-hero">
         <div class="up-hero-ic">🛣️</div>
-        <div class="up-hero-tx"><div class="up-hero-t">Route Manager</div><div class="up-hero-s">Which executive runs which route, and on which days</div></div>
-        <div class="up-hero-kpi"><b id="rmKpi">0</b><span>Routes</span></div>
+        <div class="up-hero-tx"><div class="up-hero-t">Route Manager</div><div class="up-hero-s" id="rmHeroSub">Which executive runs which route, and on which days</div></div>
+        <div class="rm-kpis">
+          <div class="up-hero-kpi"><b id="rmKpiToday">0</b><span>Today</span></div>
+          <div class="up-hero-kpi"><b id="rmKpi">0</b><span>Routes</span></div>
+          <div class="up-hero-kpi"><b id="rmKpiEx">0</b><span>Executives</span></div>
+        </div>
       </div>
       <div class="up-tools">
         <div class="up-search"><input type="text" id="rmSearch" placeholder="🔍 Search route or executive…" autocomplete="off" spellcheck="false"><button type="button" id="rmSearchClear" class="up-search-clear" aria-label="Clear search" title="Clear" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
         <button class="aero-btn primary" id="rmAddBtn" type="button"><span>➕</span> Add</button>
       </div>
-      <div class="up-chips" id="rmChips"></div>
+      <div class="up-chips rm-chips" id="rmChips"></div>
       <div class="up-msg" id="rmMsg"></div>
-      <div class="up-tablewrap">
-        <table class="up-table">
-          <thead><tr><th style="width:56px;text-align:center;">Sl.No</th><th>Route Name</th><th style="width:24%;">Executive</th><th style="width:30%;">Days</th><th style="width:84px;"></th></tr></thead>
-          <tbody id="rmBody"></tbody>
-        </table>
-      </div>
+      <div class="up-tablewrap rm-calwrap"><div class="rm-cal" id="rmCal"></div></div>
     </div>
   </div>
 
@@ -11404,11 +11470,11 @@
       function rmSetup() {
         const win = document.getElementById('routeWindow');
         const $ = (id) => document.getElementById(id);
-        const bodyEl = $('rmBody'), msgEl = $('rmMsg'), searchEl = $('rmSearch'), clearBtn = $('rmSearchClear'), chipsEl = $('rmChips'), kpiEl = $('rmKpi');
-        const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const calEl = $('rmCal'), msgEl = $('rmMsg'), searchEl = $('rmSearch'), clearBtn = $('rmSearchClear'), kpiEl = $('rmKpi'), kpiExEl = $('rmKpiEx'), kpiTodayEl = $('rmKpiToday'), chipsEl = $('rmChips'), heroSubEl = $('rmHeroSub');
+        const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];   // no Sunday
         const todayName = () => DAYS[(new Date().getDay() + 6) % 7];
         const CACHE = 'routes_cache';
-        let items = [], query = '', dayFilter = '', busy = false;
+        let items = [], query = '', execFilter = '', busy = false;
         try { items = JSON.parse(localStorage.getItem(CACHE) || '[]'); } catch (e) { items = []; }
         const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify(items)); } catch (e) {} };
         const setMsg = (text, kind) => { msgEl.textContent = text || ''; msgEl.className = 'up-msg' + (kind ? ' ' + kind : ''); };
@@ -11427,28 +11493,40 @@
             return { ok: true };
           } catch (err) { return { ok: false, error: err }; }
         }
-        const shown = () => {
-          const q = query.trim().toLowerCase();
-          return items.filter(x => (!dayFilter || x.days.includes(dayFilter)) && (!q || x.route.toLowerCase().includes(q) || x.exec.toLowerCase().includes(q)))
-            .sort((a, b) => a.route.localeCompare(b.route, undefined, { numeric: true, sensitivity: 'base' }));
-        };
+        const matches = (x) => { const q = query.trim().toLowerCase(); return (!execFilter || x.exec.toLowerCase() === execFilter.toLowerCase()) && (!q || x.route.toLowerCase().includes(q) || x.exec.toLowerCase().includes(q)); };
+        const FULL = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+        // every executive gets the same colour everywhere (accent bar, avatar, filter chip)
+        const PALETTE = ['#3a4fb5', '#0f7a5a', '#c2570c', '#a8327d', '#0b7285', '#7a4fb5', '#b5313a', '#5c7a14'];
+        let colorMap = {};   // the first 8 executives (A to Z) each get their own colour
+        const execColor = (n) => (n && colorMap[String(n).toLowerCase()]) || '#9aa8c6';
+        const initials = (n) => { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return w.length ? (w.length === 1 ? w[0].slice(0, 2) : w[0][0] + w[w.length - 1][0]).toUpperCase() : '?'; };
+        // week calendar: one column per day, the routes of that day as cards
         function render() {
-          kpiEl.textContent = items.length;
           const td = todayName();
-          chipsEl.innerHTML = items.length ? [['', `All (${items.length})`], ...DAYS.map(d => [d, `${d}${d === td ? ' · today' : ''} (${items.filter(x => x.days.includes(d)).length})`])]
-            .map(([k, t]) => `<button type="button" class="up-chip${dayFilter === k ? ' active' : ''}" data-d="${k}">${escapeHtml(t)}</button>`).join('') : '';
-          const list = shown();
-          if (!list.length) {
-            bodyEl.innerHTML = `<tr><td colspan="5"><div class="up-empty">${items.length ? '🔍 Nothing matches' : '🛣️ No routes yet — tap ➕ Add'}</div></td></tr>`;
-            return;
-          }
-          bodyEl.innerHTML = list.map((x, i) => `<tr data-id="${escapeHtml(x.id)}">
-            <td class="up-c">${i + 1}</td>
-            <td class="up-name">${escapeHtml(x.route)}</td>
-            <td>${x.exec ? escapeHtml(x.exec) : '<span style="color:#9aa8c6;">—</span>'}</td>
-            <td>${x.days.length === 7 ? '<span class="rm-day">Every day</span>' : x.days.map(d => `<span class="rm-day${d === td ? ' today' : ''}">${d}</span>`).join('') || '—'}</td>
-            <td class="up-act"><button class="aero-btn row-edit-btn" type="button" title="Edit">✎</button><button class="aero-btn row-delete-btn" type="button" title="Delete">🗑️</button></td>
-          </tr>`).join('');
+          const wk = new Date(); wk.setHours(0, 0, 0, 0); wk.setDate(wk.getDate() - ((wk.getDay() + 6) % 7));   // Monday of this week
+          const weekDates = {}; DAYS.forEach((d, i) => { const dt = new Date(wk); dt.setDate(wk.getDate() + i); weekDates[d] = dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); });
+          const execs = [...new Set(items.map(x => x.exec).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+          if (execFilter && !execs.some(e => e.toLowerCase() === execFilter.toLowerCase())) execFilter = '';
+          colorMap = {}; execs.forEach((e, i) => { colorMap[e.toLowerCase()] = PALETTE[i % PALETTE.length]; });
+          kpiEl.textContent = items.length;
+          kpiExEl.textContent = execs.length;
+          kpiTodayEl.textContent = items.filter(x => x.days.includes(td)).length;
+          heroSubEl.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+          chipsEl.innerHTML = execs.length ? [['', 'All executives', null], ...execs.map(e => [e, e, execColor(e)])]
+            .map(([k, t, c]) => `<button type="button" class="up-chip${execFilter.toLowerCase() === k.toLowerCase() ? ' active' : ''}" data-e="${escapeHtml(k)}">${c ? `<span class="rm-dot" style="--rc:${c}"></span>` : ''}${escapeHtml(t)}</button>`).join('') : '';
+          const sorted = items.filter(matches).sort((a, b) => a.route.localeCompare(b.route, undefined, { numeric: true, sensitivity: 'base' }));
+          if (!items.length) { calEl.innerHTML = '<div class="up-empty" style="grid-column:1/-1;">🛣️ No routes yet — tap ➕ Add</div>'; return; }
+          calEl.innerHTML = DAYS.map(d => {
+            const list = sorted.filter(x => x.days.includes(d));
+            return `<div class="rm-col${d === td ? ' today' : ''}${d === 'Sat' || d === 'Sun' ? ' wkend' : ''}">
+              <div class="rm-colh"><div><span class="rm-dn">${FULL[d]}</span><span class="rm-dt">${weekDates[d]}</span></div><div class="rm-hr">${d === td ? '<span class="rm-todaytag">TODAY</span>' : ''}<span class="rm-cnt">${list.length}</span></div></div>
+              <div class="rm-cards">${list.length ? list.map(x => `<div class="rm-card" data-id="${escapeHtml(x.id)}" style="--rc:${execColor(x.exec)}" title="${escapeHtml(x.route)} — ${x.days.length === DAYS.length ? 'every day' : x.days.join(', ')}">
+                <div class="rm-rn">${escapeHtml(x.route)}</div>
+                <div class="rm-ex">${x.exec ? `<span>${escapeHtml(x.exec)}</span>` : '<span style="color:#9aa8c6;font-weight:600;">No executive</span>'}</div>
+                <div class="rm-acts"><button class="aero-btn row-edit-btn" type="button" title="Edit (all days of this route)">✎</button><button class="aero-btn row-delete-btn" type="button" title="Delete route">🗑️</button></div>
+              </div>`).join('') : '<div class="rm-none">No routes</div>'}</div>
+            </div>`;
+          }).join('');
         }
         // ----- add / edit -----
         async function openForm(id) {
@@ -11469,7 +11547,7 @@
             <div class="modal-field"><label>Executive</label><div class="input-wrap"><select id="rmExec" style="width:100%;">${execOpts(cur)}</select></div><div id="rmExecHint" style="font-size:0.7rem;color:#a02020;margin-top:3px;">${hintText()}</div></div>
             <div class="modal-field"><label>Days</label>
               <div class="rm-daypick" id="rmDays">${DAYS.map(d => `<label><input type="checkbox" value="${d}"${picked.includes(d) ? ' checked' : ''}><span>${d}</span></label>`).join('')}</div>
-              <div style="margin-top:6px;display:flex;gap:8px;"><button type="button" class="aero-btn" id="rmAllDays" style="height:28px;padding:0 10px;">Every day</button><button type="button" class="aero-btn" id="rmNoDays" style="height:28px;padding:0 10px;">Clear</button></div>
+              <div style="margin-top:6px;display:flex;gap:8px;"><button type="button" class="aero-btn" id="rmAllDays" style="height:28px;padding:0 10px;">All days</button><button type="button" class="aero-btn" id="rmNoDays" style="height:28px;padding:0 10px;">Clear</button></div>
             </div>
             <div class="modal-actions">
               <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
@@ -11525,11 +11603,11 @@
         }
         // ----- events -----
         $('rmAddBtn').addEventListener('click', () => openForm(null));
+        chipsEl.addEventListener('click', (e) => { const c = e.target.closest('.up-chip'); if (!c) return; execFilter = c.dataset.e; render(); });
         searchEl.addEventListener('input', () => { query = searchEl.value; clearBtn.hidden = !searchEl.value; render(); });
         clearBtn.addEventListener('click', () => { searchEl.value = ''; query = ''; clearBtn.hidden = true; render(); searchEl.focus(); });
-        chipsEl.addEventListener('click', (e) => { const c = e.target.closest('.up-chip'); if (!c) return; dayFilter = c.dataset.d; render(); });
-        bodyEl.addEventListener('click', async (e) => {
-          const row = e.target.closest('tr[data-id]'); if (!row) return;
+        calEl.addEventListener('click', async (e) => {
+          const row = e.target.closest('.rm-card[data-id]'); if (!row) return;
           const x = items.find(i => i.id === row.dataset.id); if (!x) return;
           if (e.target.closest('.row-edit-btn')) { openForm(x.id); return; }
           if (e.target.closest('.row-delete-btn')) {
