@@ -3500,7 +3500,7 @@
     html.mobile-app #priceWindow.mobile-active, html.mobile-app #stockWindow.mobile-active,
     html.mobile-app #loadWindow.mobile-active,  html.mobile-app #calcWindow.mobile-active,
     html.mobile-app #contactWindow.mobile-active, html.mobile-app #salesReturnWindow.mobile-active, html.mobile-app #pendingWindow.mobile-active,
-    html.mobile-app #upiWindow.mobile-active, html.mobile-app #salePriceWindow.mobile-active {
+    html.mobile-app #upiWindow.mobile-active, html.mobile-app #salePriceWindow.mobile-active, html.mobile-app #routeWindow.mobile-active {
       display: flex !important; flex-direction: column;
       position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
       bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
@@ -3509,7 +3509,7 @@
       border: none !important; border-radius: 0 !important; box-shadow: none !important;
     }
     html.mobile-app #loadWindow.mobile-active > .window-content,
-    html.mobile-app #calcWindow.mobile-active > .window-content, html.mobile-app #salesReturnWindow.mobile-active > .window-content, html.mobile-app #pendingWindow.mobile-active > .window-content, html.mobile-app #upiWindow.mobile-active > .window-content, html.mobile-app #salePriceWindow.mobile-active > .window-content { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    html.mobile-app #calcWindow.mobile-active > .window-content, html.mobile-app #salesReturnWindow.mobile-active > .window-content, html.mobile-app #pendingWindow.mobile-active > .window-content, html.mobile-app #upiWindow.mobile-active > .window-content, html.mobile-app #salePriceWindow.mobile-active > .window-content, html.mobile-app #routeWindow.mobile-active > .window-content { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     html.mobile-app .window-content { overflow-x: hidden; }
     /* 16px inputs stop iOS from zooming the page when a box is tapped */
     html.mobile-app input, html.mobile-app select, html.mobile-app textarea { font-size: 16px !important; }
@@ -4743,6 +4743,62 @@
     #salePriceWindow .sp-num { text-align: right; font-weight: 800; color: #8f3f06; font-variant-numeric: tabular-nums; white-space: nowrap; }
     #salePriceWindow .up-table th.sp-num { color: #5b6f94; font-weight: 700; }
 
+    /* ==================== ROUTE MANAGER WINDOW ==================== */
+    #routeWindow { width: 780px; height: min(620px, calc(100vh - var(--taskbar-height) - 20px)); }
+    #routeWindow .up-content { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: linear-gradient(180deg, #f5f8fd 0%, #edf2fa 100%); padding: 14px 16px; }
+    #routeWindow .up-hero { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #3a4fb5 0%, #5a6fd6 55%, #8fa0ee 100%); box-shadow: 0 6px 16px rgba(58, 79, 181, 0.28); }
+    #routeWindow .up-hero-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+    #routeWindow .up-hero-t { font-size: 1.05rem; font-weight: 800; }
+    #routeWindow .up-hero-s { font-size: 0.74rem; opacity: 0.88; margin-top: 1px; }
+    #routeWindow .up-hero-kpi { margin-left: auto; text-align: center; background: rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 5px 16px; }
+    #routeWindow .up-hero-kpi b { display: block; font-size: 1.2rem; line-height: 1.1; }
+    #routeWindow .up-hero-kpi span { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; }
+    #routeWindow .up-tools { flex: none; display: flex; gap: 8px; margin-bottom: 10px; }
+    #routeWindow .up-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #c3d1e8; border-radius: 10px; padding: 0 10px; box-shadow: inset 0 1px 2px rgba(10, 40, 98, 0.06); }
+    #routeWindow .up-search input { flex: 1; min-width: 0; border: 0; background: transparent; height: 36px; font-weight: 600; outline: none; }
+    #routeWindow .up-search-clear { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: #dbe3f1; color: #4a5f80; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    #routeWindow .up-search-clear[hidden] { display: none; }
+    #routeWindow .up-search-clear:hover { background: #c3d1e8; color: #12408f; }
+    #routeWindow .up-tools .aero-btn { height: 38px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
+    #routeWindow .up-tools .aero-btn.primary { color: #fff; background: linear-gradient(180deg, #5a6fd6 0%, #3a4fb5 100%); border: 1px solid #26357f; box-shadow: 0 2px 6px rgba(58, 79, 181, 0.35); }
+    #routeWindow .up-chips { flex: none; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    #routeWindow .up-chips:empty { display: none; }
+    #routeWindow .up-chip { border: 1px solid #c9d7ee; background: #fff; color: #27457f; border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; box-shadow: 0 1px 2px rgba(10, 40, 98, 0.06); }
+    #routeWindow .up-chip.active { color: #fff; background: linear-gradient(180deg, #5a6fd6 0%, #3a4fb5 100%); border-color: #26357f; }
+    #routeWindow .up-msg { flex: none; font-size: 0.78rem; font-weight: 700; margin-bottom: 8px; }
+    #routeWindow .up-msg:empty { display: none; }
+    #routeWindow .up-msg.ok { color: #1e6b3a; }
+    #routeWindow .up-msg.err { color: #a02020; }
+    #routeWindow .up-tablewrap { flex: 1; min-height: 0; overflow: auto; background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.06); }
+    #routeWindow .up-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; }
+    #routeWindow .up-table th { position: sticky; top: 0; z-index: 2; background: #f0f5fd; color: #5b6f94; font-size: 0.64rem; letter-spacing: 0.07em; text-transform: uppercase; border-bottom: 1px solid #d5e0f2; padding: 10px 8px; text-align: left; }
+    #routeWindow .up-table td { padding: 9px 8px; border-bottom: 1px solid #edf2fa; vertical-align: middle; }
+    #routeWindow .up-table tbody tr:nth-child(even) { background: #fafcff; }
+    #routeWindow .up-table tbody tr:hover { background: #f1f6ff; }
+    #routeWindow .up-c { text-align: center; color: #6d7f9f; }
+    #routeWindow .up-name { font-weight: 800; color: #0a2862; overflow-wrap: anywhere; }
+    #routeWindow .up-idtx { font-family: Consolas, 'Courier New', monospace; font-weight: 700; color: #0f5f46; overflow-wrap: anywhere; }
+    #routeWindow .up-under { display: inline-block; background: #e7f0ff; color: #15419c; border: 1px solid #b3cdf5; border-radius: 10px; padding: 1px 9px; font-size: 0.72rem; font-weight: 700; }
+    #routeWindow .up-note { color: #5b6f94; font-size: 0.8rem; overflow-wrap: anywhere; }
+    #routeWindow .up-act { white-space: nowrap; text-align: right; }
+    #routeWindow .up-act .aero-btn { border-radius: 8px; min-height: 28px; padding: 0 9px; }
+    #routeWindow .up-empty { text-align: center; padding: 34px 10px; color: #6d7f9f; font-weight: 700; }
+
+    #routeWindow { width: 760px; }
+    #routeWindow .sp-num { text-align: right; font-weight: 800; color: #26357f; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #routeWindow .up-table th.sp-num { color: #5b6f94; font-weight: 700; }
+
+    #routeWindow .rm-day { display: inline-block; margin: 1px 3px 1px 0; background: #eef1ff; color: #26357f; border: 1px solid #c3ccf5; border-radius: 8px; padding: 0 7px; font-size: 0.68rem; font-weight: 700; }
+    #routeWindow .rm-day.today { background: #3a4fb5; color: #fff; border-color: #26357f; }
+    #routeWindow .rm-daypick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    #routeWindow .rm-daypick label { cursor: pointer; }
+    #routeWindow .rm-daypick input { position: absolute; opacity: 0; pointer-events: none; }
+    #routeWindow .rm-daypick span { display: inline-block; min-width: 46px; text-align: center; padding: 6px 8px; border: 1px solid #c3ccf5; border-radius: 9px; background: #fff; color: #26357f; font-weight: 700; font-size: 0.8rem; }
+    #routeWindow .rm-daypick input:checked + span { background: linear-gradient(180deg, #5a6fd6 0%, #3a4fb5 100%); color: #fff; border-color: #26357f; }
+    html.mobile-app #routeWindow .up-content { padding: 10px; }
+    html.mobile-app #routeWindow .up-table { min-width: 460px; }
+    html.mobile-app #routeWindow .up-tools .aero-btn, html.mobile-app #routeWindow .up-search input { height: 44px; }
+
     /* ==================== TASKBAR POSITION (Top / Left / Bottom) — set in Settings ==================== */
     :root { --bar-w: 64px; --taskbar-width: 0px; }
     html[data-tbpos="left"] { --taskbar-height: 0px; --taskbar-width: var(--bar-w); }
@@ -5953,6 +6009,36 @@
     </div>
   </div>
 
+  <div class="window window-route" id="routeWindow">
+    <div class="title-bar" id="rmTitleBar">
+      <div class="title-text"><span>🛣️</span> Route Manager</div>
+      <div class="caption-buttons">
+        <div class="caption-btn minimize" data-minimize="routeWindow" title="Minimize">_</div>
+        <div class="caption-btn maximize" data-maximize="routeWindow" title="Maximize">□</div>
+        <div class="caption-btn close" data-close="routeWindow" title="Close (remove from taskbar)">✕</div>
+      </div>
+    </div>
+    <div class="window-content up-content">
+      <div class="up-hero">
+        <div class="up-hero-ic">🛣️</div>
+        <div class="up-hero-tx"><div class="up-hero-t">Route Manager</div><div class="up-hero-s">Which executive runs which route, and on which days</div></div>
+        <div class="up-hero-kpi"><b id="rmKpi">0</b><span>Routes</span></div>
+      </div>
+      <div class="up-tools">
+        <div class="up-search"><input type="text" id="rmSearch" placeholder="🔍 Search route or executive…" autocomplete="off" spellcheck="false"><button type="button" id="rmSearchClear" class="up-search-clear" aria-label="Clear search" title="Clear" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+        <button class="aero-btn primary" id="rmAddBtn" type="button"><span>➕</span> Add</button>
+      </div>
+      <div class="up-chips" id="rmChips"></div>
+      <div class="up-msg" id="rmMsg"></div>
+      <div class="up-tablewrap">
+        <table class="up-table">
+          <thead><tr><th style="width:56px;text-align:center;">Sl.No</th><th>Route Name</th><th style="width:24%;">Executive</th><th style="width:30%;">Days</th><th style="width:84px;"></th></tr></thead>
+          <tbody id="rmBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="window window-trip" id="tripWindow">
     <div class="title-bar" id="tripTitleBar">
       <div class="title-text"><span>🗒️</span> Trip Sheet</div>
@@ -6174,6 +6260,10 @@
       <span class="tb-icon">🏷️</span>
       <span class="tb-label">Sale Price</span>
     </div>
+    <div class="taskbar-item" id="taskbarRoute" data-restore="routeWindow" style="display:none;">
+      <span class="tb-icon">🛣️</span>
+      <span class="tb-label">Route Manager</span>
+    </div>
     <div class="taskbar-item" id="taskbarUpi" data-restore="upiWindow" style="display:none;">
       <span class="tb-icon">💳</span>
       <span class="tb-label">UPI IDs</span>
@@ -6282,6 +6372,7 @@
     <button type="button" data-mtab="contactWindow"><span class="mn-icon">📇</span><span>Contacts</span></button>
     <button type="button" data-mtab="upiWindow"><span class="mn-icon">💳</span><span>UPI IDs</span></button>
     <button type="button" data-mtab="salePriceWindow"><span class="mn-icon">🏷️</span><span>Sale Price</span></button>
+    <button type="button" data-mtab="routeWindow"><span class="mn-icon">🛣️</span><span>Routes</span></button>
   </nav>
 
   <div class="desktop-context-menu" id="desktopContextMenu">
@@ -7872,6 +7963,8 @@
       makeDraggable(upiWindow, document.getElementById('upiTitleBar'));
       const salePriceWindow = document.getElementById('salePriceWindow');
       makeDraggable(salePriceWindow, document.getElementById('spTitleBar'));
+      const routeWindow = document.getElementById('routeWindow');
+      makeDraggable(routeWindow, document.getElementById('rmTitleBar'));
       makeDraggable(priceWindow, priceTitleBar);
       makeDraggable(loadWindow, loadTitleBar);
       makeDraggable(cashWindow, cashTitleBar);
@@ -7881,7 +7974,7 @@
       makeDraggable(settingsWindow, settingsTitleBar);
       makeDraggable(stockWindow, stockTitleBar);
 
-      [calcWindow, numberWordWindow, priceWindow, loadWindow, cashWindow, notepadWindow, vehicleWindow, invoiceWindow, stockWindow, settingsWindow, rateWindow, reminderWindow, contactWindow, tripWindow, salesReturnWindow, pendingWindow, upiWindow, salePriceWindow].forEach(addResizeHandles);
+      [calcWindow, numberWordWindow, priceWindow, loadWindow, cashWindow, notepadWindow, vehicleWindow, invoiceWindow, stockWindow, settingsWindow, rateWindow, reminderWindow, contactWindow, tripWindow, salesReturnWindow, pendingWindow, upiWindow, salePriceWindow, routeWindow].forEach(addResizeHandles);
 
       calcWindow.addEventListener('mousedown', () => bringToFront(calcWindow));
       numberWordWindow.addEventListener('mousedown', () => bringToFront(numberWordWindow));
@@ -7893,6 +7986,7 @@
       pendingWindow.addEventListener('mousedown', () => bringToFront(pendingWindow));
       upiWindow.addEventListener('mousedown', () => bringToFront(upiWindow));
       salePriceWindow.addEventListener('mousedown', () => bringToFront(salePriceWindow));
+      routeWindow.addEventListener('mousedown', () => bringToFront(routeWindow));
       priceWindow.addEventListener('mousedown', () => bringToFront(priceWindow));
       loadWindow.addEventListener('mousedown', () => bringToFront(loadWindow));
       cashWindow.addEventListener('mousedown', () => bringToFront(cashWindow));
@@ -7928,6 +8022,7 @@
         pendingWindow: { minimized: false, maximized: false, origRect: null },
         upiWindow: { minimized: false, maximized: false, origRect: null },
         salePriceWindow: { minimized: false, maximized: false, origRect: null },
+        routeWindow: { minimized: false, maximized: false, origRect: null },
         priceWindow: { minimized: false, maximized: false, origRect: null },
         loadWindow: { minimized: false, maximized: false, origRect: null },
         cashWindow: { minimized: false, maximized: false, origRect: null },
@@ -11304,6 +11399,160 @@
         render();
       }
       spSetup();
+      // ==================== ROUTE MANAGER WINDOW ====================
+      // Route name · Executive · Days. Saved in the Supabase table 'routes' (id, route_name, executive, days, created_at); days = "Mon,Wed,Sat".
+      function rmSetup() {
+        const win = document.getElementById('routeWindow');
+        const $ = (id) => document.getElementById(id);
+        const bodyEl = $('rmBody'), msgEl = $('rmMsg'), searchEl = $('rmSearch'), clearBtn = $('rmSearchClear'), chipsEl = $('rmChips'), kpiEl = $('rmKpi');
+        const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const todayName = () => DAYS[(new Date().getDay() + 6) % 7];
+        const CACHE = 'routes_cache';
+        let items = [], query = '', dayFilter = '', busy = false;
+        try { items = JSON.parse(localStorage.getItem(CACHE) || '[]'); } catch (e) { items = []; }
+        const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify(items)); } catch (e) {} };
+        const setMsg = (text, kind) => { msgEl.textContent = text || ''; msgEl.className = 'up-msg' + (kind ? ' ' + kind : ''); };
+        const parseDays = (t) => DAYS.filter(d => String(t || '').split(',').map(x => x.trim().toLowerCase()).includes(d.toLowerCase()));
+        const fromRow = (r) => ({ id: String(r.id), route: r.route_name || '', exec: r.executive || '', days: parseDays(r.days) });
+        const dbHint = (err) => {
+          const m = (err && (err.message || err.details)) || 'Unknown error';
+          return (err && (err.code === '42P01' || err.code === 'PGRST205' || (/routes/i.test(m) && /not|exist|find/i.test(m))))
+            ? 'Table "routes" is missing — create it in Supabase first (SQL editor).' : m;
+        };
+        async function fetchItems() {
+          try {
+            const res = await withTimeout(supabase.from('routes').select('*').order('created_at', { ascending: true }), 6000);
+            if (!res || res.error) throw (res && res.error) || new Error('Timed out');
+            items = (res.data || []).map(fromRow); saveCache();
+            return { ok: true };
+          } catch (err) { return { ok: false, error: err }; }
+        }
+        const shown = () => {
+          const q = query.trim().toLowerCase();
+          return items.filter(x => (!dayFilter || x.days.includes(dayFilter)) && (!q || x.route.toLowerCase().includes(q) || x.exec.toLowerCase().includes(q)))
+            .sort((a, b) => a.route.localeCompare(b.route, undefined, { numeric: true, sensitivity: 'base' }));
+        };
+        function render() {
+          kpiEl.textContent = items.length;
+          const td = todayName();
+          chipsEl.innerHTML = items.length ? [['', `All (${items.length})`], ...DAYS.map(d => [d, `${d}${d === td ? ' · today' : ''} (${items.filter(x => x.days.includes(d)).length})`])]
+            .map(([k, t]) => `<button type="button" class="up-chip${dayFilter === k ? ' active' : ''}" data-d="${k}">${escapeHtml(t)}</button>`).join('') : '';
+          const list = shown();
+          if (!list.length) {
+            bodyEl.innerHTML = `<tr><td colspan="5"><div class="up-empty">${items.length ? '🔍 Nothing matches' : '🛣️ No routes yet — tap ➕ Add'}</div></td></tr>`;
+            return;
+          }
+          bodyEl.innerHTML = list.map((x, i) => `<tr data-id="${escapeHtml(x.id)}">
+            <td class="up-c">${i + 1}</td>
+            <td class="up-name">${escapeHtml(x.route)}</td>
+            <td>${x.exec ? escapeHtml(x.exec) : '<span style="color:#9aa8c6;">—</span>'}</td>
+            <td>${x.days.length === 7 ? '<span class="rm-day">Every day</span>' : x.days.map(d => `<span class="rm-day${d === td ? ' today' : ''}">${d}</span>`).join('') || '—'}</td>
+            <td class="up-act"><button class="aero-btn row-edit-btn" type="button" title="Edit">✎</button><button class="aero-btn row-delete-btn" type="button" title="Delete">🗑️</button></td>
+          </tr>`).join('');
+        }
+        // ----- add / edit -----
+        async function openForm(id) {
+          const x = id ? items.find(i => i.id === id) : null;
+          if (id && !x) return;
+          const cur = x ? x.exec : '';
+          const execOpts = (c) => {
+            const extra = c && !employeesList.some(e => e.name.toLowerCase() === c.toLowerCase()) ? [c] : [];   // keeps an older value that is not an employee
+            return '<option value="">— Select executive —</option>' +
+              employeesList.map(e => `<option value="${escapeHtml(e.name)}"${c && e.name.toLowerCase() === c.toLowerCase() ? ' selected' : ''}>${escapeHtml(e.name)}${e.section ? ' — ' + escapeHtml(e.section) : ''}</option>`).join('') +
+              extra.map(v => `<option value="${escapeHtml(v)}" selected>${escapeHtml(v)}</option>`).join('');
+          };
+          const hintText = () => employeesList.length ? '' : employeesLoading ? '⏳ Loading employees…' : ('⚠️ ' + (employeesLoadError ? 'Could not load employees: ' + employeesLoadError + ' — tap the box to retry' : 'No employees found — add them in Cash Collection first.'));
+          const picked = x ? x.days : [];
+          const html = `
+            <div class="modal-error" id="rmError"></div>
+            <div class="modal-field"><label>Route Name</label><div class="input-wrap"><input type="text" id="rmRoute" maxlength="80" placeholder="e.g. Manjeri – Perinthalmanna" autocomplete="off" value="${x ? escapeHtml(x.route) : ''}"></div></div>
+            <div class="modal-field"><label>Executive</label><div class="input-wrap"><select id="rmExec" style="width:100%;">${execOpts(cur)}</select></div><div id="rmExecHint" style="font-size:0.7rem;color:#a02020;margin-top:3px;">${hintText()}</div></div>
+            <div class="modal-field"><label>Days</label>
+              <div class="rm-daypick" id="rmDays">${DAYS.map(d => `<label><input type="checkbox" value="${d}"${picked.includes(d) ? ' checked' : ''}><span>${d}</span></label>`).join('')}</div>
+              <div style="margin-top:6px;display:flex;gap:8px;"><button type="button" class="aero-btn" id="rmAllDays" style="height:28px;padding:0 10px;">Every day</button><button type="button" class="aero-btn" id="rmNoDays" style="height:28px;padding:0 10px;">Clear</button></div>
+            </div>
+            <div class="modal-actions">
+              <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
+              <button class="aero-btn primary" id="modalSaveBtn" type="button">💾 ${x ? 'Update' : 'Save'}</button>
+            </div>`;
+          const overlay = openModal(win, x ? '✎ Edit Route' : '➕ Add Route', html, async (content) => {
+            const err = content.querySelector('#rmError'), btn = content.querySelector('#modalSaveBtn');
+            const fail = (m, el) => { err.textContent = m; err.classList.add('show'); if (el) el.focus(); return false; };
+            err.classList.remove('show');
+            const routeEl = content.querySelector('#rmRoute');
+            const route = routeEl.value.trim().replace(/\s+/g, ' '), exec = content.querySelector('#rmExec').value.trim();
+            const days = DAYS.filter(d => { const c = content.querySelector(`#rmDays input[value="${d}"]`); return c && c.checked; });
+            if (!route) return fail('⚠️ Enter the route name.', routeEl);
+            if (!days.length) return fail('⚠️ Choose at least one day.');
+            const dup = items.find(i => i.route.toLowerCase() === route.toLowerCase() && i.exec.toLowerCase() === exec.toLowerCase() && i.days.join() === days.join() && (!x || i.id !== x.id));
+            if (dup) return fail('⚠️ This route is already added with the same executive and days.', routeEl);
+            if (busy) return fail('⏳ Please wait…');
+            busy = true; btn.disabled = true; btn.textContent = '⏳ Saving…';
+            try {
+              const pl = { route_name: route, executive: exec, days: days.join(',') };
+              if (x) {
+                const { error } = await supabase.from('routes').update(pl).eq('id', x.id);
+                if (error) throw error;
+                Object.assign(x, { route, exec, days });
+                setMsg('✅ Updated.', 'ok');
+              } else {
+                const { data, error } = await supabase.from('routes').insert(pl).select().single();
+                if (error) throw error;
+                items.push(fromRow(data));
+                setMsg('✅ Saved.', 'ok');
+              }
+              saveCache(); render();
+              return true;
+            } catch (e) {
+              btn.disabled = false; btn.textContent = '💾 ' + (x ? 'Update' : 'Save');
+              return fail('❌ ' + dbHint(e));
+            } finally { busy = false; }
+          });
+          const setAll = (on) => overlay.querySelectorAll('#rmDays input').forEach(c => { c.checked = on; });
+          overlay.querySelector('#rmAllDays').addEventListener('click', () => setAll(true));
+          overlay.querySelector('#rmNoDays').addEventListener('click', () => setAll(false));
+          // executives come from the Cash Collection employees; the list may still be loading when this opens, so it fills in afterwards
+          const execSel = overlay.querySelector('#rmExec'), execHint = overlay.querySelector('#rmExecHint');
+          const fillExec = () => { if (!execSel.isConnected) return; execSel.innerHTML = execOpts(execSel.value || cur); execHint.textContent = hintText(); };
+          const ensureEmployees = async () => {
+            for (let i = 0; i < 70 && employeesLoading; i++) await new Promise(r => setTimeout(r, 250));
+            if (!employeesList.length) { try { await loadEmployees(); } catch (e) {} }
+            fillExec();
+          };
+          if (!employeesList.length) { fillExec(); ensureEmployees(); }
+          execSel.addEventListener('mousedown', () => { if (!employeesList.length && !employeesLoading) { fillExec(); ensureEmployees(); } });
+          setTimeout(() => { overlay.querySelector('#rmRoute').focus(); }, 60);
+        }
+        // ----- events -----
+        $('rmAddBtn').addEventListener('click', () => openForm(null));
+        searchEl.addEventListener('input', () => { query = searchEl.value; clearBtn.hidden = !searchEl.value; render(); });
+        clearBtn.addEventListener('click', () => { searchEl.value = ''; query = ''; clearBtn.hidden = true; render(); searchEl.focus(); });
+        chipsEl.addEventListener('click', (e) => { const c = e.target.closest('.up-chip'); if (!c) return; dayFilter = c.dataset.d; render(); });
+        bodyEl.addEventListener('click', async (e) => {
+          const row = e.target.closest('tr[data-id]'); if (!row) return;
+          const x = items.find(i => i.id === row.dataset.id); if (!x) return;
+          if (e.target.closest('.row-edit-btn')) { openForm(x.id); return; }
+          if (e.target.closest('.row-delete-btn')) {
+            const ok = await showConfirm({ title: '🗑️ Delete Route', message: `Delete route "${x.route}"${x.exec ? ' (' + x.exec + ')' : ''}?`, parentWindow: win });
+            if (!ok) return;
+            try {
+              const { error } = await supabase.from('routes').delete().eq('id', x.id);
+              if (error) throw error;
+              items = items.filter(i => i.id !== x.id); saveCache(); render(); setMsg('🗑️ Deleted.', 'ok');
+            } catch (err) { setMsg('❌ Failed to delete: ' + dbHint(err), 'err'); }
+          }
+        });
+        window.rmOnOpen = async () => {
+          if (!employeesList.length && !employeesLoading) loadEmployees();   // have the executives ready for the form
+          render();
+          const r = await fetchItems();
+          if (r.ok) setMsg(''); else setMsg('⚠️ ' + dbHint(r.error) + (items.length ? ' (showing the copy saved on this device)' : ''), 'err');
+          render();
+          if (!document.documentElement.classList.contains('mobile-app')) setTimeout(() => { searchEl.focus(); }, 60);
+        };
+        render();
+      }
+      rmSetup();
       // ==================== PENDING ORDER WINDOW ====================
       // Sl.No · Product · Needed · Sent · Pending (= Needed − Sent). Saved in the Supabase table 'pending_orders'.
       function pdSetup() {
@@ -12638,12 +12887,12 @@
       // Extra names printed after an item for a particular party (the party is found in the Excel's heading lines / file name,
       // or chosen by hand in the preview). Add more parties or items here. `items` can also be a function of isSaturday.
       const OB_CORIANDER_BB = [
-        { re: /coriander\s*powder\s*loose\s*premium?e?\b/i, add: '(മഞ്ഞൾ മല്ലി)' },   // Premium first, so it is not taken as the plain one
-        { re: /coriander\s*powder\s*loose\b/i, add: '(റബ്ബർ മല്ലി)' }
+        { re: /coriander\s*powder\s*loose\s*premium?e?\b/i, add: '(M)' },   // Premium first, so it is not taken as the plain one
+        { re: /coriander\s*powder\s*loose\b/i, add: '(R)' }
       ];
       const OB_CORIANDER_BBA = [
-        { re: /coriander\s*powder\s*loose\s*premium?e?\b/i, add: '(D മല്ലി)' },
-        { re: /coriander\s*powder\s*loose\b/i, add: '(കെട്ടിയ മല്ലി)' }
+        { re: /coriander\s*powder\s*loose\s*premium?e?\b/i, add: '(D)' },
+        { re: /coriander\s*powder\s*loose\b/i, add: '(KM)' }
       ];
       const OB_PARTY_NAMES = [
         { label: 'BB Executive', party: /bb\s*ex[ei]c/i, items: OB_CORIANDER_BB },
@@ -12762,7 +13011,7 @@
             <select id="obParty" style="height:30px; border:1px solid #a8c8f0; border-radius:4px; padding:0 8px; font-weight:700; color:#0a2862;"><option value="">None</option>${OB_PARTY_NAMES.map((pt, i) => `<option value="${i}"${i === detIdx ? ' selected' : ''}>${escapeHtml(pt.label)}</option>`).join('')}</select>
             Day:
             <select id="obDay" style="height:30px; border:1px solid #a8c8f0; border-radius:4px; padding:0 8px; font-weight:700; color:#0a2862;"><option value="auto">${escapeHtml(autoTxt)}</option><option value="sat">Saturday</option><option value="other">Other day</option></select>
-            <span class="stock-hint" style="flex-basis:100%; font-weight:600; margin:0;">Coriander powder loose · Premium — BB: റബ്ബർ മല്ലി / മഞ്ഞൾ മല്ലി · BBA: on Saturday the same as BB, other days കെട്ടിയ മല്ലി / D മല്ലി</span></div>
+            <span class="stock-hint" style="flex-basis:100%; font-weight:600; margin:0;">Coriander powder loose · Premium — BB: R / M · BBA: on Saturday the same as BB (R / M), other days KM / D</span></div>
           <div class="stock-hint" style="margin-bottom:6px;">📄 ${escapeHtml(fileName)} · ${rows.length} items${grandTxt}${missing ? ` · <b style="color:#c0392b;">${missing} without Pcs/Bag (type it below, or leave blank to print the total only)</b>` : ' · all matched'}</div>
           <div style="max-height:50vh; overflow:auto; border:1px solid #a8c8f0;">
             <table class="price-table" style="width:100%;">
@@ -13676,6 +13925,7 @@
         { id: 'salesReturnWindow', icon: '↩️', name: 'Sales Return', desc: 'Record returned items' },
         { id: 'pendingWindow', icon: '📦', name: 'Pending Order', desc: 'Needed, sent & pending items' },
         { id: 'salePriceWindow', icon: '🏷️', name: 'Sale Price', desc: 'Starting & until price of items' },
+        { id: 'routeWindow', icon: '🛣️', name: 'Route Manager', desc: 'Routes, executives & days' },
         { id: 'contactWindow', icon: '📇', name: 'Contacts', desc: 'Call & WhatsApp your contacts' },
         { id: 'tripWindow', icon: '🗒️', name: 'Trip Sheet', desc: 'Daily route, sales & collection sheet' }
       ];
@@ -13865,10 +14115,11 @@
         const tbPending = document.getElementById('taskbarPending');
         const tbUpi = document.getElementById('taskbarUpi');
         const tbSalePrice = document.getElementById('taskbarSalePrice');
+        const tbRoute = document.getElementById('taskbarRoute');
         [
           ['calcWindow', tbCalc], ['numberWordWindow', tbNumberWord], ['priceWindow', tbPrice],
           ['loadWindow', tbLoad], ['cashWindow', tbCash], ['notepadWindow', tbNotepad],
-          ['vehicleWindow', tbVehicle], ['invoiceWindow', tbInvoice], ['stockWindow', tbStock], ['settingsWindow', tbSettings], ['rateWindow', tbRate], ['reminderWindow', tbReminder], ['contactWindow', tbContact], ['tripWindow', tbTrip], ['salesReturnWindow', tbSalesReturn], ['pendingWindow', tbPending], ['upiWindow', tbUpi], ['salePriceWindow', tbSalePrice]
+          ['vehicleWindow', tbVehicle], ['invoiceWindow', tbInvoice], ['stockWindow', tbStock], ['settingsWindow', tbSettings], ['rateWindow', tbRate], ['reminderWindow', tbReminder], ['contactWindow', tbContact], ['tripWindow', tbTrip], ['salesReturnWindow', tbSalesReturn], ['pendingWindow', tbPending], ['upiWindow', tbUpi], ['salePriceWindow', tbSalePrice], ['routeWindow', tbRoute]
         ].forEach(([id, tb]) => {
           const state = windowState[id];
           if (tb && tb.style.display !== 'none') {
@@ -13908,6 +14159,7 @@
         if (winId === 'pendingWindow' && window.pdOnOpen) window.pdOnOpen();
         if (winId === 'upiWindow' && window.upOnOpen) window.upOnOpen();
         if (winId === 'salePriceWindow' && window.spOnOpen) window.spOnOpen();
+        if (winId === 'routeWindow' && window.rmOnOpen) window.rmOnOpen();
         if (winId === 'stockWindow' && window.kcstAccess) window.kcstAccess.refresh();
         if (winId === 'numberWordWindow') {
           initReceiptSuggest();
@@ -13923,7 +14175,7 @@
         ['cashWindow', '💵', 'Cash Collection'], ['vehicleWindow', '🚛', 'Vehicle Manager'], ['invoiceWindow', '🧾', 'Invoice'],
         ['stockWindow', '📋', 'Stock List'], ['salesReturnWindow', '↩️', 'Sales Return'], ['contactWindow', '📇', 'Contacts'],
         ['tripWindow', '🗒️', 'Trip Sheet'], ['numberWordWindow', '🧾', 'Receipt Voucher'], ['notepadWindow', '📝', 'Notepad'],
-        ['rateWindow', '🧮', 'Rate Calculator'], ['reminderWindow', '🔔', 'Reminders'], ['settingsWindow', '⚙️', 'Settings'], ['pendingWindow', '📦', 'Pending Order'], ['upiWindow', '💳', 'UPI IDs'], ['salePriceWindow', '🏷️', 'Sale Price']
+        ['rateWindow', '🧮', 'Rate Calculator'], ['reminderWindow', '🔔', 'Reminders'], ['settingsWindow', '⚙️', 'Settings'], ['pendingWindow', '📦', 'Pending Order'], ['upiWindow', '💳', 'UPI IDs'], ['salePriceWindow', '🏷️', 'Sale Price'], ['routeWindow', '🛣️', 'Route Manager']
       ];
       (function () {
         const blocked = window.kcstBlocked;
@@ -13991,7 +14243,7 @@
         // ----- HISTORY: who added / updated / deleted what (shown to admins in Admin Panel → History) -----
         // Saved in the Supabase table 'audit_log' (see the SQL given with this feature). Logging never blocks or breaks the real action.
         let rawFrom = null;
-        const AUDIT_AREA = { stock_items: 'Stock List', products: 'Price List', vehicles: 'Vehicle Manager', invoices: 'Invoice', pending_orders: 'Pending Order', upi_ids: 'UPI IDs', sale_prices: 'Sale Price', sales_returns: 'Sales Return', employees: 'Staff', notes: 'Notepad', cash_collections: 'Cash Collection', packing_records: 'Packing Calculator' };
+        const AUDIT_AREA = { stock_items: 'Stock List', products: 'Price List', vehicles: 'Vehicle Manager', invoices: 'Invoice', pending_orders: 'Pending Order', upi_ids: 'UPI IDs', sale_prices: 'Sale Price', routes: 'Route Manager', sales_returns: 'Sales Return', employees: 'Staff', notes: 'Notepad', cash_collections: 'Cash Collection', packing_records: 'Packing Calculator' };
         const AUDIT_KEYS = { reminders: 'Reminders', trip_sheets: 'Trip Sheet', window_access: 'Access settings', login_users: 'User accounts' };
         const camel = (k) => k.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
         const short = (v) => { const t = typeof v === 'object' ? (Array.isArray(v) ? `${v.length} item${v.length === 1 ? '' : 's'}` : '') : String(v); return t.length > 60 ? t.slice(0, 57) + '…' : t; };
@@ -16383,7 +16635,7 @@ create policy "contacts_open_access" on public.contacts
 
       // ==================== MOBILE APP MODE ====================
       const IS_MOBILE_APP = document.documentElement.classList.contains('mobile-app');
-      const MOBILE_TABS = ['priceWindow', 'stockWindow', 'salesReturnWindow', 'pendingWindow', 'loadWindow', 'calcWindow', 'contactWindow', 'upiWindow', 'salePriceWindow'];
+      const MOBILE_TABS = ['priceWindow', 'stockWindow', 'salesReturnWindow', 'pendingWindow', 'loadWindow', 'calcWindow', 'contactWindow', 'upiWindow', 'salePriceWindow', 'routeWindow'];
       function mobileShowTab(winId) {
         if (!MOBILE_TABS.includes(winId)) winId = MOBILE_TABS[0];
         if (window.kcstBlocked.has(winId)) winId = MOBILE_TABS.find(id => !window.kcstBlocked.has(id)) || winId;   // switched off by the admin
@@ -16404,6 +16656,7 @@ create policy "contacts_open_access" on public.contacts
         if (winId === 'pendingWindow' && window.pdOnOpen) window.pdOnOpen();
         if (winId === 'upiWindow' && window.upOnOpen) window.upOnOpen();
         if (winId === 'salePriceWindow' && window.spOnOpen) window.spOnOpen();
+        if (winId === 'routeWindow' && window.rmOnOpen) window.rmOnOpen();
         if (winId === 'stockWindow' && window.kcstAccess) window.kcstAccess.refresh();
       }
       if (IS_MOBILE_APP) {
@@ -16412,7 +16665,7 @@ create policy "contacts_open_access" on public.contacts
 
       // ==================== INIT ====================
       // Hide all windows BEFORE anything loads — no auto-open
-      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow', 'upiWindow', 'salePriceWindow'].forEach(id => {
+      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow', 'upiWindow', 'salePriceWindow', 'routeWindow'].forEach(id => {
         const winEl = document.getElementById(id);
         if (winEl) {
           winEl.classList.add('minimized');      // .minimized already hides the window; no inline display:none so it can open at any time
@@ -16447,7 +16700,7 @@ create policy "contacts_open_access" on public.contacts
       calculateCash();
 
       // Keep all windows closed after loading — user must open them via Start Menu
-      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow', 'upiWindow', 'salePriceWindow'].forEach(id => {
+      ['calcWindow', 'numberWordWindow', 'priceWindow', 'loadWindow', 'cashWindow', 'notepadWindow', 'vehicleWindow', 'invoiceWindow', 'stockWindow', 'settingsWindow', 'rateWindow', 'reminderWindow', 'contactWindow', 'tripWindow', 'salesReturnWindow', 'pendingWindow', 'upiWindow', 'salePriceWindow', 'routeWindow'].forEach(id => {
         const winEl = document.getElementById(id);
         if (winEl) {
           winEl.classList.add('minimized');
