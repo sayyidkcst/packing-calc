@@ -3403,12 +3403,36 @@
     html.mobile-app #reminderWindow, html.mobile-app #reminderGadget { display: none !important; }
 
     /* ==================== CONTACTS WINDOW ==================== */
-    .window-trip { width: 600px; max-width: calc(100vw - 40px); z-index: 24; height: min(720px, calc(100vh - var(--taskbar-height) - 20px)); }
-    .tp-content { display: flex; flex-direction: column; padding: 0; overflow: hidden; min-height: 0; background: #dfe7f3; }
-    .tp-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 8px 10px; background: #eaf0fa; border-bottom: 1px solid #b8cce8; flex-shrink: 0; }
-    .tp-status { font-size: 0.72rem; font-weight: 700; color: #1e6b3a; margin-left: 4px; }
-    .tp-status.err { color: #a02020; }
-    .tp-scroll { flex: 1; min-height: 0; overflow: auto; padding: 12px; }
+    .window-trip { width: 820px; max-width: calc(100vw - 40px); z-index: 24; height: min(660px, calc(100vh - var(--taskbar-height) - 20px)); }
+    .cl-content { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; min-height: 0; overflow: hidden; background: linear-gradient(180deg, #f3f5fc 0%, #e8ecf8 100%); }
+    .cl-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .cl-gap { flex: 1; }
+    .cl-tabs { display: inline-flex; background: #dfe6f7; border-radius: 10px; padding: 3px; gap: 2px; }
+    .cl-tabs button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; color: #27457f; cursor: pointer; }
+    .cl-tabs button.active { background: linear-gradient(180deg, #5a6fd6 0%, #3a4fb5 100%); color: #fff; box-shadow: 0 2px 6px rgba(58, 79, 181, 0.35); }
+    .cl-pick { display: inline-flex; align-items: center; gap: 4px; }
+    .cl-pick[hidden] { display: none; }
+    .cl-pick input { height: 32px; border: 1px solid #b8cce8; border-radius: 8px; padding: 0 8px; font-weight: 700; color: #0a2862; background: #fff; }
+    .cl-pick button { height: 32px; min-width: 32px; border: 1px solid #b8cce8; border-radius: 8px; background: #fff; color: #27457f; font-weight: 800; cursor: pointer; }
+    .cl-pick button.cl-small { padding: 0 10px; font-size: 0.74rem; }
+    .cl-summary { flex: none; font-size: 0.8rem; font-weight: 700; color: #27457f; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+    .cl-summary .cl-pill { background: #e7ecff; border: 1px solid #c3ccf5; border-radius: 10px; padding: 1px 9px; font-size: 0.72rem; color: #26357f; }
+    .cl-msg { flex: none; font-size: 0.78rem; font-weight: 700; }
+    .cl-msg:empty { display: none; }
+    .cl-msg.ok { color: #1e6b3a; }
+    .cl-msg.err { color: #a02020; }
+    .cl-tablewrap { flex: 1; min-height: 0; overflow: auto; background: #fff; border: 1px solid #d5e0f2; border-radius: 12px; box-shadow: 0 2px 8px rgba(10, 40, 98, 0.06); }
+    .cl-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; }
+    .cl-table th { position: sticky; top: 0; z-index: 2; background: #404040; color: #fff; font-size: 0.76rem; letter-spacing: 0.04em; padding: 10px 8px; text-align: center; border-right: 1px solid #5a5a5a; }
+    .cl-table td { padding: 10px 8px; border-bottom: 1px solid #e3e9f6; vertical-align: middle; }
+    .cl-table tbody tr:nth-child(even) { background: #fafcff; }
+    .cl-table tbody tr:hover { background: #f1f6ff; }
+    .cl-table .c { text-align: center; }
+    .cl-table .cl-cust { font-weight: 700; color: #0a2862; }
+    .cl-table .cl-bal { text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; color: #0a2862; white-space: nowrap; }
+    .cl-table .cl-act { white-space: nowrap; text-align: right; width: 84px; }
+    .cl-table .cl-act .aero-btn { border-radius: 8px; min-height: 28px; padding: 0 9px; }
+    .cl-empty { text-align: center; padding: 34px 10px; color: #6d7f9f; font-weight: 700; }
     html.mobile-app #tripWindow { display: none !important; }
     .window-contact { width: 580px; max-width: calc(100vw - 40px); z-index: 23; height: min(620px, calc(100vh - var(--taskbar-height) - 20px)); }
     .ct-content { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; min-height: 0; overflow: hidden; }
@@ -3911,7 +3935,7 @@
 
     /* ---------- admin switched off Add / Edit / Delete for this user ---------- */
     html.perm-no-add :is(#addProductBtn, #addPendingBtn, #pdFab, #addStaffBtn, #addVehicleBtn, #addStockBtn, #addInvoiceBtn, #rgAdd, #remNewBtn, #notepadNewBtn, #srSave, #cashSaveBtn, #tpNew) { display: none !important; }
-    html.perm-no-addedit :is(#tpSave, #notepadSaveBtn) { display: none !important; }
+    html.perm-no-addedit :is(#clAdd, #notepadSaveBtn) { display: none !important; }
     html.perm-no-edit :is(.row-edit-btn, #editStaffBtn, .ct-icon-btn[data-act="edit"]) { display: none !important; }
     html.perm-no-stockwin :is(#updateStockBtn, #bulkStockBtn, .row-stock-btn, .window-stock .row-edit-btn) { display: none !important; }
     html.perm-no-edit .sr-recv-edit { pointer-events: none; opacity: 0.6; }
@@ -4866,6 +4890,20 @@
     #routeWindow .rm-todaytag { background: #fff; color: #3a4fb5; border-radius: 8px; padding: 1px 7px; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.08em; }
     html.mobile-app #routeWindow { width: auto; }
 
+    /* ==================== DESKTOP ICONS ==================== */
+    #desktopIcons { position: fixed; z-index: 2; top: 10px; left: 8px; bottom: calc(var(--taskbar-height) + 8px); display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 90px); grid-auto-columns: 88px; gap: 2px 4px; align-content: start; justify-content: start; overflow: hidden; pointer-events: none; }
+    html[data-tbpos="top"] #desktopIcons { top: calc(var(--taskbar-height) + 10px); bottom: 8px; }
+    html[data-tbpos="left"] #desktopIcons { left: calc(var(--taskbar-width) + 8px); bottom: 8px; }
+    html.mobile-app #desktopIcons { display: none !important; }
+    #desktopIcons .di-item { pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: 88px; height: 90px; padding: 6px 3px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: default; font-family: inherit; user-select: none; -webkit-user-select: none; }
+    #desktopIcons .di-item:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.28); }
+    #desktopIcons .di-item.sel, #desktopIcons .di-item:focus-visible { background: rgba(70, 130, 230, 0.42); border-color: rgba(190, 220, 255, 0.85); outline: none; }
+    #desktopIcons .di-ic { flex: none; width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; background: linear-gradient(160deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 100%); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.35); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+    #desktopIcons .di-nm { width: 100%; text-align: center; color: #fff; font-size: 0.68rem; font-weight: 700; line-height: 1.15; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.8); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .di-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; margin-top: 10px; }
+    .di-list label { display: flex; align-items: center; gap: 7px; font-size: 0.76rem; font-weight: 700; color: #0a2862; cursor: pointer; }
+    .di-list.off { opacity: 0.45; pointer-events: none; }
+
     /* ==================== TASKBAR POSITION (Top / Left / Bottom) — set in Settings ==================== */
     :root { --bar-w: 64px; --taskbar-width: 0px; }
     html[data-tbpos="left"] { --taskbar-height: 0px; --taskbar-width: var(--bar-w); }
@@ -4914,6 +4952,7 @@
 </head>
 <body class="not-connected">
   <div class="wallpaper-layer" id="wallpaperLayer"></div>
+  <div id="desktopIcons" aria-label="Desktop icons"></div>
 
   <!-- ==================== KCST WINDOWS XP BOOT / LOADING SCREEN ==================== -->
   <div class="boot-overlay" id="bootOverlay">
@@ -5862,6 +5901,19 @@
         </div>
       </div>
 
+      <div class="settings-section" id="deskIconsSection">
+        <div class="settings-section-legend">🖥️ Desktop Icons</div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;font-weight:700;color:#0a2862;cursor:pointer;">
+          <input type="checkbox" id="deskIconsChk"> Show icons on the desktop
+        </label>
+        <div style="margin-top:6px;font-size:0.68rem;font-weight:700;color:#0a2862;" id="deskIconsStatus">Double-click an icon to open it (one tap on a touch screen). Choose which icons to show below.</div>
+        <div class="di-list" id="deskIconsList"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="aero-btn" id="deskIconsAll">Select all</button>
+          <button type="button" class="aero-btn" id="deskIconsNone">Select none</button>
+        </div>
+      </div>
+
         </section>
         <section class="st-pane" data-pane="security">
       <div class="settings-section" id="loginSection">
@@ -6107,23 +6159,25 @@
 
   <div class="window window-trip" id="tripWindow">
     <div class="title-bar" id="tripTitleBar">
-      <div class="title-text"><span>🗒️</span> Trip Sheet</div>
+      <div class="title-text"><span>🏦</span> Credit Limit Changed</div>
       <div class="caption-buttons">
         <div class="caption-btn minimize" data-minimize="tripWindow" title="Minimize">_</div>
         <div class="caption-btn maximize" data-maximize="tripWindow" title="Maximize">□</div>
         <div class="caption-btn close" data-close="tripWindow" title="Close (remove from taskbar)">✕</div>
       </div>
     </div>
-    <div class="window-content tp-content">
-      <div class="tp-bar">
-        <button class="aero-btn" id="tpNew" type="button"><span>🆕</span> New</button>
-        <button class="aero-btn success" id="tpSave" type="button"><span>💾</span> Save</button>
-        <button class="aero-btn" id="tpPrint" type="button"><span>🖨️</span> Print</button>
-        <button class="aero-btn" id="tpHistory" type="button"><span>📂</span> Saved</button>
-        <span class="tp-status" id="tpStatus"></span>
+    <div class="window-content cl-content">
+      <div class="cl-bar">
+        <div class="cl-tabs"><button type="button" id="clTabDay" class="active">📅 Daily</button><button type="button" id="clTabMonth">🗓️ Monthly</button></div>
+        <div class="cl-pick" id="clPickDay"><button type="button" id="clPrev" title="Previous day">‹</button><input type="date" id="clDate"><button type="button" id="clNext" title="Next day">›</button><button type="button" id="clToday" class="cl-small">Today</button></div>
+        <div class="cl-pick" id="clPickMonth" hidden><button type="button" id="clMPrev" title="Previous month">‹</button><input type="month" id="clMonth"><button type="button" id="clMNext" title="Next month">›</button><button type="button" id="clThisMonth" class="cl-small">This month</button></div>
+        <span class="cl-gap"></span>
+        <button class="aero-btn success" id="clAdd" type="button"><span>➕</span> Add</button>
+        <button class="aero-btn" id="clPrint" type="button"><span>🖨️</span> Print</button>
       </div>
-      <div class="tp-scroll"><div id="tpPaperHost"></div></div>
-      <datalist id="tpVehicles"></datalist><datalist id="tpStaff"></datalist><datalist id="tpRoutes"></datalist>
+      <div class="cl-summary" id="clSummary"></div>
+      <div class="cl-msg" id="clMsg"></div>
+      <div class="cl-tablewrap"><table class="cl-table"><thead id="clHead"></thead><tbody id="clBody"></tbody></table></div>
     </div>
   </div>
 
@@ -6351,8 +6405,8 @@
       <span class="tb-label">Contacts</span>
     </div>
     <div class="taskbar-item" id="taskbarTrip" data-restore="tripWindow" style="display:none;">
-      <span class="tb-icon">🗒️</span>
-      <span class="tb-label">Trip Sheet</span>
+      <span class="tb-icon">🏦</span>
+      <span class="tb-label">Credit Limit Changed</span>
     </div>
     <div class="taskbar-item" id="taskbarSettings" data-restore="settingsWindow" style="display:none;">
       <span class="tb-icon">⚙️</span>
@@ -14005,7 +14059,7 @@
         { id: 'salePriceWindow', icon: '🏷️', name: 'Sale Price', desc: 'Starting & until price of items' },
         { id: 'routeWindow', icon: '🛣️', name: 'Route Manager', desc: 'Routes, executives & days' },
         { id: 'contactWindow', icon: '📇', name: 'Contacts', desc: 'Call & WhatsApp your contacts' },
-        { id: 'tripWindow', icon: '🗒️', name: 'Trip Sheet', desc: 'Daily route, sales & collection sheet' }
+        { id: 'tripWindow', icon: '🏦', name: 'Credit Limit Changed', desc: 'Daily & monthly credit limit report' }
       ];
 
       // RIGHT panel: quick links + Settings + utilities
@@ -14252,7 +14306,7 @@
         ['calcWindow', '📦', 'Packing Calculator'], ['priceWindow', '💰', 'Price List'], ['loadWindow', '🚚', 'Load Calculator'],
         ['cashWindow', '💵', 'Cash Collection'], ['vehicleWindow', '🚛', 'Vehicle Manager'], ['invoiceWindow', '🧾', 'Invoice'],
         ['stockWindow', '📋', 'Stock List'], ['salesReturnWindow', '↩️', 'Sales Return'], ['contactWindow', '📇', 'Contacts'],
-        ['tripWindow', '🗒️', 'Trip Sheet'], ['numberWordWindow', '🧾', 'Receipt Voucher'], ['notepadWindow', '📝', 'Notepad'],
+        ['tripWindow', '🏦', 'Credit Limit Changed'], ['numberWordWindow', '🧾', 'Receipt Voucher'], ['notepadWindow', '📝', 'Notepad'],
         ['rateWindow', '🧮', 'Rate Calculator'], ['reminderWindow', '🔔', 'Reminders'], ['settingsWindow', '⚙️', 'Settings'], ['pendingWindow', '📦', 'Pending Order'], ['upiWindow', '💳', 'UPI IDs'], ['salePriceWindow', '🏷️', 'Sale Price'], ['routeWindow', '🛣️', 'Route Manager']
       ];
       (function () {
@@ -14308,7 +14362,7 @@
           if (table === 'app_settings') {                          // only the data lists are guarded; settings, theme, login etc. always work
             if (m === 'insert' || m === 'upsert') {
               const row = Array.isArray(args[0]) ? args[0][0] : args[0], k = row && row.setting_key;
-              if ((k === 'reminders' || k === 'trip_sheets') && !P.add && !P.edit) return MSG.edit;
+              if ((k === 'reminders' || k === 'trip_sheets' || k === 'credit_limit_changes') && !P.add && !P.edit) return MSG.edit;
             }
             return null;
           }
@@ -14322,7 +14376,7 @@
         // Saved in the Supabase table 'audit_log' (see the SQL given with this feature). Logging never blocks or breaks the real action.
         let rawFrom = null;
         const AUDIT_AREA = { stock_items: 'Stock List', products: 'Price List', vehicles: 'Vehicle Manager', invoices: 'Invoice', pending_orders: 'Pending Order', upi_ids: 'UPI IDs', sale_prices: 'Sale Price', routes: 'Route Manager', sales_returns: 'Sales Return', employees: 'Staff', notes: 'Notepad', cash_collections: 'Cash Collection', packing_records: 'Packing Calculator' };
-        const AUDIT_KEYS = { reminders: 'Reminders', trip_sheets: 'Trip Sheet', window_access: 'Access settings', login_users: 'User accounts' };
+        const AUDIT_KEYS = { reminders: 'Reminders', trip_sheets: 'Trip Sheet', credit_limit_changes: 'Credit Limit Changed', window_access: 'Access settings', login_users: 'User accounts' };
         const camel = (k) => k.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
         const short = (v) => { const t = typeof v === 'object' ? (Array.isArray(v) ? `${v.length} item${v.length === 1 ? '' : 's'}` : '') : String(v); return t.length > 60 ? t.slice(0, 57) + '…' : t; };
         function describeAudit(ctx, r) {
@@ -14447,6 +14501,7 @@
           document.querySelectorAll('.xp-app-item[data-restore]').forEach(el => { el.style.display = blocked.has(el.dataset.restore) ? 'none' : ''; });
           document.querySelectorAll('.xp-right-item[data-xp-action]').forEach(el => { const w = RIGHT[el.dataset.xpAction]; if (w) el.style.display = blocked.has(w) ? 'none' : ''; });
           document.querySelectorAll('#mobileNav [data-mtab]').forEach(b => { b.style.display = blocked.has(b.dataset.mtab) ? 'none' : ''; });
+          if (window.kcstDeskRender) window.kcstDeskRender();
           const srb = document.getElementById('salesReturnBtn'); if (srb) srb.style.display = blocked.has('salesReturnWindow') ? 'none' : '';
           blocked.forEach(id => {
             const el = document.getElementById(id); if (!el) return;
@@ -16107,233 +16162,206 @@
         });
       })();
 
-      // ==================== TRIP SHEET (same layout as the paper form; saved in app_settings 'trip_sheets') ====================
+      // ==================== CREDIT LIMIT CHANGED (daily & monthly report; saved in app_settings 'credit_limit_changes') ====================
+      // Each entry: { id, date: 'YYYY-MM-DD', customer, balance (closing balance), exec (executive) }
       (function () {
-        const host = document.getElementById('tpPaperHost');
-        if (!host) return;
+        const win = document.getElementById('tripWindow');
+        if (!win) return;
         const $ = id => document.getElementById(id);
         const esc = escapeHtml;
-        const KEY = 'trip_sheets', CACHE = 'trip_sheets_cache';
-        const NUM = new Set(['salesQty', 'salesAmt', 'retQty', 'retAmt', 'execCash', 'execUpi', 'salCash', 'salUpi', 'cheque', 'neft', 'petrol', 'diesel', 'porterQty', 'porterAmt', 'expense', 'balance', 'total']);
-        const AUTO = ['total', 'expense', 'balance'];
-        const AMT = new Set(['salesAmt', 'retAmt', 'execCash', 'execUpi', 'salCash', 'salUpi', 'cheque', 'neft', 'petrol', 'diesel', 'porterAmt', 'expense', 'balance', 'total']);   // money boxes (the qty boxes stay plain numbers)
-        const LISTS = { vehicle: 'tpVehicles', order: 'tpStaff', salesman: 'tpStaff', driver: 'tpStaff', route: 'tpRoutes' };
-        const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+        const KEY = 'credit_limit_changes', CACHE = 'credit_limit_changes_cache';
+        const pad = n => String(n).padStart(2, '0');
+        const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const todayIso = () => isoOf(new Date());
         const dmy = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || ''); };
-        const num = v => parseFloat(String(v == null ? '' : v).replace(/[₹,\s]/g, '')) || 0;
-        const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const money = n => (n < 0 ? '-₹' : '₹') + fmt(Math.abs(n));          // ₹1,25,000.00 (Indian digit grouping)
-        const moneyText = t => { const x = String(t == null ? '' : t).trim(); if (x === '') return ''; const n = parseFloat(x.replace(/[₹,\s]/g, '')); return isNaN(n) ? x : money(n); };
-        let curId = null, dirty = false, man = { total: false, expense: false, balance: false };
-
-        // ----- paper (shared by the window and the print page) -----
-        const CSS = `
-          .tp-paper{background:#fff;color:#1a1a1a;padding:14px;font-family:'Bookman Old Style','Book Antiqua',Georgia,serif;box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;box-shadow:0 4px 18px rgba(0,20,60,.3);}
-          .tp-box{border:2px solid #222;margin-bottom:5px;}
-          .tp-row{display:flex;border-top:2px solid #222;} .tp-row:first-child{border-top:none;}
-          .tp-c{box-sizing:border-box;border-left:2px solid #222;min-width:0;display:flex;align-items:center;position:relative;min-height:50px;} .tp-c:first-child{border-left:none;}
-          .tp-h{justify-content:center;text-align:center;font-weight:800;font-size:1.08rem;letter-spacing:.04em;text-transform:uppercase;min-height:46px;}
-          .tp-l{font-weight:800;font-size:1.02rem;text-transform:uppercase;padding:2px 8px;letter-spacing:.01em;}
-          .tp-l.reg{font-weight:400;font-size:.95rem;line-height:1.25;}
-          .tp-sub{justify-content:center;font-weight:800;font-size:.76rem;font-family:Arial,Helvetica,sans-serif;min-height:34px;}
-          .tp-lab{font-weight:800;font-size:1.02rem;text-transform:uppercase;padding:0 4px 0 8px;white-space:nowrap;flex:0 0 auto;}
-          .tp-i{width:100%;height:100%;min-height:50px;flex:1;min-width:0;border:none;background:transparent;font:600 1rem 'Segoe UI',Arial,sans-serif;color:#0a2a7a;padding:4px 8px;outline:none;box-sizing:border-box;}
-          .tp-i:focus{background:#fff8cf;}
-          .tp-i[data-k="vehicle"]{font-size:.84rem;}
-          .tp-i.auto{background:#f1f6ff;} .tp-i.auto:focus{background:#fff8cf;}
-          .tp-t{display:block;width:100%;padding:6px 8px;font:600 1rem Arial,Helvetica,sans-serif;color:#000;word-break:break-word;}
-          .tp-total{border-width:3px;margin-top:6px;} .tp-total .tp-l{font-size:1.1rem;}
-        `;
-        function paper(v, mode) {
-          const print = mode === 'print';
-          const f = k => {
-            if (print) return `<span class="tp-t">${esc(k === 'date' ? dmy(v[k]) : (v[k] || ''))}</span>`;
-            const t = k === 'date' ? 'type="date"' : 'type="text" autocomplete="off"';
-            return `<input class="tp-i${AUTO.includes(k) ? ' auto' : ''}" data-k="${k}" ${t} ${NUM.has(k) ? 'inputmode="decimal"' : ''} ${LISTS[k] ? `list="${LISTS[k]}"` : ''} ${AUTO.includes(k) ? 'title="Auto-calculated — type to override, clear to go back to auto"' : ''} value="${esc(v[k] || '')}">`;
-          };
-          const c = (w, inner, cls = '') => `<div class="tp-c ${cls}" style="flex:0 0 ${w}%">${inner}</div>`;
-          const row = cells => `<div class="tp-row">${cells}</div>`;
-          const h3 = (a, b, d) => row(c(31, a, 'tp-h') + c(33, b, 'tp-h') + c(36, d, 'tp-h'));
-          const v3 = (a, b, d) => row(c(31, f(a)) + c(33, f(b)) + c(36, f(d)));
-          return `<div class="tp-paper" id="tpPaper">
-            <div class="tp-box">
-              ${h3('Date', 'Vehicle', 'Route')}${v3('date', 'vehicle', 'route')}
-              ${h3('Order', 'Salesman', 'Driver')}${v3('order', 'salesman', 'driver')}
-            </div>
-            <div class="tp-box">
-              ${row(c(46, 'Total Sales', 'tp-l') + c(15, f('salesQty')) + c(39, f('salesAmt')))}
-              ${row(c(46, 'Total Return', 'tp-l') + c(15, f('retQty')) + c(39, f('retAmt')))}
-              ${row(c(46, 'Cancelled Bill', 'tp-l') + c(54, f('cancelled')))}
-              ${row(c(33, '', 'tp-sub') + c(32, 'CASH', 'tp-sub') + c(35, 'UPI', 'tp-sub'))}
-              ${row(c(33, 'Executive<br>Collection', 'tp-l reg') + c(32, f('execCash')) + c(35, f('execUpi')))}
-              ${row(c(33, 'Salesman<br>Collection', 'tp-l reg') + c(32, f('salCash')) + c(35, f('salUpi')))}
-              ${row(c(50, '<span class="tp-lab">Cheque :</span>' + f('cheque')) + c(50, '<span class="tp-lab">NEFT :</span>' + f('neft')))}
-              ${row(c(50, '<span class="tp-lab">Petrol :</span>' + f('petrol')) + c(50, '<span class="tp-lab">Diesel :</span>' + f('diesel')))}
-              ${row(c(34, 'Porter', 'tp-l') + c(16, f('porterQty')) + c(50, f('porterAmt')))}
-              ${row(c(34, 'Expense', 'tp-l') + c(66, f('expense')))}
-              ${row(c(34, 'Balance', 'tp-l') + c(66, f('balance')))}
-            </div>
-            <div class="tp-box tp-total">${row(c(47, 'Total Collection', 'tp-l') + c(53, f('total')))}</div>
-          </div>`;
-        }
-        const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-        function blank() { return { date: todayIso() }; }
-        function mount(values, manual) {
-          host.innerHTML = paper(values, 'edit');
-          man = Object.assign({ total: false, expense: false, balance: false }, manual || {});
-          recalc();
-          host.querySelectorAll('.tp-i').forEach(e => { if (AMT.has(e.dataset.k)) e.value = moneyText(e.value); });
-        }
-
-        // ----- calculations -----
-        const el = k => host.querySelector(`[data-k="${k}"]`);
-        const get = k => { const e = el(k); return e ? num(e.value) : 0; };
-        const filled = ks => ks.some(k => { const e = el(k); return e && e.value.trim() !== ''; });
-        function setAuto(k, val, any) { if (man[k]) return; const e = el(k); if (e) e.value = any ? money(val) : ''; }
-        function recalc() {
-          // Total Collection = Executive (cash + UPI) + Salesman (cash + UPI)
-          const tIn = ['execCash', 'execUpi', 'salCash', 'salUpi'], eIn = ['petrol', 'diesel'];
-          setAuto('total', tIn.reduce((a, k) => a + get(k), 0), filled(tIn));
-          // Expense = Petrol + Diesel (the porter amount is taken off separately in Balance)
-          setAuto('expense', eIn.reduce((a, k) => a + get(k), 0), filled(eIn));
-          // Balance = Salesman cash − Porter amount − Expense   (the small Porter box is not used)
-          setAuto('balance', get('salCash') - get('porterAmt') - get('expense'), filled(['salCash', 'porterAmt', 'petrol', 'diesel', 'expense']));
-        }
-        function collect() {
-          const o = { id: curId, _m: { ...man } };
-          host.querySelectorAll('[data-k]').forEach(e => { o[e.dataset.k] = AMT.has(e.dataset.k) ? moneyText(e.value) : e.value.trim(); });
-          return o;
-        }
-        const status = (t, err) => { const s = $('tpStatus'); s.textContent = t || ''; s.classList.toggle('err', !!err); };
-
-        // ----- events -----
-        host.addEventListener('input', e => {
-          const k = e.target.dataset && e.target.dataset.k; if (!k) return;
-          if (NUM.has(k)) { const c = e.target.value.replace(/[^0-9.,-]/g, ''); if (c !== e.target.value) e.target.value = c; }
-          if (AUTO.includes(k)) man[k] = e.target.value.trim() !== '';
-          recalc(); dirty = true; status('');
-        });
-        // money boxes: plain number while typing, ₹1,25,000.00 when you leave the box
-        host.addEventListener('focusin', e => {
-          const k = e.target.dataset && e.target.dataset.k;
-          if (k && AMT.has(k)) { e.target.value = e.target.value.replace(/[₹,\s]/g, ''); if (e.target.select) e.target.select(); }
-        });
-        host.addEventListener('focusout', e => {
-          const k = e.target.dataset && e.target.dataset.k;
-          if (k && AMT.has(k)) e.target.value = moneyText(e.target.value);
-        });
-        host.addEventListener('keydown', e => {
-          if (e.key !== 'Enter' || !e.target.classList.contains('tp-i')) return;
-          e.preventDefault();
-          const all = Array.from(host.querySelectorAll('.tp-i')), i = all.indexOf(e.target);
-          if (all[i + 1]) { all[i + 1].focus(); all[i + 1].select && all[i + 1].select(); }
-        });
+        const monthTitle = ym => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return m ? new Date(+m[1], +m[2] - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : ym; };
+        const num = v => parseFloat(String(v == null ? '' : v).replace(/[₹,\s]/g, ''));
+        const money = n => (Math.round(n * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let entries = [], view = 'day', selDate = todayIso(), selMonth = todayIso().slice(0, 7), busy = false;
+        try { entries = JSON.parse(localStorage.getItem(CACHE) || '[]'); } catch (e) { entries = []; }
+        const setMsg = (t, kind) => { const m = $('clMsg'); m.textContent = t || ''; m.className = 'cl-msg' + (kind ? ' ' + kind : ''); };
+        const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify(entries)); } catch (e) {} };
 
         // ----- storage -----
-        async function fetchSheets() {
-          try {
-            const res = await withTimeout(supabase.from('app_settings').select('setting_value').eq('setting_key', KEY).maybeSingle(), 6000);
-            if (!res || res.error) throw (res && res.error) || new Error('Timed out');
-            const list = res.data && res.data.setting_value ? (JSON.parse(res.data.setting_value).sheets || []) : [];
-            try { localStorage.setItem(CACHE, JSON.stringify(list)); } catch (e) {}
-            return { list, ok: true };
-          } catch (err) {
-            try { return { list: JSON.parse(localStorage.getItem(CACHE) || '[]'), ok: false }; } catch (e) { return { list: [], ok: false }; }
-          }
+        async function readRemote() {
+          const res = await withTimeout(supabase.from('app_settings').select('setting_value').eq('setting_key', KEY).maybeSingle(), 6000);
+          if (!res || res.error) throw (res && res.error) || new Error('Timed out');
+          const v = res.data && res.data.setting_value ? JSON.parse(res.data.setting_value) : {};
+          return Array.isArray(v.entries) ? v.entries : [];
         }
-        async function writeSheets(list) {
-          const { error } = await supabase.from('app_settings').upsert({ setting_key: KEY, setting_value: JSON.stringify({ sheets: list }), updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
+        async function fetchEntries() { try { entries = await readRemote(); saveCache(); return { ok: true }; } catch (err) { return { ok: false, error: err }; } }
+        // read the latest list, change it, write it back (so two people adding at the same time do not overwrite each other)
+        async function mutate(fn) {
+          const list = await readRemote();
+          const next = fn(list.slice());
+          const { error } = await supabase.from('app_settings').upsert({ setting_key: KEY, setting_value: JSON.stringify({ entries: next.slice(-5000) }), updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
           if (error) throw error;
-          try { localStorage.setItem(CACHE, JSON.stringify(list)); } catch (e) {}
-        }
-        const totalOf = d => num(d.total);
-        async function save() {
-          const d = collect();
-          if (!d.date) { status('⚠ Choose a date', true); return; }
-          if (!d.id) { d.id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
-          const btn = $('tpSave'); btn.disabled = true; status('Saving…');
-          try {
-            const { list, ok } = await fetchSheets();
-            if (!ok) throw new Error('Cannot reach the database');
-            d.saved = new Date().toISOString();
-            const i = list.findIndex(x => x.id === d.id);
-            if (i >= 0) list[i] = d; else list.push(d);
-            list.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.saved).localeCompare(String(a.saved)));
-            await writeSheets(list.slice(0, 500));
-            curId = d.id; dirty = false; status('✓ Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-            showToast('✅ Trip sheet saved');
-          } catch (err) { status('⚠ Not saved: ' + (err.message || err), true); showToast('⚠️ Trip sheet not saved: ' + (err.message || err), 'warning'); }
-          finally { btn.disabled = false; }
+          entries = next; saveCache();
         }
 
-        // ----- new / print / history -----
-        async function newSheet() {
-          if (dirty) {
-            const ok = await showConfirm({ title: '🆕 New Sheet', message: 'Discard the changes on this sheet?', confirmLabel: 'Discard', type: 'warning', icon: '🆕', parentWindow: $('tripWindow') });
-            if (!ok) return;
+        // ----- data for the two reports -----
+        const dayRows = () => entries.filter(e => e.date === selDate);
+        const monthRows = () => entries.map((e, i) => ({ e, i })).filter(o => String(o.e.date).startsWith(selMonth)).sort((a, b) => String(a.e.date).localeCompare(String(b.e.date)) || a.i - b.i).map(o => o.e);
+        const curRows = () => view === 'day' ? dayRows() : monthRows();
+
+        function render() {
+          const rows = curRows(), monthly = view === 'month';
+          $('clHead').innerHTML = `<tr><th style="width:48px;">#</th>${monthly ? '<th style="width:110px;">Date</th>' : ''}<th>Customer Name</th><th style="width:150px;">Closing Balance</th><th style="width:170px;">Executive</th><th></th></tr>`;
+          if (!rows.length) {
+            $('clBody').innerHTML = `<tr><td colspan="${monthly ? 6 : 5}"><div class="cl-empty">${monthly ? '🗓️ No credit limit changes in ' + esc(monthTitle(selMonth)) : '📅 No credit limit changes on ' + esc(dmy(selDate)) + ' — tap ➕ Add'}</div></td></tr>`;
+          } else {
+            $('clBody').innerHTML = rows.map((e, i) => `<tr data-id="${esc(e.id)}"><td class="c">${i + 1}</td>${monthly ? `<td class="c">${esc(dmy(e.date))}</td>` : ''}<td class="cl-cust">${esc(e.customer)}</td><td class="cl-bal">${money(num(e.balance) || 0)}</td><td class="c">${esc(e.exec || '')}</td><td class="cl-act"><button class="aero-btn row-edit-btn" type="button" title="Edit">✎</button><button class="aero-btn row-delete-btn" type="button" title="Delete">🗑️</button></td></tr>`).join('');
           }
-          curId = null; dirty = false; mount(blank()); status('');
+          // summary line
+          if (monthly) {
+            const days = new Set(rows.map(e => e.date)).size, by = {};
+            rows.forEach(e => { const k = e.exec || '—'; by[k] = (by[k] || 0) + 1; });
+            $('clSummary').innerHTML = `<span>${rows.length} change${rows.length === 1 ? '' : 's'} on ${days} day${days === 1 ? '' : 's'} — ${esc(monthTitle(selMonth))}</span>` + Object.keys(by).sort().map(k => `<span class="cl-pill">${esc(k)} · ${by[k]}</span>`).join('');
+          } else {
+            $('clSummary').innerHTML = `<span>${rows.length} change${rows.length === 1 ? '' : 's'} on ${esc(dmy(selDate))}</span>`;
+          }
         }
-        function printSheet() {
-          const d = collect();
-          const w = window.open('', '_blank', 'width=900,height=1000');
-          if (!w) { showToast('⚠️ Allow pop-ups to print', 'warning'); return; }
-          w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Trip Sheet ${esc(dmy(d.date))}</title><style>
-            @page{size:A4 portrait;margin:8mm} *{box-sizing:border-box} body{margin:0;background:#fff}
-            ${CSS} .tp-paper{max-width:none;box-shadow:none;padding:6mm 8mm} .tp-c{min-height:17mm} .tp-h{min-height:14mm} .tp-sub{min-height:10mm}
-            .tp-h{font-size:1.25rem} .tp-l,.tp-lab{font-size:1.2rem} .tp-l.reg{font-size:1.1rem} .tp-t{font-size:1.2rem;padding:8px 10px}
-            </style></head><body>${paper(d, 'print')}<script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>`);
-          w.document.close();
+        function setView(v) {
+          view = v;
+          $('clTabDay').classList.toggle('active', v === 'day'); $('clTabMonth').classList.toggle('active', v === 'month');
+          $('clPickDay').hidden = v !== 'day'; $('clPickMonth').hidden = v !== 'month';
+          render();
         }
-        async function history() {
-          const { list, ok } = await fetchSheets();
-          const rows = q => list.filter(x => !q || JSON.stringify(x).toLowerCase().includes(q)).map(x => `
-            <div class="tp-hrow" data-id="${esc(x.id)}">
-              <div class="tp-hmain"><b>${esc(dmy(x.date))}</b> <span>${esc(x.route || '—')}</span><small>${esc(x.vehicle || '')}${x.salesman ? ' · ' + esc(x.salesman) : ''}</small></div>
-              <div class="tp-htot">${x.total ? money(totalOf(x)) : '—'}</div>
-              <button type="button" class="aero-btn primary" data-a="open">Open</button><button type="button" class="aero-btn danger" data-a="del">🗑️</button>
-            </div>`).join('') || '<div style="padding:18px;text-align:center;color:#556;">No saved sheets yet.</div>';
-          const html = `<style>.tp-hl{display:flex;flex-direction:column;gap:5px;max-height:340px;overflow:auto;margin-top:8px}.tp-hrow{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #b8cce8;border-radius:6px;background:#f6f9ff}.tp-hmain{flex:1;min-width:0;font-size:.8rem;display:flex;flex-direction:column}.tp-hmain small{color:#5a6a8c}.tp-htot{font-weight:800;color:#0a2862;font-size:.82rem}.tp-hrow .aero-btn{padding:3px 9px;font-size:.7rem}</style>
-            ${ok ? '' : '<div class="modal-error show">⚠ Offline — showing the copy saved on this device.</div>'}
-            <div class="modal-field"><div class="input-wrap"><input type="text" id="tpHQ" placeholder="🔍 Search date, route, vehicle…"></div></div>
-            <div class="tp-hl" id="tpHList">${rows('')}</div>`;
-          const overlay = openModal($('tripWindow'), '📂 Saved Trip Sheets (' + list.length + ')', html + '<div class="modal-actions"><button class="aero-btn" id="modalCancelBtn" type="button">Close</button></div>', () => true);
-          const listEl = overlay.querySelector('#tpHList');
-          overlay.querySelector('#tpHQ').addEventListener('input', e => { listEl.innerHTML = rows(e.target.value.trim().toLowerCase()); });
-          listEl.addEventListener('click', async e => {
-            const b = e.target.closest('button[data-a]'); if (!b) return;
-            const id = b.closest('.tp-hrow').dataset.id, item = list.find(x => x.id === id); if (!item) return;
-            if (b.dataset.a === 'open') {
-              if (dirty && !(await showConfirm({ title: '📂 Open sheet', message: 'Discard the changes on the current sheet?', confirmLabel: 'Discard', type: 'warning', icon: '📂', parentWindow: $('tripWindow') }))) return;
-              curId = item.id; dirty = false; mount(item, item._m); status('Opened ' + dmy(item.date));
-              closeWindowModal(overlay);
-            } else {
-              if (!(await showConfirm({ title: '🗑️ Delete sheet', message: `Delete the sheet of ${esc(dmy(item.date))}?`, parentWindow: $('tripWindow') }))) return;
-              try {
-                const cur = await fetchSheets(); await writeSheets(cur.list.filter(x => x.id !== id));
-                list.splice(list.indexOf(item), 1); listEl.innerHTML = rows(overlay.querySelector('#tpHQ').value.trim().toLowerCase());
-                if (curId === id) curId = null; showToast('🗑️ Sheet deleted');
-              } catch (err) { showToast('⚠️ ' + (err.message || err), 'warning'); }
-            }
+        const shiftDay = (n) => { const d = new Date(selDate + 'T00:00:00'); d.setDate(d.getDate() + n); selDate = isoOf(d); $('clDate').value = selDate; render(); };
+        const shiftMonth = (n) => { const [y, m] = selMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); selMonth = isoOf(d).slice(0, 7); $('clMonth').value = selMonth; render(); };
+
+        // ----- add / edit -----
+        async function openForm(id) {
+          const x = id ? entries.find(e => e.id === id) : null;
+          if (id && !x) return;
+          if (!employeesList.length && !employeesLoading) { try { await loadEmployees(); } catch (e) {} }
+          const custs = [...new Set(entries.map(e => e.customer).filter(Boolean))].sort();
+          const execs = [...new Set([...employeesList.map(e => e.name), ...entries.map(e => e.exec)].filter(Boolean))].sort();
+          const html = `
+            <div class="modal-error" id="clError"></div>
+            <div class="modal-field"><label>Date</label><div class="input-wrap"><input type="date" id="clfDate" value="${esc(x ? x.date : selDate)}"></div></div>
+            <div class="modal-field"><label>Customer Name</label><div class="input-wrap"><input type="text" id="clfCust" list="clfCustList" maxlength="120" autocomplete="off" placeholder="e.g. KA STORE VAZHAKKAD" value="${x ? esc(x.customer) : ''}"></div><datalist id="clfCustList">${custs.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist></div>
+            <div class="modal-field"><label>Closing Balance</label><div class="input-wrap"><input type="text" id="clfBal" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${x ? esc(String(num(x.balance))) : ''}"></div></div>
+            <div class="modal-field"><label>Executive</label><div class="input-wrap"><input type="text" id="clfExec" list="clfExecList" maxlength="60" autocomplete="off" placeholder="Select or type" value="${x ? esc(x.exec || '') : ''}"></div><datalist id="clfExecList">${execs.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist></div>
+            <div class="modal-actions">
+              <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
+              <button class="aero-btn primary" id="modalSaveBtn" type="button">💾 ${x ? 'Update' : 'Save'}</button>
+            </div>`;
+          const overlay = openModal(win, x ? '✎ Edit Entry' : '➕ Add Credit Limit Change', html, async (content) => {
+            const err = content.querySelector('#clError'), btn = content.querySelector('#modalSaveBtn');
+            const fail = (m, el) => { err.textContent = m; err.classList.add('show'); if (el) el.focus(); return false; };
+            err.classList.remove('show');
+            const dEl = content.querySelector('#clfDate'), cEl = content.querySelector('#clfCust'), bEl = content.querySelector('#clfBal'), xEl = content.querySelector('#clfExec');
+            const date = dEl.value, customer = cEl.value.trim().replace(/\s+/g, ' '), exec = xEl.value.trim();
+            const bal = num(bEl.value);
+            if (!date) return fail('⚠️ Choose the date.', dEl);
+            if (!customer) return fail('⚠️ Enter the customer name.', cEl);
+            if (bEl.value.trim() === '' || isNaN(bal)) return fail('⚠️ Enter the closing balance (numbers only).', bEl);
+            if (busy) return fail('⏳ Please wait…');
+            busy = true; btn.disabled = true; btn.textContent = '⏳ Saving…';
+            try {
+              const rec = { id: x ? x.id : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date, customer, balance: bal, exec };
+              await mutate(list => { const i = list.findIndex(e => e.id === rec.id); if (i >= 0) list[i] = rec; else list.push(rec); return list; });
+              if (!x) { selDate = date; selMonth = date.slice(0, 7); $('clDate').value = selDate; $('clMonth').value = selMonth; }
+              render(); setMsg(x ? '✅ Updated.' : '✅ Saved.', 'ok');
+              return true;
+            } catch (e) {
+              btn.disabled = false; btn.textContent = '💾 ' + (x ? 'Update' : 'Save');
+              return fail('❌ ' + ((e && (e.message || e.details)) || e));
+            } finally { busy = false; }
           });
+          overlay.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+            e.preventDefault();
+            const order = ['clfDate', 'clfCust', 'clfBal', 'clfExec'], i = order.indexOf(e.target.id);
+            if (i >= 0 && i < order.length - 1) { const n = overlay.querySelector('#' + order[i + 1]); n.focus(); n.select && n.select(); }
+            else overlay.querySelector('#modalSaveBtn').click();
+          });
+          setTimeout(() => { overlay.querySelector('#clfCust').focus(); }, 60);
         }
 
-        // ----- suggestions for vehicle / staff / route -----
-        async function fillLists() {
-          try {
-            $('tpVehicles').innerHTML = (typeof vehicles !== 'undefined' ? vehicles : []).map(v => `<option value="${esc([v.name, v.number].filter(Boolean).join(' - '))}"></option>`).join('');
-            $('tpStaff').innerHTML = (typeof employeesList !== 'undefined' ? employeesList : []).map(e => `<option value="${esc(e.name)}"></option>`).join('');
-            const { list } = await fetchSheets();
-            $('tpRoutes').innerHTML = [...new Set(list.map(x => x.route).filter(Boolean))].sort().map(r => `<option value="${esc(r)}"></option>`).join('');
-          } catch (e) {}
+        // ----- print (same page, Back / Print / Close) — layout of the Credit Limit Changed sheet -----
+        function reportDoc(right, rows, withDate) {
+          const body = rows.map((e, i) => `<tr><td class="c">${i + 1}</td>${withDate ? `<td class="c">${esc(dmy(e.date))}</td>` : ''}<td>${esc(e.customer)}</td><td class="c">${money(num(e.balance) || 0)}</td><td class="c">${esc(e.exec || '')}</td></tr>`).join('');
+          return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Credit Limit Changed</title><style>
+            @page{size:A4 portrait;margin:12mm}
+            *{box-sizing:border-box}
+            body{margin:0;padding:18px;background:#fff;color:#111;font-family:Calibri,'Segoe UI',Arial,sans-serif}
+            .hd{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:4px 2px 22px}
+            .hd h1{margin:0;font-size:30px;color:#0d2a63;font-weight:800}
+            .hd .dt{font-size:34px;color:#0d2a63;font-weight:800;font-family:Cambria,Georgia,serif;white-space:nowrap}
+            table{width:100%;border-collapse:collapse;border:1.5px solid #222}
+            thead{display:table-header-group}
+            th{background:#404040;color:#fff;font-size:16px;padding:12px 8px;border:1px solid #222;text-align:center}
+            td{border:1px solid #222;padding:17px 10px;font-size:15px}
+            td.c{text-align:center}
+            tr{page-break-inside:avoid}
+          </style></head><body>
+            <div class="hd"><h1>Credit Limit Changed</h1><div class="dt">${esc(right)}</div></div>
+            <table><thead><tr><th style="width:6%">#</th>${withDate ? '<th style="width:14%">Date</th>' : ''}<th>Customer Name</th><th style="width:17%">Closing Balance</th><th style="width:19%">Excutive</th></tr></thead><tbody>${body}</tbody></table>
+          </body></html>`;
         }
-        window.tpOnOpen = () => { fillLists(); const d = el('date'); if (d && !d.value) d.value = todayIso(); setTimeout(() => { const f = el('vehicle'); if (f && !dirty && !curId) f.focus(); }, 60); };
+        function printReport() {
+          const rows = curRows();
+          if (!rows.length) { setMsg('⚠️ Nothing to print.', 'err'); return; }
+          const monthly = view === 'month';
+          const docHtml = reportDoc(monthly ? monthTitle(selMonth) : dmy(selDate), rows, monthly);
+          const old = document.getElementById('clPrintOverlay'); if (old) old.remove();
+          const ov = document.createElement('div');
+          ov.id = 'clPrintOverlay';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#4b5565;display:flex;flex-direction:column;';
+          ov.innerHTML = `<div style="flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top, 0px));background:#1e3a6e;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.35);">
+              <button type="button" id="clPvBack" style="border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:700;background:#e8eef8;color:#12408f;cursor:pointer;">← Back</button>
+              <div style="flex:1;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Credit Limit Changed — ${esc(monthly ? monthTitle(selMonth) : dmy(selDate))}</div>
+              <button type="button" id="clPvPrint" style="border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:700;background:#2e7d32;color:#fff;cursor:pointer;">🖨️ Print</button>
+              <button type="button" id="clPvClose" aria-label="Close" style="border:0;border-radius:8px;padding:9px 13px;font-size:15px;font-weight:800;background:#c62828;color:#fff;cursor:pointer;">✕</button>
+            </div>
+            <iframe id="clPvFrame" style="flex:1;width:100%;border:0;background:#fff;"></iframe>`;
+          document.body.appendChild(ov);
+          const frame = ov.querySelector('#clPvFrame');
+          frame.srcdoc = docHtml;
+          const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePv(); } };
+          const closePv = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); };
+          document.addEventListener('keydown', onKey, true);
+          ov.querySelector('#clPvBack').addEventListener('click', closePv);
+          ov.querySelector('#clPvClose').addEventListener('click', closePv);
+          ov.querySelector('#clPvPrint').addEventListener('click', () => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { window.print(); } });
+        }
 
-        $('tpNew').addEventListener('click', newSheet);
-        $('tpSave').addEventListener('click', save);
-        $('tpPrint').addEventListener('click', printSheet);
-        $('tpHistory').addEventListener('click', history);
-        mount(blank());
+        // ----- events -----
+        $('clTabDay').addEventListener('click', () => setView('day'));
+        $('clTabMonth').addEventListener('click', () => setView('month'));
+        $('clDate').addEventListener('change', e => { if (e.target.value) { selDate = e.target.value; render(); } });
+        $('clMonth').addEventListener('change', e => { if (e.target.value) { selMonth = e.target.value; render(); } });
+        $('clPrev').addEventListener('click', () => shiftDay(-1));
+        $('clNext').addEventListener('click', () => shiftDay(1));
+        $('clToday').addEventListener('click', () => { selDate = todayIso(); $('clDate').value = selDate; render(); });
+        $('clMPrev').addEventListener('click', () => shiftMonth(-1));
+        $('clMNext').addEventListener('click', () => shiftMonth(1));
+        $('clThisMonth').addEventListener('click', () => { selMonth = todayIso().slice(0, 7); $('clMonth').value = selMonth; render(); });
+        $('clAdd').addEventListener('click', () => openForm(null));
+        $('clPrint').addEventListener('click', printReport);
+        $('clBody').addEventListener('click', async (e) => {
+          const row = e.target.closest('tr[data-id]'); if (!row) return;
+          const x = entries.find(i => i.id === row.dataset.id); if (!x) return;
+          if (e.target.closest('.row-edit-btn')) { openForm(x.id); return; }
+          if (e.target.closest('.row-delete-btn')) {
+            const ok = await showConfirm({ title: '🗑️ Delete entry', message: `Delete "${x.customer}" (${dmy(x.date)})?`, parentWindow: win });
+            if (!ok) return;
+            try { await mutate(list => list.filter(i => i.id !== x.id)); render(); setMsg('🗑️ Deleted.', 'ok'); }
+            catch (err) { setMsg('❌ Failed to delete: ' + ((err && err.message) || err), 'err'); }
+          }
+        });
+        window.tpOnOpen = async () => {
+          $('clDate').value = selDate; $('clMonth').value = selMonth;
+          if (!employeesList.length && !employeesLoading) loadEmployees();
+          render();
+          const r = await fetchEntries();
+          if (r.ok) setMsg(''); else setMsg('⚠️ Could not reach the database' + (entries.length ? ' — showing the copy saved on this device' : '') + ': ' + ((r.error && r.error.message) || ''), 'err');
+          render();
+        };
+        $('clDate').value = selDate; $('clMonth').value = selMonth;
+        render();
       })();
 
       // ==================== CONTACTS (name, section, mobile + Call / WhatsApp) ====================
@@ -16740,6 +16768,78 @@ create policy "contacts_open_access" on public.contacts
       if (IS_MOBILE_APP) {
         document.querySelectorAll('#mobileNav [data-mtab]').forEach(b => b.addEventListener('click', () => mobileShowTab(b.dataset.mtab)));
       }
+
+      // ==================== DESKTOP ICONS (shortcuts on the wallpaper; switched on / off and chosen in Settings → Appearance) ====================
+      // Saved in app_settings key 'desktop_icons' = { on: true|false, ids: [windowId…] | null (null = every window) }
+      (function () {
+        const KEY = 'desktop_icons', CACHE = 'desktop_icons_cache';
+        const host = document.getElementById('desktopIcons');
+        const chk = document.getElementById('deskIconsChk'), listEl = document.getElementById('deskIconsList'), stat = document.getElementById('deskIconsStatus');
+        if (!host) return;
+        const root = document.documentElement;
+        let cfg = { on: true, ids: null };
+        try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && typeof c.on === 'boolean') cfg = { on: c.on, ids: Array.isArray(c.ids) ? c.ids : null }; } catch (e) {}
+        const defs = () => window.KCST_WINDOW_DEFS || [];
+        const shownIds = () => cfg.ids || defs().map(d => d[0]);
+        const setStat = (t, kind) => { if (!stat) return; stat.textContent = t; stat.style.color = kind === 'err' ? '#a02020' : kind === 'ok' ? '#1e6b3a' : '#0a2862'; };
+        const coarse = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        function render() {
+          if (!cfg.on || root.classList.contains('mobile-app')) { host.innerHTML = ''; host.style.display = 'none'; return; }
+          host.style.display = '';
+          const ids = shownIds(), blocked = window.kcstBlocked;
+          host.innerHTML = defs().filter(d => ids.includes(d[0]) && !blocked.has(d[0]))
+            .map(([id, ic, nm]) => `<button type="button" class="di-item" data-id="${id}" title="${escapeHtml(nm)}"><span class="di-ic">${ic}</span><span class="di-nm">${escapeHtml(nm)}</span></button>`).join('');
+        }
+        window.kcstDeskRender = render;
+        function syncUi() {
+          if (chk) chk.checked = cfg.on;
+          if (!listEl) return;
+          const ids = shownIds();
+          listEl.classList.toggle('off', !cfg.on);
+          listEl.innerHTML = defs().map(([id, ic, nm]) => `<label><input type="checkbox" data-id="${id}"${ids.includes(id) ? ' checked' : ''}> <span>${ic}</span> ${escapeHtml(nm)}</label>`).join('');
+        }
+        async function save() {
+          try { localStorage.setItem(CACHE, JSON.stringify(cfg)); } catch (e) {}
+          setStat('Saving…');
+          try {
+            const { error } = await supabase.from('app_settings').upsert({ setting_key: KEY, setting_value: JSON.stringify(cfg), updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
+            if (error) throw error;
+            setStat('✓ Saved — ' + (cfg.on ? 'desktop icons are on' : 'desktop icons are off'), 'ok');
+          } catch (err) { setStat('⚠ Applied on this device only — DB error: ' + (err.message || err), 'err'); }
+        }
+        // open on double-click (one tap on touch screens), Enter / Space from the keyboard
+        let selEl = null;
+        const openIcon = (el) => { if (!el) return; try { restoreWindowFromTaskbar(el.dataset.id); } catch (e) {} };
+        host.addEventListener('click', (e) => {
+          const b = e.target.closest('.di-item'); if (!b) return;
+          if (selEl) selEl.classList.remove('sel'); selEl = b; b.classList.add('sel');
+          if (coarse()) openIcon(b);
+        });
+        host.addEventListener('dblclick', (e) => { openIcon(e.target.closest('.di-item')); });
+        host.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.di-item')) { e.preventDefault(); openIcon(e.target.closest('.di-item')); } });
+        document.addEventListener('mousedown', (e) => { if (selEl && !e.target.closest('.di-item')) { selEl.classList.remove('sel'); selEl = null; } });
+        // settings
+        if (chk) chk.addEventListener('change', () => { cfg.on = chk.checked; render(); syncUi(); save(); });
+        if (listEl) listEl.addEventListener('change', (e) => {
+          const c = e.target.closest('input[data-id]'); if (!c) return;
+          const set = new Set(shownIds()); c.checked ? set.add(c.dataset.id) : set.delete(c.dataset.id);
+          cfg.ids = defs().map(d => d[0]).filter(id => set.has(id)); render(); save();
+        });
+        const setAll = (on) => { cfg.ids = on ? null : []; render(); syncUi(); save(); };
+        const allBtn = document.getElementById('deskIconsAll'), noneBtn = document.getElementById('deskIconsNone');
+        if (allBtn) allBtn.addEventListener('click', () => setAll(true));
+        if (noneBtn) noneBtn.addEventListener('click', () => setAll(false));
+        const load = async () => {
+          try {
+            const r = await withTimeout(supabase.from('app_settings').select('setting_value').eq('setting_key', KEY).maybeSingle(), 4000);
+            const v = r && r.data && r.data.setting_value ? JSON.parse(r.data.setting_value) : null;
+            if (v && typeof v.on === 'boolean') { cfg = { on: v.on, ids: Array.isArray(v.ids) ? v.ids : null }; try { localStorage.setItem(CACHE, JSON.stringify(cfg)); } catch (e) {} render(); syncUi(); }
+          } catch (err) { console.warn('Could not load desktop icons setting:', err && err.message); }
+        };
+        syncUi(); render(); load();
+        const prevReload = window.kcstReloadTb;
+        window.kcstReloadTb = () => { if (prevReload) prevReload(); return load(); };
+      })();
 
       // ==================== INIT ====================
       // Hide all windows BEFORE anything loads — no auto-open
