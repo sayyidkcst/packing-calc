@@ -5059,9 +5059,14 @@
         <button class="aero-btn primary" id="rvPrintBtn" type="button" style="align-self:flex-end;"><span>🖨️</span> Print</button>
       </div>
 
+      <div class="rv-editbar" id="rvEditBar" hidden>
+        <span>✎ Editing voucher No. <b id="rvEditNo"></b> — change the name or amount, then press Enter or Update</span>
+        <span class="rv-editbtns"><button class="aero-btn primary" id="rvUpdateBtn" type="button">💾 Update</button><button class="aero-btn" id="rvCancelEditBtn" type="button">Cancel</button></span>
+      </div>
       <div class="rv-nav">
         <button class="aero-btn" id="rvPrevBtn" type="button" title="Previous voucher">◀ Prev</button>
         <span class="rv-nav-info" id="rvNavInfo"></span>
+        <button class="aero-btn" id="rvEditBtn" type="button" title="Edit the voucher on screen">✎ Edit</button>
         <button class="aero-btn primary" id="rvNextBtn" type="button" title="Show next voucher">Next ▶</button>
       </div>
       <div class="rv-scroll" id="rvPreview"></div>
@@ -6176,6 +6181,7 @@
         <span class="cl-gap"></span>
         <button class="aero-btn success" id="clAdd" type="button"><span>➕</span> Add</button>
         <button class="aero-btn" id="clPrint" type="button"><span>🖨️</span> Print</button>
+        <button class="aero-btn" id="clImage" type="button" title="Save this report as a picture (PNG) with the company details"><span>🖼️</span> Save Image</button>
       </div>
       <div class="cl-summary" id="clSummary"></div>
       <div class="cl-msg" id="clMsg"></div>
@@ -6759,6 +6765,13 @@
         .rv-nav .aero-btn { padding: 4px 16px; font-weight: 700; }
         .rv-nav .aero-btn:disabled { opacity: 0.45; cursor: default; }
         .rv-nav-info { font: 700 0.8rem Tahoma, Arial, sans-serif; color: #1f3f78; min-width: 120px; text-align: center; }
+        .rv-item .rv-i-edit { flex: 0 0 auto; border: 0; background: transparent; color: #1b5fb0; cursor: pointer; font-size: 0.85rem; padding: 0 3px; }
+        .rv-item .rv-i-edit:hover { color: #0a3d82; transform: scale(1.15); }
+        .rv-item.editing { box-shadow: inset 3px 0 0 #e67e22; background: rgba(230,126,34,0.16); }
+        .rv-editbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 2px 0; padding: 6px 10px; border-radius: 8px; background: #fff3e0; border: 1px solid #f0c27a; color: #7a4a05; font: 700 0.76rem Tahoma, Arial, sans-serif; }
+        .rv-editbar[hidden] { display: none; }
+        .rv-editbtns { display: inline-flex; gap: 6px; }
+        .rv-editbtns .aero-btn { padding: 3px 12px; font-weight: 700; }
         @media (max-width: 760px) { .rv-layout { flex-direction: column; } .rv-side { flex-basis: auto; width: auto; } .rv-list { max-height: 150px; min-height: 0; } }
       `;   // screen only, not printed
       document.head.appendChild(rvStyle);
@@ -6822,13 +6835,17 @@
       const rvPrevBtn = document.getElementById('rvPrevBtn');
       const rvNextBtn = document.getElementById('rvNextBtn');
       const rvClearAll = document.getElementById('rvClearAll');
+      const rvEditBtn = document.getElementById('rvEditBtn'), rvEditBar = document.getElementById('rvEditBar'), rvEditNo = document.getElementById('rvEditNo');
+      const rvUpdateBtn = document.getElementById('rvUpdateBtn'), rvCancelEditBtn = document.getElementById('rvCancelEditBtn');
+      let rvEditIndex = -1;   // >= 0 while a saved voucher is being edited
 
       function renderRvSide() {
         rvCountEl.textContent = rvList.length;
         let html = rvList.map((v, i) => `
-          <div class="rv-item${i === rvViewIndex ? ' active' : ''}" data-i="${i}" title="Show this voucher">
+          <div class="rv-item${i === rvViewIndex ? ' active' : ''}${i === rvEditIndex ? ' editing' : ''}" data-i="${i}" title="Show this voucher">
             <span class="rv-i-no">#${escapeHtml(String(v.serial))}</span>
             <span class="rv-i-body"><div class="rv-i-name">${escapeHtml(v.from)}</div><div class="rv-i-amt">₹ ${escapeHtml(v.amt.display)}</div></span>
+            <button type="button" class="rv-i-edit" data-edit="${i}" title="Edit this voucher">✎</button>
             <button type="button" class="rv-i-del" data-del="${i}" title="Remove this voucher">✕</button>
           </div>`).join('');
         html += `<div class="rv-item rv-new${rvViewIndex === -1 ? ' active' : ''}" data-i="-1">➕ New voucher (No. ${rvNextSerial()})</div>`;
@@ -6838,10 +6855,43 @@
         rvNavInfo.textContent = rvViewIndex >= 0 ? `Voucher ${rvViewIndex + 1} of ${rvList.length}` : (rvList.length ? `New voucher (No. ${rvNextSerial()})` : 'New voucher');
         rvPrevBtn.disabled = !(rvViewIndex > 0 || (rvViewIndex === -1 && rvList.length > 0));
         rvNextBtn.disabled = (rvViewIndex === -1);
+        rvEditBtn.disabled = !(rvViewIndex >= 0 && rvEditIndex < 0);
+        rvEditBar.hidden = rvEditIndex < 0;
+        if (rvEditIndex >= 0 && rvList[rvEditIndex]) rvEditNo.textContent = rvList[rvEditIndex].serial;
+      }
+
+      // ----- edit a saved voucher: its name and amount go back into the boxes; number and date stay -----
+      function rvStartEdit(i) {
+        const v = rvList[i]; if (!v) return;
+        rvEditIndex = i; rvViewIndex = i; rvPicked = null;
+        rvFromInput.value = v.from;
+        rvAmountInput.value = v.raw || String(v.amt.display).replace(/,/g, '');
+        renderReceiptVoucher();
+        rvFromInput.focus(); rvFromInput.select();
+      }
+      function rvExitEdit() {   // leave edit mode without saving
+        if (rvEditIndex < 0) return;
+        rvEditIndex = -1; rvPicked = null; rvFromInput.value = ''; rvAmountInput.value = '';
+      }
+      function rvCommitEdit() {
+        const v = rvList[rvEditIndex]; if (!v) { rvExitEdit(); renderReceiptVoucher(); return; }
+        const from = rvFromInput.value.trim(), raw = rvAmountInput.value.trim(), amt = parseVoucherAmount(raw);
+        if (!from) { rvFromInput.focus(); return; }
+        if (!amt || amt.error) { renderReceiptVoucher(); rvAmountInput.focus(); return; }
+        rvList[rvEditIndex] = { ...v, from, amt, raw, towards: rvCategory() };
+        rvViewIndex = rvEditIndex;
+        rvEditIndex = -1; rvPicked = null; rvFromInput.value = ''; rvAmountInput.value = '';
+        renderReceiptVoucher();
       }
 
       function renderReceiptVoucher() {
         renderRvSide();
+        if (rvEditIndex >= 0 && rvList[rvEditIndex]) {   // editing: show what is typed, with the voucher's own number and date
+          const v = rvList[rvEditIndex], amt = parseVoucherAmount(rvAmountInput.value.trim());
+          const err = amt && amt.error ? `<div class="rv-error">${escapeHtml(amt.error)}</div>` : '';
+          rvPreview.innerHTML = err + voucherHTML(rvFromInput.value.trim(), amt, rvCategory(), v.serial, v.date);
+          return;
+        }
         if (rvViewIndex >= 0 && rvList[rvViewIndex]) {
           const v = rvList[rvViewIndex];
           rvPreview.innerHTML = voucherHTML(v.from, v.amt, v.towards, v.serial, v.date);
@@ -6855,22 +6905,23 @@
 
       rvFromInput.addEventListener('input', () => {
         if (rvPicked && normKey(rvPicked.name) !== normKey(rvFromInput.value)) rvPicked = null;
-        rvViewIndex = -1;
+        if (rvEditIndex < 0) rvViewIndex = -1;
         renderReceiptVoucher();
       });
-      rvAmountInput.addEventListener('input', () => { rvViewIndex = -1; renderReceiptVoucher(); });
+      rvAmountInput.addEventListener('input', () => { if (rvEditIndex < 0) rvViewIndex = -1; renderReceiptVoucher(); });
 
       // Enter in Amount: complete the voucher, use up its serial number, clear both boxes and go back to "Received from"
       rvAmountInput.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter') return;
         e.preventDefault();
+        if (rvEditIndex >= 0) { rvCommitEdit(); return; }
         const from = rvFromInput.value.trim();
         const amt = parseVoucherAmount(rvAmountInput.value.trim());
         if (!from) { rvFromInput.focus(); return; }
         if (!amt || amt.error) { renderReceiptVoucher(); rvAmountInput.focus(); return; }
         const serial = rvNextSerial();
         rvLastSerial = serial;
-        rvList.push({ from, amt, towards: rvCategory(), serial, date: rvCurrentDate() });
+        rvList.push({ from, amt, raw: rvAmountInput.value.trim(), towards: rvCategory(), serial, date: rvCurrentDate() });
         rvViewIndex = rvList.length - 1;   // show the one just completed; press Next for a fresh voucher
         rvPicked = null;
         rvFromInput.value = '';
@@ -6927,21 +6978,26 @@
 
       // Prev / Next: step through the saved vouchers; Next after the last one opens a fresh voucher
       rvNextBtn.addEventListener('click', () => {
+        rvExitEdit();
         if (rvViewIndex < 0) return;
         if (rvViewIndex < rvList.length - 1) rvViewIndex++;
         else { rvViewIndex = -1; rvFromInput.value = ''; rvAmountInput.value = ''; rvPicked = null; setTimeout(() => rvFromInput.focus(), 0); }
         renderReceiptVoucher();
       });
       rvPrevBtn.addEventListener('click', () => {
+        rvExitEdit();
         if (rvViewIndex === -1 && rvList.length) rvViewIndex = rvList.length - 1;
         else if (rvViewIndex > 0) rvViewIndex--;
         renderReceiptVoucher();
       });
       rvListEl.addEventListener('click', (e) => {
+        const ed = e.target.closest('[data-edit]');
+        if (ed) { e.stopPropagation(); rvStartEdit(parseInt(ed.getAttribute('data-edit'), 10)); return; }
         const del = e.target.closest('[data-del]');
         if (del) {
           e.stopPropagation();
           const i = parseInt(del.getAttribute('data-del'), 10);
+          if (rvEditIndex === i) rvExitEdit(); else if (rvEditIndex > i) rvEditIndex--;
           rvList.splice(i, 1);
           if (rvViewIndex === i) rvViewIndex = Math.min(i, rvList.length - 1);   // stay on the neighbour (or -1 when empty)
           else if (rvViewIndex > i) rvViewIndex--;
@@ -6950,6 +7006,7 @@
         }
         const row = e.target.closest('.rv-item');
         if (!row) return;
+        rvExitEdit();
         rvViewIndex = parseInt(row.getAttribute('data-i'), 10);
         renderReceiptVoucher();
         if (rvViewIndex === -1) rvFromInput.focus();
@@ -6957,9 +7014,14 @@
       rvClearAll.addEventListener('click', () => {
         if (!rvList.length || !confirm('Remove all ' + rvList.length + ' saved vouchers?')) return;
         rvList.length = 0;
+        rvExitEdit();
         rvViewIndex = -1;
         renderReceiptVoucher();
       });
+      rvEditBtn.addEventListener('click', () => { if (rvViewIndex >= 0) rvStartEdit(rvViewIndex); });
+      rvUpdateBtn.addEventListener('click', rvCommitEdit);
+      rvCancelEditBtn.addEventListener('click', () => { rvExitEdit(); renderReceiptVoucher(); });
+      [rvFromInput, rvAmountInput].forEach(el => el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && rvEditIndex >= 0) { e.preventDefault(); rvExitEdit(); renderReceiptVoucher(); } }));
 
       // Print button: same height as the text boxes (follows theme / window size changes)
       const rvAmtWrap = rvAmountInput.closest('.input-wrap');
@@ -6974,7 +7036,8 @@
         const from = rvFromInput.value.trim();
         const amt = parseVoucherAmount(rvAmountInput.value.trim());
         let data;
-        if (rvViewIndex >= 0 && rvList[rvViewIndex]) data = rvList[rvViewIndex];                   // a saved voucher is on screen: print that one
+        if (rvEditIndex >= 0 && rvList[rvEditIndex]) data = { from, amt, towards: rvCategory(), serial: rvList[rvEditIndex].serial, date: rvList[rvEditIndex].date };   // editing: print what is typed
+        else if (rvViewIndex >= 0 && rvList[rvViewIndex]) data = rvList[rvViewIndex];                   // a saved voucher is on screen: print that one
         else if (from || amt) data = { from, amt, towards: rvCategory(), serial: rvNextSerial(), date: rvCurrentDate() };   // what is typed now
         else if (rvList.length) data = rvList[rvList.length - 1];                                  // boxes empty: print the last completed
         else return;
@@ -16330,7 +16393,111 @@
           ov.querySelector('#clPvPrint').addEventListener('click', () => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { window.print(); } });
         }
 
+        // ----- save as a picture (PNG) with the company header: drawn directly on a canvas, no extra library -----
+        function wrapLines(ctx, text, maxW) {
+          const words = String(text == null ? '' : text).split(/\s+/).filter(Boolean), lines = [];
+          let cur = '';
+          for (const w of words) { const t = cur ? cur + ' ' + w : w; if (!cur || ctx.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = w; } }
+          if (cur) lines.push(cur);
+          return lines.length ? lines : [''];
+        }
+        function buildImage(rows, right, withDate, caption) {
+          const S = 2, W = 1100, PAD = 40, TW = W - PAD * 2, FONT = "'Segoe UI', Calibri, Arial, sans-serif";
+          const co = (typeof companySettings === 'object' && companySettings) ? companySettings : {};
+          const meas = document.createElement('canvas').getContext('2d');
+          meas.font = `400 15px ${FONT}`;
+          const addr = String(co.address || '').split(/\n+/).map(l => l.trim()).filter(Boolean).flatMap(l => wrapLines(meas, l, TW - 20));
+          const contact = [co.phone ? 'Ph: ' + co.phone : '', co.email ? 'Email: ' + co.email : '', co.gst ? 'GST: ' + co.gst : ''].filter(Boolean).join('     |     ');
+          const bandH = 30 + 42 + (addr.length ? addr.length * 21 + 4 : 0) + (contact ? 30 : 0) + 20;
+          const cols = withDate ? [{ k: 'sl', w: 60 }, { k: 'date', w: 130 }, { k: 'cust', w: 430 }, { k: 'bal', w: 200 }, { k: 'exec', w: 200 }]
+                                : [{ k: 'sl', w: 64 }, { k: 'cust', w: 526 }, { k: 'bal', w: 220 }, { k: 'exec', w: 210 }];
+          const custW = cols.find(c => c.k === 'cust').w - 32;
+          meas.font = `600 17px ${FONT}`;
+          const data = rows.map((e, i) => { const lines = wrapLines(meas, e.customer, custW); return { e, i, lines, h: Math.max(54, lines.length * 24 + 28) }; });
+          const titleH = 112, headH = 50, footH = 78;
+          const H = bandH + titleH + headH + data.reduce((a, d) => a + d.h, 0) + footH;
+          const cv = document.createElement('canvas');
+          cv.width = W * S; cv.height = H * S;
+          const g = cv.getContext('2d');
+          g.scale(S, S);
+          const T = (str, x, y, font, color, align) => { g.font = font; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(String(str), x, y); };
+          // page
+          g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+          // company band
+          const grad = g.createLinearGradient(0, 0, W, 0);
+          grad.addColorStop(0, '#1f2c6b'); grad.addColorStop(0.55, '#3a4fb5'); grad.addColorStop(1, '#5a6fd6');
+          g.fillStyle = grad; g.fillRect(0, 0, W, bandH);
+          g.save(); g.beginPath(); g.rect(0, 0, W, bandH); g.clip();
+          g.fillStyle = 'rgba(255,255,255,0.07)'; g.beginPath(); g.arc(W - 70, 10, 150, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(W - 220, bandH + 40, 90, 0, Math.PI * 2); g.fill();
+          g.restore();
+          let y = 30;
+          T(co.name || 'Company', PAD, y + 30, `800 32px ${FONT}`, '#ffffff'); y += 42;
+          addr.forEach(l => { T(l, PAD, y + 15, `400 15px ${FONT}`, 'rgba(255,255,255,0.92)'); y += 21; });
+          if (addr.length) y += 4;
+          if (contact) T(contact, PAD, y + 20, `600 14px ${FONT}`, '#cfe0ff');
+          g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0, bandH - 3, W, 3);
+          // title block
+          const ty = bandH + 30;
+          T('Credit Limit Changed', PAD, ty + 34, `800 34px ${FONT}`, '#0d2a63');
+          T(right, W - PAD, ty + 34, "800 31px Cambria, Georgia, serif", '#0d2a63', 'right');
+          g.fillStyle = '#3a4fb5'; g.fillRect(PAD, ty + 48, 70, 4);
+          T(caption, PAD, ty + 76, `500 15px ${FONT}`, '#5b6f94');
+          // table header
+          const x0 = PAD; let ty0 = bandH + titleH;
+          g.fillStyle = '#26357f'; g.fillRect(x0, ty0, TW, headH);
+          const head = { sl: '#', date: 'DATE', cust: 'CUSTOMER NAME', bal: 'CLOSING BALANCE', exec: 'EXECUTIVE' };
+          let cx = x0;
+          cols.forEach(c => { T(head[c.k], c.k === 'cust' ? cx + 16 : cx + c.w / 2, ty0 + 31, `700 14px ${FONT}`, '#ffffff', c.k === 'cust' ? 'left' : 'center'); cx += c.w; });
+          // rows
+          let ry = ty0 + headH;
+          data.forEach((d, n) => {
+            g.fillStyle = n % 2 ? '#f6f8fe' : '#ffffff'; g.fillRect(x0, ry, TW, d.h);
+            g.fillStyle = '#dfe5f2'; g.fillRect(x0, ry + d.h - 1, TW, 1);
+            let rx = x0;
+            cols.forEach(c => {
+              const mid = rx + c.w / 2, midY = ry + d.h / 2;
+              if (c.k === 'sl') T(n + 1, mid, midY + 6, `600 16px ${FONT}`, '#5b6f94', 'center');
+              else if (c.k === 'date') T(dmy(d.e.date), mid, midY + 6, `600 16px ${FONT}`, '#2b3a55', 'center');
+              else if (c.k === 'cust') { const top = ry + (d.h - d.lines.length * 24) / 2 + 17; d.lines.forEach((ln, li) => T(ln, rx + 16, top + li * 24, `600 17px ${FONT}`, '#0a2862')); }
+              else if (c.k === 'bal') T(money(num(d.e.balance) || 0), mid, midY + 6, `800 18px ${FONT}`, '#0a2862', 'center');
+              else T(d.e.exec || '', mid, midY + 6, `600 16px ${FONT}`, '#2b3a55', 'center');
+              if (rx > x0) { g.fillStyle = '#e6ebf5'; g.fillRect(rx, ry, 1, d.h); }
+              rx += c.w;
+            });
+            ry += d.h;
+          });
+          g.strokeStyle = '#c3ccdf'; g.lineWidth = 1.5; g.strokeRect(x0, ty0, TW, ry - ty0);
+          // footer
+          g.fillStyle = '#dfe5f2'; g.fillRect(PAD, ry + 22, TW, 1);
+          const now = new Date();
+          T(`${rows.length} change${rows.length === 1 ? '' : 's'}`, PAD, ry + 52, `700 16px ${FONT}`, '#26357f');
+          T(`Generated on ${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}  ${pad(now.getHours())}:${pad(now.getMinutes())}`, W - PAD, ry + 52, `500 14px ${FONT}`, '#7a88a8', 'right');
+          return cv;
+        }
+        function saveImage() {
+          const rows = curRows();
+          if (!rows.length) { setMsg('⚠️ Nothing to save.', 'err'); return; }
+          const monthly = view === 'month';
+          const days = new Set(rows.map(e => e.date)).size;
+          let cv;
+          try {
+            cv = buildImage(rows, monthly ? monthTitle(selMonth) : dmy(selDate), monthly,
+              monthly ? `Monthly report  ·  ${rows.length} change${rows.length === 1 ? '' : 's'} on ${days} day${days === 1 ? '' : 's'}` : 'Daily report');
+          } catch (err) { setMsg('❌ Could not create the picture: ' + ((err && err.message) || err), 'err'); return; }
+          const name = 'Credit_Limit_Changed_' + (monthly ? selMonth : dmy(selDate)) + '.png';
+          cv.toBlob((blob) => {
+            if (!blob) { setMsg('❌ Could not create the picture.', 'err'); return; }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            setMsg('🖼️ Picture saved: ' + name, 'ok');
+          }, 'image/png');
+        }
+
         // ----- events -----
+        $('clImage').addEventListener('click', saveImage);
         $('clTabDay').addEventListener('click', () => setView('day'));
         $('clTabMonth').addEventListener('click', () => setView('month'));
         $('clDate').addEventListener('change', e => { if (e.target.value) { selDate = e.target.value; render(); } });
