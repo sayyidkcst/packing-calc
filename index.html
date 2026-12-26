@@ -4891,13 +4891,14 @@
     html.mobile-app #routeWindow { width: auto; }
 
     /* ==================== DESKTOP ICONS ==================== */
-    #desktopIcons { position: fixed; z-index: 2; top: 10px; left: 8px; bottom: calc(var(--taskbar-height) + 8px); display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 90px); grid-auto-columns: 88px; gap: 2px 4px; align-content: start; justify-content: start; overflow: hidden; pointer-events: none; }
+    #desktopIcons { position: fixed; z-index: 2; top: 10px; left: 8px; right: 8px; bottom: calc(var(--taskbar-height) + 8px); pointer-events: none; }
     html[data-tbpos="top"] #desktopIcons { top: calc(var(--taskbar-height) + 10px); bottom: 8px; }
     html[data-tbpos="left"] #desktopIcons { left: calc(var(--taskbar-width) + 8px); bottom: 8px; }
     html.mobile-app #desktopIcons { display: none !important; }
-    #desktopIcons .di-item { pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: 88px; height: 90px; padding: 6px 3px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: default; font-family: inherit; user-select: none; -webkit-user-select: none; }
+    #desktopIcons .di-item { position: absolute; left: 0; top: 0; pointer-events: auto; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: 88px; height: 90px; padding: 6px 3px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: default; font-family: inherit; user-select: none; -webkit-user-select: none; transition: left 0.14s ease, top 0.14s ease; }
     #desktopIcons .di-item:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.28); }
     #desktopIcons .di-item.sel, #desktopIcons .di-item:focus-visible { background: rgba(70, 130, 230, 0.42); border-color: rgba(190, 220, 255, 0.85); outline: none; }
+    #desktopIcons .di-item.drag { transition: none; z-index: 6; cursor: grabbing; opacity: 0.88; background: rgba(70, 130, 230, 0.5); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
     #desktopIcons .di-ic { flex: none; width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; background: linear-gradient(160deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 100%); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.35); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
     #desktopIcons .di-nm { width: 100%; text-align: center; color: #fff; font-size: 0.68rem; font-weight: 700; line-height: 1.15; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.8); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
     .di-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; margin-top: 10px; }
@@ -5906,11 +5907,12 @@
         <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;font-weight:700;color:#0a2862;cursor:pointer;">
           <input type="checkbox" id="deskIconsChk"> Show icons on the desktop
         </label>
-        <div style="margin-top:6px;font-size:0.68rem;font-weight:700;color:#0a2862;" id="deskIconsStatus">Double-click an icon to open it (one tap on a touch screen). Choose which icons to show below.</div>
+        <div style="margin-top:6px;font-size:0.68rem;font-weight:700;color:#0a2862;" id="deskIconsStatus">Double-click an icon to open it (one tap on a touch screen). Drag an icon to move it — it snaps to the grid and is remembered. Choose which icons to show below.</div>
         <div class="di-list" id="deskIconsList"></div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="aero-btn" id="deskIconsAll">Select all</button>
           <button type="button" class="aero-btn" id="deskIconsNone">Select none</button>
+          <button type="button" class="aero-btn" id="deskIconsReset" title="Put every icon back in its original place">↺ Reset positions</button>
         </div>
       </div>
 
@@ -16769,28 +16771,58 @@ create policy "contacts_open_access" on public.contacts
         document.querySelectorAll('#mobileNav [data-mtab]').forEach(b => b.addEventListener('click', () => mobileShowTab(b.dataset.mtab)));
       }
 
-      // ==================== DESKTOP ICONS (shortcuts on the wallpaper; switched on / off and chosen in Settings → Appearance) ====================
-      // Saved in app_settings key 'desktop_icons' = { on: true|false, ids: [windowId…] | null (null = every window) }
+      // ==================== DESKTOP ICONS (shortcuts on the wallpaper; switched on / off, chosen and moved by the user) ====================
+      // Saved in app_settings key 'desktop_icons' = { on: true|false, ids: [windowId…] | null (null = every window), pos: { windowId: { c: column, r: row } } }
       (function () {
-        const KEY = 'desktop_icons', CACHE = 'desktop_icons_cache';
+        const KEY = 'desktop_icons', CACHE = 'desktop_icons_cache', CELL = 92;
         const host = document.getElementById('desktopIcons');
         const chk = document.getElementById('deskIconsChk'), listEl = document.getElementById('deskIconsList'), stat = document.getElementById('deskIconsStatus');
         if (!host) return;
         const root = document.documentElement;
-        let cfg = { on: true, ids: null };
-        try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && typeof c.on === 'boolean') cfg = { on: c.on, ids: Array.isArray(c.ids) ? c.ids : null }; } catch (e) {}
+        const norm = (c) => ({ on: c.on !== false, ids: Array.isArray(c.ids) ? c.ids : null, pos: c.pos && typeof c.pos === 'object' ? c.pos : {} });
+        let cfg = { on: true, ids: null, pos: {} };
+        try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && typeof c.on === 'boolean') cfg = norm(c); } catch (e) {}
         const defs = () => window.KCST_WINDOW_DEFS || [];
         const shownIds = () => cfg.ids || defs().map(d => d[0]);
         const setStat = (t, kind) => { if (!stat) return; stat.textContent = t; stat.style.color = kind === 'err' ? '#a02020' : kind === 'ok' ? '#1e6b3a' : '#0a2862'; };
         const coarse = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        let visible = [], lastPlace = {}, selEl = null, drag = null, justDragged = false, lastSig = null;
+
+        const grid = () => ({ cols: Math.max(1, Math.floor(host.clientWidth / CELL)), rows: Math.max(1, Math.floor(host.clientHeight / CELL)) });
+        // saved cells first, everything else fills the free cells top → bottom, left → right
+        function layout() {
+          const { cols, rows } = grid(), taken = new Set(), place = {};
+          visible.forEach(v => {
+            const p = cfg.pos[v.id];
+            if (p && Number.isInteger(p.c) && Number.isInteger(p.r) && p.c >= 0 && p.c < cols && p.r >= 0 && p.r < rows && !taken.has(p.c + ',' + p.r)) { taken.add(p.c + ',' + p.r); place[v.id] = { c: p.c, r: p.r }; }
+          });
+          let c = 0, r = 0;
+          visible.forEach(v => {
+            if (place[v.id]) return;
+            while (taken.has(c + ',' + r) && c < cols) { r++; if (r >= rows) { r = 0; c++; } }
+            if (c >= cols) { c = cols - 1; r = rows - 1; }          // screen completely full: stack the rest in the last cell
+            place[v.id] = { c, r }; taken.add(c + ',' + r);
+          });
+          host.querySelectorAll('.di-item').forEach(el => { const p = place[el.dataset.id]; if (p && el !== (drag && drag.moved && drag.el)) { el.style.left = p.c * CELL + 'px'; el.style.top = p.r * CELL + 'px'; } });
+          lastPlace = place;
+        }
         function render() {
-          if (!cfg.on || root.classList.contains('mobile-app')) { host.innerHTML = ''; host.style.display = 'none'; return; }
+          if (!cfg.on || root.classList.contains('mobile-app')) { if (lastSig !== 'off') { host.innerHTML = ''; host.style.display = 'none'; visible = []; lastSig = 'off'; } return; }
           host.style.display = '';
           const ids = shownIds(), blocked = window.kcstBlocked;
-          host.innerHTML = defs().filter(d => ids.includes(d[0]) && !blocked.has(d[0]))
-            .map(([id, ic, nm]) => `<button type="button" class="di-item" data-id="${id}" title="${escapeHtml(nm)}"><span class="di-ic">${ic}</span><span class="di-nm">${escapeHtml(nm)}</span></button>`).join('');
+          const list = defs().filter(d => ids.includes(d[0]) && !blocked.has(d[0])).map(([id, ic, nm]) => ({ id, ic, nm }));
+          const sig = list.map(v => v.id).join(',');
+          // the access check calls this every 20 s (and when you come back to the tab): if the icons are the same, leave them alone — no flicker, no lost selection, no broken drag
+          if (sig === lastSig && host.children.length === list.length) { visible = list; layout(); return; }
+          visible = list; lastSig = sig;
+          host.innerHTML = visible.map(v => `<button type="button" class="di-item" data-id="${v.id}" title="${escapeHtml(v.nm)}"><span class="di-ic">${v.ic}</span><span class="di-nm">${escapeHtml(v.nm)}</span></button>`).join('');
+          selEl = null;
+          layout();
         }
         window.kcstDeskRender = render;
+        if (window.ResizeObserver) new ResizeObserver(() => layout()).observe(host);   // taskbar moved / auto-hide / window resized
+        else window.addEventListener('resize', layout);
+
         function syncUi() {
           if (chk) chk.checked = cfg.on;
           if (!listEl) return;
@@ -16804,21 +16836,61 @@ create policy "contacts_open_access" on public.contacts
           try {
             const { error } = await supabase.from('app_settings').upsert({ setting_key: KEY, setting_value: JSON.stringify(cfg), updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
             if (error) throw error;
-            setStat('✓ Saved — ' + (cfg.on ? 'desktop icons are on' : 'desktop icons are off'), 'ok');
+            setStat('✓ Saved', 'ok');
           } catch (err) { setStat('⚠ Applied on this device only — DB error: ' + (err.message || err), 'err'); }
         }
-        // open on double-click (one tap on touch screens), Enter / Space from the keyboard
-        let selEl = null;
+
+        // ----- open: double-click (one tap on touch), Enter / Space -----
         const openIcon = (el) => { if (!el) return; try { restoreWindowFromTaskbar(el.dataset.id); } catch (e) {} };
+        const select = (b) => { if (selEl) selEl.classList.remove('sel'); selEl = b; if (b) b.classList.add('sel'); };
         host.addEventListener('click', (e) => {
-          const b = e.target.closest('.di-item'); if (!b) return;
-          if (selEl) selEl.classList.remove('sel'); selEl = b; b.classList.add('sel');
+          const b = e.target.closest('.di-item'); if (!b || justDragged) return;
+          select(b);
           if (coarse()) openIcon(b);
         });
-        host.addEventListener('dblclick', (e) => { openIcon(e.target.closest('.di-item')); });
+        host.addEventListener('dblclick', (e) => { if (!justDragged) openIcon(e.target.closest('.di-item')); });
         host.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.di-item')) { e.preventDefault(); openIcon(e.target.closest('.di-item')); } });
-        document.addEventListener('mousedown', (e) => { if (selEl && !e.target.closest('.di-item')) { selEl.classList.remove('sel'); selEl = null; } });
-        // settings
+        document.addEventListener('mousedown', (e) => { if (selEl && !e.target.closest('.di-item')) select(null); });
+
+        // ----- move: drag an icon, it snaps to the nearest free cell -----
+        host.addEventListener('pointerdown', (e) => {
+          const b = e.target.closest('.di-item'); if (!b || (e.button && e.button !== 0)) return;
+          drag = { el: b, id: b.dataset.id, sx: e.clientX, sy: e.clientY, ox: parseFloat(b.style.left) || 0, oy: parseFloat(b.style.top) || 0, moved: false, pid: e.pointerId };
+          try { b.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        host.addEventListener('pointermove', (e) => {
+          if (!drag || e.pointerId !== drag.pid) return;
+          const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+          if (!drag.moved) { if (Math.hypot(dx, dy) < 5) return; drag.moved = true; drag.el.classList.add('drag'); select(drag.el); }
+          drag.el.style.left = Math.max(0, Math.min(host.clientWidth - 88, drag.ox + dx)) + 'px';
+          drag.el.style.top = Math.max(0, Math.min(host.clientHeight - 90, drag.oy + dy)) + 'px';
+        });
+        const endDrag = (e) => {
+          if (!drag || e.pointerId !== drag.pid) return;
+          const d = drag; drag = null;
+          d.el.classList.remove('drag');
+          try { d.el.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (!d.moved) return;
+          justDragged = true; setTimeout(() => { justDragged = false; }, 350);
+          const { cols, rows } = grid();
+          const want = { c: Math.min(cols - 1, Math.max(0, Math.round((parseFloat(d.el.style.left) || 0) / CELL))), r: Math.min(rows - 1, Math.max(0, Math.round((parseFloat(d.el.style.top) || 0) / CELL))) };
+          const taken = new Set(Object.keys(lastPlace).filter(id => id !== d.id).map(id => lastPlace[id].c + ',' + lastPlace[id].r));
+          let best = want, bestDist = Infinity;
+          if (taken.has(want.c + ',' + want.r)) {                      // cell is busy: use the nearest free one
+            for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+              if (taken.has(c + ',' + r)) continue;
+              const dist = (c - want.c) ** 2 + (r - want.r) ** 2;
+              if (dist < bestDist) { bestDist = dist; best = { c, r }; }
+            }
+          }
+          visible.forEach(v => { if (!cfg.pos[v.id] && lastPlace[v.id]) cfg.pos[v.id] = { c: lastPlace[v.id].c, r: lastPlace[v.id].r }; });   // keep the other icons exactly where they are
+          cfg.pos[d.id] = best;
+          layout(); save();
+        };
+        host.addEventListener('pointerup', endDrag);
+        host.addEventListener('pointercancel', endDrag);
+
+        // ----- settings -----
         if (chk) chk.addEventListener('change', () => { cfg.on = chk.checked; render(); syncUi(); save(); });
         if (listEl) listEl.addEventListener('change', (e) => {
           const c = e.target.closest('input[data-id]'); if (!c) return;
@@ -16826,14 +16898,15 @@ create policy "contacts_open_access" on public.contacts
           cfg.ids = defs().map(d => d[0]).filter(id => set.has(id)); render(); save();
         });
         const setAll = (on) => { cfg.ids = on ? null : []; render(); syncUi(); save(); };
-        const allBtn = document.getElementById('deskIconsAll'), noneBtn = document.getElementById('deskIconsNone');
+        const allBtn = document.getElementById('deskIconsAll'), noneBtn = document.getElementById('deskIconsNone'), resetBtn = document.getElementById('deskIconsReset');
         if (allBtn) allBtn.addEventListener('click', () => setAll(true));
         if (noneBtn) noneBtn.addEventListener('click', () => setAll(false));
+        if (resetBtn) resetBtn.addEventListener('click', () => { cfg.pos = {}; layout(); save(); });
         const load = async () => {
           try {
             const r = await withTimeout(supabase.from('app_settings').select('setting_value').eq('setting_key', KEY).maybeSingle(), 4000);
             const v = r && r.data && r.data.setting_value ? JSON.parse(r.data.setting_value) : null;
-            if (v && typeof v.on === 'boolean') { cfg = { on: v.on, ids: Array.isArray(v.ids) ? v.ids : null }; try { localStorage.setItem(CACHE, JSON.stringify(cfg)); } catch (e) {} render(); syncUi(); }
+            if (v && typeof v.on === 'boolean') { cfg = norm(v); try { localStorage.setItem(CACHE, JSON.stringify(cfg)); } catch (e) {} render(); syncUi(); }
           } catch (err) { console.warn('Could not load desktop icons setting:', err && err.message); }
         };
         syncUi(); render(); load();
