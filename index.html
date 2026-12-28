@@ -4905,6 +4905,17 @@
     .di-list label { display: flex; align-items: center; gap: 7px; font-size: 0.76rem; font-weight: 700; color: #0a2862; cursor: pointer; }
     .di-list.off { opacity: 0.45; pointer-events: none; }
 
+    .ob-mv { font-size: 0.8rem; }
+    .ob-mv .ob-no { display: inline-block; min-width: 20px; color: #5b6f94; font-size: 0.72rem; }
+    .ob-mv .ob-grip { cursor: grab; color: #7a88a8; font-size: 1rem; padding: 0 4px; user-select: none; }
+    .ob-mv .ob-grip:active { cursor: grabbing; }
+    .ob-mv button { border: 1px solid #b8cce8; background: #fff; color: #27457f; border-radius: 5px; width: 22px; height: 22px; padding: 0; font-size: 0.62rem; cursor: pointer; }
+    .ob-mv button:hover:not(:disabled) { background: #e7f0ff; }
+    .ob-mv button:disabled { opacity: 0.3; cursor: default; }
+    tr.ob-over td { border-top: 2px solid #3a4fb5 !important; }
+    tr.ob-moved td { animation: obMovedFlash 1.1s ease; }
+    @keyframes obMovedFlash { from { background: #ffe9a8; } to { background: transparent; } }
+
     /* ==================== TASKBAR POSITION (Top / Left / Bottom) — set in Settings ==================== */
     :root { --bar-w: 64px; --taskbar-width: 0px; }
     html[data-tbpos="left"] { --taskbar-height: 0px; --taskbar-width: var(--bar-w); }
@@ -12775,9 +12786,9 @@
       // ==================== PRINT & EXCEL ORDER (LOOSE, 100 gm, … then others) ====================
       // Used by: Stock List print, Export Excel and Order Excel → Bags print. Each group keeps the list's own order inside it.
       const PO_KEY = 'stock_print_order';
-      const PO_DEFAULT = 'LOOSE + RAW RAGI, 250 gm, 100 gm + 50 gm + vinegar + PARMYS PORI AVIL 200 gm + PARMYS PORI AVIL 400 gm, ltr, ml';   // commas = groups in order, + = several things in one group, a bare unit (ltr, ml) = any size in that unit
+      const PO_DEFAULT = 'LOOSE + RAW RAGI, 250 gm, 100 gm + 50 gm + vinegar + PARMYS PORI AVIL 200 gm + PARMYS PORI AVIL 400 gm, ltr, ml, RAMLAS BENZY RAVA 500 gm > RAMLAS BROKEN WHEAT 500 gm > RAMLAS ROASTED RAVA 500 gm > RAMLAS RAGI POWDER 500 gm';   // commas = groups in order, + = several things in one group, a bare unit (ltr, ml) = any size in that unit
       let poCfg = { on: true, text: PO_DEFAULT };
-      try { const c = JSON.parse(localStorage.getItem(PO_KEY) || 'null'); if (c && typeof c.text === 'string') poCfg = { on: c.on !== false, text: ['loose,100gm', 'loose,100gm,250gm', 'loose,100gm+50gm+vineger1ltr+vineger500ml,250gm', 'loose,250gm,100gm,50gm,ltr,ml', 'loose+rawragi,250gm,100gm,50gm,ltr,ml', 'loose+rawragi,250gm,100gm+50gm,ltr,ml', 'loose+rawragi,250gm,100gm+50gm+vinegar,ltr,ml'].includes(c.text.toLowerCase().replace(/\s+/g, '')) ? PO_DEFAULT : c.text }; } catch (e) {}   // the earlier defaults are upgraded
+      try { const c = JSON.parse(localStorage.getItem(PO_KEY) || 'null'); if (c && typeof c.text === 'string') poCfg = { on: c.on !== false, text: ['loose,100gm', 'loose,100gm,250gm', 'loose,100gm+50gm+vineger1ltr+vineger500ml,250gm', 'loose,250gm,100gm,50gm,ltr,ml', 'loose+rawragi,250gm,100gm,50gm,ltr,ml', 'loose+rawragi,250gm,100gm+50gm,ltr,ml', 'loose+rawragi,250gm,100gm+50gm+vinegar,ltr,ml', 'loose+rawragi,250gm,100gm+50gm+vinegar+parmysporiavil200gm+parmysporiavil400gm,ltr,ml'].includes(c.text.toLowerCase().replace(/\s+/g, '')) ? PO_DEFAULT : c.text }; } catch (e) {}   // the earlier defaults are upgraded
       const poEsc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const poNorm = (t) => String(t || '').toLowerCase().replace(/(\d)\s+([a-z])/g, '$1$2')
         .replace(/(\d)(gms|gm|grams?|g)\b/g, '$1gm').replace(/(\d)(kgs|kg)\b/g, '$1kg').replace(/(\d)(ltrs?|litres?|liters?|l)\b/g, '$1ltr').replace(/vineg[ae]r/g, 'vinegar');   // vineger / vinegar count the same
@@ -12788,14 +12799,18 @@
         return /^\d+(\.\d+)?[a-z]+$/.test(n) ? new RegExp('(^|[^0-9.])' + poEsc(n) + '(?![a-z])')                  // a size such as 100 gm
           : new RegExp('(^|[^a-z0-9])' + poEsc(n).replace(/\s+/g, '\\s+') + '(?![a-z0-9])');                   // a word such as LOOSE
       };
-      const poRegexes = (grp) => grp.split('+').map(t => t.trim()).filter(Boolean).map(poRegex);   // one group = one or more "+" joined items
+      const poRegexes = (grp) => grp.split(/[+>]/).map(t => t.trim()).filter(Boolean).map(poRegex);   // one group = items joined with "+" (any order) or ">" (in exactly this order)
       const poStockText = (s) => `${s.name} ${s.size || ''} ${s.sizeUnit || ''}`;
       function poGroupOf(res, text) { const h = poNorm(text); const i = res.findIndex(rs => rs.some(re => re.test(h))); return i < 0 ? res.length : i; }
       function poOrder(list, textFn) {
         const toks = poTokens(poCfg.text);
         if (!poCfg.on || !toks.length) return list;
-        const res = toks.map(poRegexes);
-        return list.map((it, n) => ({ it, n, g: poGroupOf(res, textFn(it)) })).sort((a, b) => a.g - b.g || a.n - b.n).map(o => o.it);
+        const res = toks.map(poRegexes), seq = toks.map(t => t.includes('>'));
+        return list.map((it, n) => {
+          const g = poGroupOf(res, textFn(it)), h = poNorm(textFn(it));
+          const k = (g < res.length && seq[g]) ? res[g].findIndex(re => re.test(h)) : 0;     // inside a ">" group the items follow the order written
+          return { it, n, g, k };
+        }).sort((a, b) => a.g - b.g || a.k - b.k || a.n - b.n).map(o => o.it);
       }
       // true at position i when the next item belongs to another group (and after the last item): a thin line is drawn there in the Order Excel print
       function poBreaks(list, textFn) {
@@ -12807,7 +12822,7 @@
       function openPrintOrderModal() {
         const html = `
           <div class="modal-field"><label>Order of groups (separate with commas)</label><div class="input-wrap"><input type="text" id="poText" placeholder="LOOSE + RAW RAGI, 250 gm, 100 gm + 50 gm + vinegar + …, ltr, ml" autocomplete="off" value="${escapeHtml(poCfg.text)}"></div></div>
-          <div style="font-size:0.72rem;color:#4a6a8a;margin:-2px 0 8px;">Items in the first group come first, then the second, and so on. Use + to put several in one group (for example 100 gm + 50 gm). A unit alone (ltr, ml) means every size in that unit. Everything else comes last as “other”. Inside each group the list keeps its normal order.</div>
+          <div style="font-size:0.72rem;color:#4a6a8a;margin:-2px 0 8px;">Items in the first group come first, then the second, and so on. Use + to put several in one group (for example 100 gm + 50 gm), or > to keep an exact sequence inside one group (A > B > C). A unit alone (ltr, ml) means every size in that unit. Everything else comes last as “other”. Inside each group the list keeps its normal order.</div>
           <div id="poPreview" style="font-size:0.78rem;font-weight:700;color:#0a2862;margin-bottom:10px;line-height:1.5;"></div>
           <label style="display:flex;gap:8px;align-items:center;font-weight:700;color:#0a2862;margin-bottom:12px;cursor:pointer;"><input type="checkbox" id="poOn"${poCfg.on ? ' checked' : ''}> Use this order for Print and Excel</label>
           <div class="modal-actions">
@@ -13126,8 +13141,8 @@
         const hit = list.find(a => a.re.test(name));
         return hit ? name + ' ' + hit.add : name;
       }
-      function obPrint(rows, title, party = null, isSat = false) {
-        rows = poOrder(rows, r => r.name);   // same LOOSE / 100 gm … order as the stock list
+      function obPrint(rows, title, party = null, isSat = false, keepOrder = false) {
+        if (!keepOrder) rows = poOrder(rows, r => r.name);   // same LOOSE / 100 gm … order as the stock list (not when the order was set by hand in the preview)
         const poBrk = poBreaks(rows, r => r.name);
         const dateStr = formatDateTimeDDMMYYYY(new Date());
         let totBags = 0, totAmt = 0, totTax = 0, body = '';
@@ -13210,18 +13225,14 @@
             <select id="obDay" style="height:30px; border:1px solid #a8c8f0; border-radius:4px; padding:0 8px; font-weight:700; color:#0a2862;"><option value="auto">${escapeHtml(autoTxt)}</option><option value="sat">Saturday</option><option value="other">Other day</option></select>
             <span class="stock-hint" style="flex-basis:100%; font-weight:600; margin:0;">Coriander powder loose · Premium — BB: R / M · BBA: on Saturday the same as BB (R / M), other days KM / D</span></div>
           <div class="stock-hint" style="margin-bottom:6px;">📄 ${escapeHtml(fileName)} · ${rows.length} items${grandTxt}${missing ? ` · <b style="color:#c0392b;">${missing} without Pcs/Bag (type it below, or leave blank to print the total only)</b>` : ' · all matched'}</div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 6px;">
+            <span class="stock-hint" id="obOrderInfo" style="margin:0; font-weight:700;"></span>
+            <button class="aero-btn" id="obAutoSort" type="button" title="Back to the automatic order from Print &amp; Excel Order">↺ Auto sort</button>
+          </div>
           <div style="max-height:50vh; overflow:auto; border:1px solid #a8c8f0;">
             <table class="price-table" style="width:100%;">
-              <thead><tr><th>Item</th><th style="text-align:center;">Order</th><th style="text-align:center;">Total</th><th style="text-align:center;">Pcs/Bag</th><th style="text-align:center;">Bags</th><th style="text-align:center;">Extra</th></tr></thead>
-              <tbody>
-                ${rows.map((r, i) => `<tr data-i="${i}" style="${parseFloat(r.perBag) > 0 ? '' : 'background:#fff1e8;'}">
-                  <td style="font-weight:700;"><span class="ob-nm">${escapeHtml(obPartyName(r.name, detected, autoSat))}</span><div class="stock-sub">${r.src ? '✔ ' + r.src : '⚠ not found in Stock / Price List'}</div></td>
-                  <td style="text-align:center;">${formatQty(r.qty)} ${escapeHtml(r.unit)}</td>
-                  <td style="text-align:center;">${formatQty(r.total)} ${r.countUnit}</td>
-                  <td style="text-align:center;"><input type="number" class="ob-per" min="0" step="1" value="${r.perBag}" style="width:64px; text-align:center;"></td>
-                  <td class="ob-bags" style="text-align:center; font-weight:700;">${r.bags === null ? '—' : (r.bags || '-')}</td>
-                  <td class="ob-extra" style="text-align:center; font-weight:700;">${fmtQtyU(r.extra, r.countUnit)}</td>
-                </tr>`).join('')}
+              <thead><tr><th style="width:92px; text-align:center;">Move</th><th>Item</th><th style="text-align:center;">Order</th><th style="text-align:center;">Total</th><th style="text-align:center;">Pcs/Bag</th><th style="text-align:center;">Bags</th><th style="text-align:center;">Extra</th></tr></thead>
+              <tbody id="obBody">
               </tbody>
             </table>
           </div>
@@ -13231,14 +13242,51 @@
           </div>`;
         const pickedParty = () => { const v = overlay.querySelector('#obParty').value; return v === '' ? null : OB_PARTY_NAMES[+v]; };
         const isSatNow = () => { const d = overlay.querySelector('#obDay').value; return d === 'sat' ? true : d === 'other' ? false : autoSat; };
-        const overlay = openModal(stockWindow, '📥 Order → Bags & Extra Pcs', html, async () => { obPrint(rows, title, pickedParty(), isSatNow()); return false; });
-        overlay.querySelector('.window-modal').style.maxWidth = '820px';
-        const repaintNames = () => {
-          const pt = pickedParty(), sat = isSatNow();
-          overlay.querySelectorAll('tbody tr[data-i]').forEach(tr => { tr.querySelector('.ob-nm').textContent = obPartyName(rows[+tr.dataset.i].name, pt, sat); });
+        const overlay = openModal(stockWindow, '📥 Order → Bags & Extra Pcs', html, async () => { obPrint(rows, title, pickedParty(), isSatNow(), true); return false; });   // exactly the order shown
+        overlay.querySelector('.window-modal').style.maxWidth = '900px';
+        // ----- order: starts as the automatic group order (what the print would have used); move rows by hand with ▲ ▼ or by dragging ⠿ -----
+        const original = rows.slice();
+        const setAuto = () => { const sorted = poOrder(original, r => r.name); rows.splice(0, rows.length, ...sorted); manual = false; };
+        let manual = false, flashId = null, dragFrom = -1;
+        setAuto();
+        const bodyEl = overlay.querySelector('#obBody'), infoEl = overlay.querySelector('#obOrderInfo');
+        const rowHtml = (r, i) => `<tr data-i="${i}" style="${parseFloat(r.perBag) > 0 ? '' : 'background:#fff1e8;'}">
+          <td class="ob-mv" style="text-align:center; white-space:nowrap;"><span class="ob-grip" draggable="true" title="Drag to move">⠿</span><b class="ob-no">${i + 1}</b><button type="button" class="ob-up" title="Move up"${i === 0 ? ' disabled' : ''}>▲</button><button type="button" class="ob-dn" title="Move down"${i === rows.length - 1 ? ' disabled' : ''}>▼</button></td>
+          <td style="font-weight:700;"><span class="ob-nm">${escapeHtml(obPartyName(r.name, pickedParty(), isSatNow()))}</span><div class="stock-sub">${r.src ? '✔ ' + r.src : '⚠ not found in Stock / Price List'}</div></td>
+          <td style="text-align:center;">${formatQty(r.qty)} ${escapeHtml(r.unit)}</td>
+          <td style="text-align:center;">${formatQty(r.total)} ${r.countUnit}</td>
+          <td style="text-align:center;"><input type="number" class="ob-per" min="0" step="1" value="${r.perBag}" style="width:64px; text-align:center;"></td>
+          <td class="ob-bags" style="text-align:center; font-weight:700;">${r.bags === null ? '—' : (r.bags || '-')}</td>
+          <td class="ob-extra" style="text-align:center; font-weight:700;">${fmtQtyU(r.extra, r.countUnit)}</td>
+        </tr>`;
+        const paint = () => {
+          bodyEl.innerHTML = rows.map(rowHtml).join('');
+          infoEl.textContent = manual ? '✋ Manual order — prints exactly as shown here' : '🔤 Automatic order (from Print & Excel Order) — use ▲ ▼ or drag ⠿ to change it';
+          infoEl.style.color = manual ? '#b35a00' : '#0a2862';
+          const f = flashId && rows.indexOf(flashId);
+          if (flashId && f >= 0) { const tr = bodyEl.querySelector(`tr[data-i="${f}"]`); if (tr) { tr.classList.add('ob-moved'); tr.scrollIntoView({ block: 'nearest' }); } }
+          flashId = null;
         };
+        const moveRow = (from, to) => {
+          if (from === to || from < 0 || to < 0 || from >= rows.length || to >= rows.length) return;
+          const [r] = rows.splice(from, 1); rows.splice(to, 0, r);
+          manual = true; flashId = r; paint();
+        };
+        const repaintNames = () => { paint(); };
+        paint();
         overlay.querySelector('#obParty').addEventListener('change', repaintNames);
         overlay.querySelector('#obDay').addEventListener('change', repaintNames);
+        overlay.querySelector('#obAutoSort').addEventListener('click', () => { setAuto(); paint(); });
+        bodyEl.addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+          const i = +tr.dataset.i;
+          if (e.target.closest('.ob-up')) moveRow(i, i - 1);
+          else if (e.target.closest('.ob-dn')) moveRow(i, i + 1);
+        });
+        bodyEl.addEventListener('dragstart', (e) => { const g = e.target.closest('.ob-grip'); if (!g) return; dragFrom = +g.closest('tr').dataset.i; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(dragFrom)); } catch (_) {} });
+        bodyEl.addEventListener('dragover', (e) => { if (dragFrom < 0) return; const tr = e.target.closest('tr[data-i]'); if (!tr) return; e.preventDefault(); bodyEl.querySelectorAll('.ob-over').forEach(x => x.classList.remove('ob-over')); tr.classList.add('ob-over'); });
+        bodyEl.addEventListener('drop', (e) => { if (dragFrom < 0) return; e.preventDefault(); const tr = e.target.closest('tr[data-i]'); const from = dragFrom; dragFrom = -1; if (tr) moveRow(from, +tr.dataset.i); else paint(); });
+        bodyEl.addEventListener('dragend', () => { dragFrom = -1; bodyEl.querySelectorAll('.ob-over').forEach(x => x.classList.remove('ob-over')); });
         overlay.querySelector('tbody').addEventListener('input', (e) => {
           const inp = e.target.closest('.ob-per'); if (!inp) return;
           const tr = inp.closest('tr'), r = rows[+tr.dataset.i];
@@ -16403,12 +16451,8 @@
         }
         function buildImage(rows, right, withDate, caption) {
           const S = 2, W = 1100, PAD = 40, TW = W - PAD * 2, FONT = "'Segoe UI', Calibri, Arial, sans-serif";
-          const co = (typeof companySettings === 'object' && companySettings) ? companySettings : {};
           const meas = document.createElement('canvas').getContext('2d');
-          meas.font = `400 15px ${FONT}`;
-          const addr = String(co.address || '').split(/\n+/).map(l => l.trim()).filter(Boolean).flatMap(l => wrapLines(meas, l, TW - 20));
-          const contact = [co.phone ? 'Ph: ' + co.phone : '', co.email ? 'Email: ' + co.email : '', co.gst ? 'GST: ' + co.gst : ''].filter(Boolean).join('     |     ');
-          const bandH = 30 + 42 + (addr.length ? addr.length * 21 + 4 : 0) + (contact ? 30 : 0) + 20;
+          const bandH = 0;   // no company band on the picture
           const cols = withDate ? [{ k: 'sl', w: 60 }, { k: 'date', w: 130 }, { k: 'cust', w: 430 }, { k: 'bal', w: 200 }, { k: 'exec', w: 200 }]
                                 : [{ k: 'sl', w: 64 }, { k: 'cust', w: 526 }, { k: 'bal', w: 220 }, { k: 'exec', w: 210 }];
           const custW = cols.find(c => c.k === 'cust').w - 32;
@@ -16423,20 +16467,6 @@
           const T = (str, x, y, font, color, align) => { g.font = font; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(String(str), x, y); };
           // page
           g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-          // company band
-          const grad = g.createLinearGradient(0, 0, W, 0);
-          grad.addColorStop(0, '#1f2c6b'); grad.addColorStop(0.55, '#3a4fb5'); grad.addColorStop(1, '#5a6fd6');
-          g.fillStyle = grad; g.fillRect(0, 0, W, bandH);
-          g.save(); g.beginPath(); g.rect(0, 0, W, bandH); g.clip();
-          g.fillStyle = 'rgba(255,255,255,0.07)'; g.beginPath(); g.arc(W - 70, 10, 150, 0, Math.PI * 2); g.fill();
-          g.beginPath(); g.arc(W - 220, bandH + 40, 90, 0, Math.PI * 2); g.fill();
-          g.restore();
-          let y = 30;
-          T(co.name || 'Company', PAD, y + 30, `800 32px ${FONT}`, '#ffffff'); y += 42;
-          addr.forEach(l => { T(l, PAD, y + 15, `400 15px ${FONT}`, 'rgba(255,255,255,0.92)'); y += 21; });
-          if (addr.length) y += 4;
-          if (contact) T(contact, PAD, y + 20, `600 14px ${FONT}`, '#cfe0ff');
-          g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0, bandH - 3, W, 3);
           // title block
           const ty = bandH + 30;
           T('Credit Limit Changed', PAD, ty + 34, `800 34px ${FONT}`, '#0d2a63');
