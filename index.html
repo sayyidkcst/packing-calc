@@ -13115,8 +13115,7 @@
       ];
       // The list's date, read from the Excel itself: text such as 26-12-2026, 26/12/26, 2026-12-26, 26 Dec 2026, or a real Excel date cell
       // (stored as a number like 46387) anywhere in the heading rows. Returns null when the Excel has no date.
-      function obListDate(title) {
-        const t = title.join(' ');
+      function obParseDate(t) {
         let m = t.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
         if (m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) return new Date(+m[3], +m[2] - 1, +m[1]);
         m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -13127,13 +13126,27 @@
         if (m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) return new Date(2000 + +m[3], +m[2] - 1, +m[1]);
         return null;
       }
+      // the list's date is the "To Date" written in the Excel (text such as 26-12-2026, 26/12/26, 2026-12-26, 26 Dec 2026); without a "To Date" the first date found
+      function obListDate(title) {
+        const t = title.join(' '), k = t.search(/to\s*date/i);
+        return (k >= 0 && obParseDate(t.slice(k))) || obParseDate(t);
+      }
       function obFindDate(headRows) {
         const fromCell = (c) => {
           if (c instanceof Date && !isNaN(c)) return new Date(c.getFullYear(), c.getMonth(), c.getDate());
-          if (typeof c === 'number' && c > 40000 && c < 60000) { const u = new Date(Math.round((c - 25569) * 86400000)); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }
+          if (typeof c === 'number' && c > 40000 && c < 60000) { const u = new Date(Math.round((c - 25569) * 86400000)); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }   // a real Excel date cell
           if (typeof c === 'string' && c.trim()) return obListDate([c]);
           return null;
         };
+        // 1) the date that belongs to the "To Date" label: in the same cell, or in the cells to its right in that row
+        for (const r of headRows) {
+          for (let j = 0; j < r.length; j++) {
+            if (!/to\s*date/i.test(String(r[j]))) continue;
+            const d = fromCell(r[j]); if (d && typeof r[j] === 'string' && /\d/.test(r[j])) return d;
+            for (let m = j + 1; m < r.length; m++) { const d2 = fromCell(r[m]); if (d2) return d2; }
+          }
+        }
+        // 2) otherwise the first date in the heading rows
         const labelled = headRows.filter(r => r.some(c => /date|delivery|dispatch/i.test(String(c))));
         for (const group of [labelled, headRows]) for (const r of group) for (const c of r) { const d = fromCell(c); if (d) return d; }
         return null;
@@ -13220,7 +13233,7 @@
         const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
         const pad2 = (n) => String(n).padStart(2, '0');
         const autoSat = !!listDate && listDate.getDay() === 6;   // only the date inside the Excel counts, never today's date
-        const autoTxt = listDate ? `Excel date — ${dayNames[listDate.getDay()]} ${pad2(listDate.getDate())}-${pad2(listDate.getMonth() + 1)}-${listDate.getFullYear()}` : 'No date found in the Excel — choose the day';
+        const autoTxt = listDate ? `Excel To Date — ${dayNames[listDate.getDay()]} ${pad2(listDate.getDate())}-${pad2(listDate.getMonth() + 1)}-${listDate.getFullYear()}` : 'No date found in the Excel — choose the day';
         const html = `
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-weight:700; color:#0a2862; margin:0 0 8px;">Extra Malayalam names for:
             <select id="obParty" style="height:30px; border:1px solid #a8c8f0; border-radius:4px; padding:0 8px; font-weight:700; color:#0a2862;"><option value="">None</option>${OB_PARTY_NAMES.map((pt, i) => `<option value="${i}"${i === detIdx ? ' selected' : ''}>${escapeHtml(pt.label)}</option>`).join('')}</select>
