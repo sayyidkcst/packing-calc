@@ -5641,6 +5641,10 @@
           <span>☰</span> Menu <span style="font-size:0.6rem;">▼</span>
         </button>
         <div class="stock-menu-panel" id="stockMenuPanel">
+        <button class="aero-btn" id="pdfStockBtn" type="button" title="Read an invoice PDF and reduce (sale) or add (purchase) the stock">
+          <span>📄</span> Stock from Invoice PDF
+        </button>
+        <input type="file" id="pdfStockFile" accept=".pdf,application/pdf" style="display:none;">
         <button class="aero-btn" id="bulkStockBtn" type="button">
           <span>📦</span> Bulk Update
         </button>
@@ -11255,6 +11259,231 @@
         updateCount();
       }
       srSetup();
+      // ==================== UPDATE STOCK FROM AN INVOICE PDF ====================
+      // Choose an invoice PDF (a sale reduces the stock, a purchase adds to it). The items and quantities are read from the PDF,
+      // matched with the Stock List, converted to pieces (20 KG of a 500 gm pack = 40 pcs) and shown for checking before anything changes.
+      const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      let pdfjsLoadPromise = null;
+      function loadPdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (pdfjsLoadPromise) return pdfjsLoadPromise;
+        pdfjsLoadPromise = new Promise((resolve, reject) => {
+          const sc = document.createElement('script');
+          sc.src = PDFJS_CDN;
+          sc.onload = () => { if (!window.pdfjsLib) return reject(new Error('PDF reader missing')); window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; resolve(window.pdfjsLib); };
+          sc.onerror = () => { pdfjsLoadPromise = null; reject(new Error('Could not load the PDF reader (check the internet connection)')); };
+          document.head.appendChild(sc);
+        });
+        return pdfjsLoadPromise;
+      }
+      async function pfReadPdf(file) {
+        const lib = await loadPdfJs();
+        const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+        const items = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const tc = await (await pdf.getPage(p)).getTextContent();
+          tc.items.forEach(t => { if (t.str && t.str.trim()) items.push({ s: t.str, x: t.transform[4], y: t.transform[5], p }); });
+        }
+        return items;
+      }
+// ---- invoice table reader (works on pdf.js text items {s, x, y, p}) ----
+function pfParseTable(items) {
+  const clean = items.map(i => ({ s: String(i.s).trim(), x: i.x, y: i.y, p: i.p || 0 })).filter(i => i.s);
+  const out = [];
+  [...new Set(clean.map(i => i.p))].forEach(pg => {
+    const it = clean.filter(i => i.p === pg);
+    const qtyH = it.find(i => /^qty\.?$/i.test(i.s));
+    if (!qtyH) return;
+    const hsn = it.filter(i => /^\d{6,8}$/.test(i.s) && i.y < qtyH.y - 2 && i.x < qtyH.x - 30);
+    if (!hsn.length) return;
+    const hsnX = Math.min(...hsn.map(i => i.x));
+    const anchors = it.filter(i => /^\d{1,3}$/.test(i.s) && i.x < hsnX - 2 && i.y < qtyH.y - 2).sort((a, b) => b.y - a.y);
+    if (!anchors.length) return;
+    const gaps = anchors.slice(1).map((a, k) => anchors[k].y - a.y).sort((a, b) => a - b);
+    const spacing = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 36;
+    const split = qtyH.x - 18;
+    anchors.forEach((a, k) => {
+      const top = k === 0 ? a.y + spacing / 2 : (anchors[k - 1].y + a.y) / 2;
+      const bottom = k === anchors.length - 1 ? a.y - spacing / 2 : (a.y + anchors[k + 1].y) / 2;
+      const band = it.filter(i => i !== a && i.y <= top && i.y > bottom);
+      const left = band.filter(i => i.x < split && !(Math.abs(i.x - hsnX) < 8 && /^\d{4,8}$/.test(i.s)))
+        .sort((p, q) => (q.y - p.y > 3 || p.y - q.y > 3) ? q.y - p.y : p.x - q.x);
+      const nums = band.filter(i => i.x >= split).sort((p, q) => p.x - q.x);
+      const name = left.map(i => i.s).join(' ').replace(/\s+/g, ' ').trim();
+      const qTok = nums.find(i => /^[\d,]+(\.\d+)?$/.test(i.s));
+      const uTok = nums.find(i => /^[A-Za-z]{1,6}\.?$/.test(i.s));
+      const qty = qTok ? parseFloat(qTok.s.replace(/,/g, '')) : NaN;
+      if (name && !isNaN(qty)) out.push({ name, qty, uom: uTok ? uTok.s.replace(/\./g, '').toUpperCase() : '' });
+    });
+  });
+  return out;
+}
+
+// ---- invoice header: number, date, type, receiver ----
+function pfLinesOf(items) {
+  const rows = [];
+  items.slice().sort((a, b) => (a.p || 0) - (b.p || 0) || b.y - a.y || a.x - b.x).forEach(i => {
+    const last = rows[rows.length - 1];
+    if (last && (last.p || 0) === (i.p || 0) && Math.abs(last.y - i.y) < 3) last.parts.push(i); else rows.push({ p: i.p || 0, y: i.y, parts: [i] });
+  });
+  return rows.map(r => r.parts.sort((a, b) => a.x - b.x).map(i => String(i.s).trim()).filter(Boolean).join(' '));
+}
+function pfParseMeta(items) {
+  const lines = pfLinesOf(items), text = lines.join('\n');
+  const pick = (re) => { const m = text.match(re); return m ? m[1].trim() : ''; };
+  let party = '';
+  const ri = lines.findIndex(l => /details\s*of\s*receiver/i.test(l));
+  if (ri >= 0) for (let k = ri + 1; k < Math.min(ri + 4, lines.length); k++) { const m = lines[k].match(/^Name\s*:\s*(.+?)(?=\s+(?:Invoice|Remarks|Sales|TAX)\b|$)/i); if (m) { party = m[1].trim(); break; } }
+  return {
+    no: pick(/Invoice\s*No\s*[:.]?\s*(\S+)/i),
+    date: pick(/Invoice\s*Date\s*[:.]?\s*(\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4})/i),
+    type: pick(/Invoice\s*Type\s*[:.]?\s*([A-Za-z0-9]+(?:\s+[A-Za-z0-9]+)?)/i),
+    party
+  };
+}
+
+      const pfLabel = (i) => i.name.toUpperCase() + (i.size ? ` – ${formatQty(i.size)} ${i.sizeUnit}` : '');
+      // invoice quantity + unit -> pieces of the stock item (20 KG of a 500 gm pack = 40; 5 BAG = 5 x pcs per bag); null when it cannot be worked out
+      function pfPieces(line, item) {
+        const u = line.uom;
+        if (/^(PCS|PC|NOS|NO|PIECE|PIECES|UNT|UNIT|UNITS)$/.test(u)) return line.qty;
+        if (/^(BAG|BAGS)$/.test(u)) return item && item.pcsPerBag > 0 ? line.qty * item.pcsPerBag : null;
+        const sizeKg = (item && sizeToKg(item.size, item.sizeUnit)) || obParseSize(line.name).kg || 0;
+        if (!(sizeKg > 0)) return null;
+        const q = /^(GM|GMS|G|ML)$/.test(u) ? line.qty / 1000 : line.qty;     // kg / ltr stay as they are
+        return Math.round(q / sizeKg * 1000) / 1000;
+      }
+      // + adds pieces, - takes pieces out (same maths as the Pending Order "deduct from stock")
+      async function stockAdjustPcs(id, deltaPcs) {
+        const cur = stockItems.find(i => i.id === id);
+        if (!cur) throw new Error('Stock item not found');
+        const ppb = cur.pcsPerBag || 0, oldTotal = cur.bags * ppb + cur.pcs, newTotal = oldTotal + deltaPcs;
+        if (newTotal < 0) throw new Error(`Only ${oldTotal} pcs of ${pfLabel(cur)} in stock.`);
+        let nb, np;
+        if (ppb > 0) { nb = Math.floor(newTotal / ppb); np = newTotal % ppb; } else { nb = cur.bags; np = cur.pcs + deltaPcs; }
+        const w = sizeToKg(cur.size, cur.sizeUnit);
+        let kg = cur.totalKg;
+        if (w > 0) kg = newTotal * w; else if (oldTotal > 0) kg = cur.totalKg * newTotal / oldTotal;
+        let updated; window.kcstStockSrc = 'auto';
+        try { updated = await updateStockQty(cur.id, nb, np, parseFloat(kg.toFixed(3))); } finally { window.kcstStockSrc = null; }
+        const idx = stockItems.findIndex(i => i.id === cur.id); if (idx !== -1) stockItems[idx] = updated;
+      }
+      const PF_APPLIED_KEY = 'stock_pdf_applied_v1';
+      const pfAppliedList = () => { try { return JSON.parse(localStorage.getItem(PF_APPLIED_KEY) || '[]'); } catch (e) { return []; } };
+
+      function openPdfStockModal(fileName, meta, parsed) {
+        const idx = obBuildIndex(stockItems);
+        const lines = parsed.map(l => { const item = obFind(idx, l.name); const pcs = pfPieces(l, item); return { ...l, item, pcs, on: !!item && pcs > 0 && Number.isInteger(pcs) }; });
+        const type = meta.type || '', modeDefault = /purchase/i.test(type) ? 'purchase' : 'sale';
+        const before = meta.no ? pfAppliedList().find(a => a.no === meta.no) : null;
+        const html = `
+          <div class="stock-hint" style="margin-bottom:6px;">📄 ${escapeHtml(fileName)}</div>
+          <div style="font-weight:700; color:#0a2862; margin-bottom:6px;">🧾 Invoice <b>${escapeHtml(meta.no || '—')}</b> · ${escapeHtml(meta.date || '—')} · ${escapeHtml(meta.party || '—')} · ${escapeHtml(type || '—')}</div>
+          ${before ? `<div id="pfDup" style="background:#fff3e0; border:1px solid #f0c27a; color:#7a4a05; border-radius:6px; padding:6px 10px; margin-bottom:8px; font-weight:700; font-size:0.78rem;">⚠️ This invoice was already used to update the stock on ${escapeHtml(new Date(before.at).toLocaleString('en-GB'))}. <label style="cursor:pointer;"><input type="checkbox" id="pfAgain"> Apply again</label></div>` : ''}
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 6px; font-weight:700; color:#0a2862;">Update type:
+            <select id="pfMode" style="height:30px; border:1px solid #a8c8f0; border-radius:4px; padding:0 8px; font-weight:700; color:#0a2862;"><option value="sale"${modeDefault === 'sale' ? ' selected' : ''}>Sale — reduce the stock</option><option value="purchase"${modeDefault === 'purchase' ? ' selected' : ''}>Purchase — add to the stock</option></select>
+            <span class="stock-hint" id="pfSum" style="margin:0; font-weight:700;"></span></div>
+          <div style="max-height:46vh; overflow:auto; border:1px solid #a8c8f0;">
+            <table class="price-table" style="width:100%;"><thead><tr><th style="width:34px;">✔</th><th>Invoice item</th><th style="width:84px;">Qty</th><th style="min-width:230px;">Stock item</th><th style="width:86px;">Pieces</th><th style="width:92px;">Stock now</th><th style="width:92px;">After</th></tr></thead><tbody id="pfBody"></tbody></table>
+          </div>
+          <div class="stock-hint" style="margin-top:6px;">Pieces = invoice quantity ÷ pack size (20 KG of a 500 gm pack = 40 pcs). You can change the stock item or the pieces before updating.</div>
+          <div class="modal-error" id="pfError"></div>
+          <div class="modal-actions">
+            <button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
+            <button class="aero-btn primary" id="modalSaveBtn" type="button">✅ Update Stock</button>
+          </div>`;
+        const overlay = openModal(stockWindow, '📄 Update Stock from Invoice', html, async (content) => {
+          const err = content.querySelector('#pfError'), btn = content.querySelector('#modalSaveBtn');
+          const fail = (m) => { err.textContent = m; err.classList.add('show'); return false; };
+          err.classList.remove('show');
+          const sign = modeSel.value === 'sale' ? -1 : 1, chosen = lines.filter(l => l.on);
+          if (!chosen.length) return fail('⚠️ Tick at least one line.');
+          if (before && !(content.querySelector('#pfAgain') || {}).checked) return fail('⚠️ This invoice was already applied — tick "Apply again" if you really want to do it twice.');
+          for (const l of chosen) {
+            if (!l.item) return fail(`⚠️ Choose the stock item for "${l.name}".`);
+            if (!(l.pcs > 0) || !Number.isInteger(l.pcs)) return fail(`⚠️ Pieces for "${l.name}" must be a whole number above 0.`);
+            if (sign < 0 && stockTotalPcs(l.item) - l.pcs < 0) return fail(`⚠️ "${pfLabel(l.item)}" has only ${stockTotalPcs(l.item)} pcs in stock.`);
+          }
+          btn.disabled = true; btn.textContent = '⏳ Updating…';
+          const done = [];
+          try {
+            for (const l of chosen) { await stockAdjustPcs(l.item.id, sign * l.pcs); done.push(l); }
+          } catch (e) {
+            for (const l of done.reverse()) { try { await stockAdjustPcs(l.item.id, -sign * l.pcs); } catch (e2) {} }   // put back what was already changed
+            btn.disabled = false; btn.textContent = '✅ Update Stock';
+            return fail('❌ Nothing was changed: ' + ((e && e.message) || e));
+          }
+          if (meta.no) { const list = pfAppliedList().filter(a => a.no !== meta.no); list.push({ no: meta.no, date: meta.date, party: meta.party, at: new Date().toISOString() }); try { localStorage.setItem(PF_APPLIED_KEY, JSON.stringify(list.slice(-300))); } catch (e) {} }
+          applyStockFilters();
+          showToast(`✅ Stock ${sign < 0 ? 'reduced' : 'increased'} for ${chosen.length} item${chosen.length === 1 ? '' : 's'}${meta.no ? ' (invoice ' + meta.no + ')' : ''}`);
+          return true;
+        });
+        overlay.querySelector('.window-modal').style.maxWidth = '1000px';
+        const modeSel = overlay.querySelector('#pfMode'), bodyEl = overlay.querySelector('#pfBody'), sumEl = overlay.querySelector('#pfSum');
+        const fmtPcs = (n) => n === null || n === undefined || n === '' ? '' : String(n);
+        const rowHtml = (l, i) => `<tr data-i="${i}">
+          <td style="text-align:center;"><input type="checkbox" class="pf-on"${l.on ? ' checked' : ''}></td>
+          <td style="font-weight:700;">${escapeHtml(l.name)}</td>
+          <td style="text-align:center;">${formatQty(l.qty)} ${escapeHtml(l.uom)}</td>
+          <td><input type="text" class="pf-item" placeholder="🔍 Search stock item…" autocomplete="off" value="${l.item ? escapeHtml(pfLabel(l.item)) : ''}" style="width:100%; box-sizing:border-box;"></td>
+          <td style="text-align:center;"><input type="number" class="pf-pcs" min="0" step="1" value="${fmtPcs(l.pcs)}" style="width:74px; text-align:center;"></td>
+          <td class="pf-now" style="text-align:center;"></td>
+          <td class="pf-after" style="text-align:center; font-weight:700;"></td>
+        </tr>`;
+        bodyEl.innerHTML = lines.map(rowHtml).join('');
+        const refresh = (i) => {
+          const l = lines[i], tr = bodyEl.querySelector(`tr[data-i="${i}"]`); if (!tr) return;
+          const now = l.item ? stockTotalPcs(l.item) : null, sign = modeSel.value === 'sale' ? -1 : 1;
+          const after = (now !== null && l.pcs > 0) ? now + sign * l.pcs : null;
+          tr.querySelector('.pf-now').textContent = now === null ? '—' : now + ' pcs';
+          const a = tr.querySelector('.pf-after');
+          a.textContent = after === null ? '—' : after + ' pcs';
+          a.style.color = after !== null && after < 0 ? '#b42318' : '#0a2862';
+          const bad = !l.item || !(l.pcs > 0) || !Number.isInteger(l.pcs) || (after !== null && after < 0);
+          tr.style.background = l.on && bad ? '#ffe3e0' : (!l.item ? '#fff1e8' : '');
+          tr.querySelector('.pf-on').checked = l.on;
+        };
+        const refreshAll = () => {
+          lines.forEach((l, i) => refresh(i));
+          const n = lines.filter(l => l.on).length;
+          sumEl.textContent = `${n} of ${lines.length} line${lines.length === 1 ? '' : 's'} will update the stock`;
+        };
+        lines.forEach((l, i) => {
+          const tr = bodyEl.querySelector(`tr[data-i="${i}"]`), inp = tr.querySelector('.pf-item'), pcsInp = tr.querySelector('.pf-pcs');
+          attachStockSuggest(inp, (it) => {
+            l.item = it; inp.value = pfLabel(it);
+            l.pcs = pfPieces(l, it); pcsInp.value = fmtPcs(l.pcs);
+            l.on = l.pcs > 0 && Number.isInteger(l.pcs);
+            refreshAll();
+          }, { source: () => stockItems, words: true, showAll: true, match: (q) => (q.name + ' ' + (q.size || '') + ' ' + (q.sizeUnit || '')).toLowerCase(), noneText: 'Stock list is empty', notFoundText: 'No stock item matches' });
+          inp.addEventListener('input', () => { if (!inp.value.trim()) { l.item = null; l.on = false; refreshAll(); } });
+          pcsInp.addEventListener('input', () => { const v = parseFloat(pcsInp.value); l.pcs = isNaN(v) ? null : v; refreshAll(); });
+          tr.querySelector('.pf-on').addEventListener('change', (e) => { l.on = e.target.checked; refreshAll(); });
+        });
+        modeSel.addEventListener('change', refreshAll);
+        refreshAll();
+      }
+      (function () {
+        const btn = document.getElementById('pdfStockBtn'), file = document.getElementById('pdfStockFile');
+        if (!btn || !file) return;
+        btn.addEventListener('click', () => {
+          if (!window.kcstPerm.stockWin) { showToast('🔒 Updating the stock is not allowed for your account — ask the admin', 'warning'); return; }
+          file.value = ''; file.click();
+        });
+        file.addEventListener('change', async () => {
+          const f = file.files && file.files[0]; if (!f) return;
+          try {
+            showToast('📄 Reading the invoice…');
+            const items = await pfReadPdf(f);
+            if (!items.length) throw new Error('This PDF has no readable text (a scanned picture cannot be read).');
+            const lines = pfParseTable(items);
+            if (!lines.length) throw new Error('Could not find the item table in this PDF.');
+            openPdfStockModal(f.name, pfParseMeta(items), lines);
+          } catch (e) { showToast('❌ ' + ((e && e.message) || e), 'warning'); }
+        });
+      })();
+
       // ==================== UPI ID WINDOW ====================
       // Name · UPI ID · Under · Note. Saved in the Supabase table 'upi_ids' (id, name, upi_id, under, note, created_at).
       function upSetup() {
