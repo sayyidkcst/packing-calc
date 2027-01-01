@@ -5669,6 +5669,7 @@
 
       <div class="top-row" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <select id="stockCategoryFilter" class="stock-cat-filter" title="Show one category only"><option value="">All categories</option></select>
+        <select id="stockBaseUnit" class="stock-cat-filter" title="Show every total in one unit"><option value="auto">Totals: Product Base Unit</option></select>
         <div class="search-wrap" style="flex:1; min-width:170px;">
           <span class="search-icon">🔍</span>
           <input type="text" id="stockSearchInput" placeholder="Search item..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -5686,7 +5687,7 @@
               <th style="text-align:center;">Pcs/Bag</th>
               <th style="text-align:center;">Bag</th>
               <th style="text-align:center;">Pcs</th>
-              <th style="text-align:right;">Total kg / Pcs</th>
+              <th id="stockTotalTh" style="text-align:right;">Total kg / Pcs</th>
               <th style="width:96px;"></th>
             </tr>
           </thead>
@@ -10415,7 +10416,7 @@
         pcsPerBag: Number(r.pcs_per_bag) || 0, bags: Number(r.bags) || 0,
         pcs: Number(r.pcs) || 0, totalKg: Number(r.total_kg) || 0,
         mrp: r.mrp === null || r.mrp === undefined ? 0 : Number(r.mrp) || 0,
-        category: (r.category || '').trim()
+        category: (r.category || '').trim(), baseUnit: (r.base_unit === 'pcs' ? 'pcs' : r.base_unit === 'kg' ? 'kg' : (['ml','ltr','pcs'].includes(r.size_unit) ? 'pcs' : 'kg'))
       });
 
       const formatQty = (n) => {
@@ -10458,7 +10459,19 @@
       const isLiquidUnit = (u) => u === 'ml' || u === 'ltr' || u === 'pcs';   // ml / ltr / pcs show totals in pieces
       const sizeKeyOf = (sz, un) => un === 'pcs' ? 'pcs:' + (Number(sz) || 0) : sizeToKg(sz, un).toFixed(6);
       const stockTotalPcs = (i) => (i.bags * (i.pcsPerBag || 0)) + i.pcs;
-      const stockTotalText = (i, kg) => isLiquidUnit(i.sizeUnit) ? `${stockTotalPcs(i)} pcs` : `${formatQty(kg === undefined ? i.totalKg : kg)} kg`;
+      // Base unit for the totals: 'auto' (kg for weights, pcs for ml / ltr / pcs items), or everything in 'kg', or everything in 'pcs'
+      let stockBaseUnit = 'auto';
+      try { const b = localStorage.getItem('stock_base_unit'); if (b === 'kg' || b === 'pcs') stockBaseUnit = b; } catch (e) {}
+      function stockTotalParts(i, kg) {
+        const pcs = stockTotalPcs(i), kgV = kg === undefined ? i.totalKg : kg;
+        const unit = i.baseUnit === 'pcs' ? 'pcs' : 'kg';
+        if (unit === 'pcs') return { v: pcs, u: 'pcs' };
+        const v = isLiquidUnit(i.sizeUnit) ? pcs * sizeToKg(i.size, i.sizeUnit) : kgV;
+        return { v: parseFloat((Number(v) || 0).toFixed(3)), u: 'kg' };
+      }
+      const stockTotalText = (i, kg) => { const p = stockTotalParts(i, kg); return p.u === 'pcs' ? `${p.v} pcs` : `${formatQty(p.v)} kg`; };
+      const stockCellText = (i) => { const p = stockTotalParts(i); return p.u === 'pcs' ? p.v + ' pcs' : formatQty(p.v); };   // list and print cell
+      const stockTotalHead = () => stockBaseUnit === 'kg' ? 'Total Kg' : stockBaseUnit === 'pcs' ? 'Total Pcs' : 'Total kg / Pcs';
 
       async function loadStock(attempt = 1) {
         if (attempt === 1 && !stockItems.length) {
@@ -10493,7 +10506,7 @@
         if (e.target.closest('#stockRetryBtn')) { e.stopPropagation(); loadStock(); }
       });
 
-      const stockPayload = (i) => ({ name: (i.name || '').toUpperCase(), size: i.size === '' || i.size === undefined ? null : Number(i.size), size_unit: i.sizeUnit || 'kg', pcs_per_bag: i.pcsPerBag, bags: i.bags, pcs: i.pcs, total_kg: i.totalKg, mrp: Number(i.mrp) || 0, category: (i.category || '').trim() });
+      const stockPayload = (i) => ({ name: (i.name || '').toUpperCase(), size: i.size === '' || i.size === undefined ? null : Number(i.size), size_unit: i.sizeUnit || 'kg', pcs_per_bag: i.pcsPerBag, bags: i.bags, pcs: i.pcs, total_kg: i.totalKg, mrp: Number(i.mrp) || 0, category: (i.category || '').trim(), base_unit: i.baseUnit === 'pcs' ? 'pcs' : 'kg' });
 
       // If the "category" column has not been added in Supabase yet, save everything else and warn once
       const stockCatMissing = (err) => err && (err.code === 'PGRST204' || err.code === '42703' || (/category/i.test(err.message || '') && /column|schema cache/i.test(err.message || '')));
@@ -10573,7 +10586,7 @@
             <td class="stock-num-cell">${s.pcsPerBag || '—'}${bagKgText(s.size, s.sizeUnit, s.pcsPerBag) ? `<div class="stock-sub">${bagKgText(s.size, s.sizeUnit, s.pcsPerBag)}</div>` : ''}</td>
             <td class="stock-num-cell">${s.bags || '-'}</td>
             <td class="stock-num-cell">${s.pcs || '-'}</td>
-            <td class="stock-kg-cell">${isLiquidUnit(s.sizeUnit) ? stockTotalPcs(s) + ' pcs' : formatQty(s.totalKg)}</td>
+            <td class="stock-kg-cell">${stockCellText(s)} <span class="stock-sub">${s.baseUnit === "pcs" ? "PCS" : "KG"}</span></td>
             <td class="action-cell">
               <button class="row-stock-btn" data-stock-id="${s.id}" title="Update Stock (add / remove)">±</button>
               <button class="row-edit-btn" data-edit-id="${s.id}" title="Edit">✎</button>
@@ -12753,6 +12766,13 @@ function pfParseMeta(items) {
               </div>
             </div>
           </div>
+          <div class="modal-field"><label>📏 Base Unit (Stock Total)</label>
+            <div class="unit-select-wrap"><select id="stockBaseUnitItem">
+              <option value="kg" ${(s.baseUnit || (['ml','ltr','pcs'].includes(sizeUnitVal) ? 'pcs' : 'kg')) === 'kg' ? 'selected' : ''}>KG — kilograms</option>
+              <option value="pcs" ${(s.baseUnit || (['ml','ltr','pcs'].includes(sizeUnitVal) ? 'pcs' : 'kg')) === 'pcs' ? 'selected' : ''}>PCS — pieces</option>
+            </select><span class="unit-arrow">▼</span></div>
+            <div class="stock-hint">Choose how this product's available stock is counted in the list.</div>
+          </div>
           <div class="stock-mini-row">
             <div class="modal-field"><label>MRP ₹</label><div class="input-wrap"><input type="number" id="stockMrp" min="0" step="0.01" placeholder="0" value="${isEdit && s.mrp ? s.mrp : ''}"${isEdit && !s.mrp ? ' disabled' : ''}></div><label class="stock-nomrp" style="display:flex; align-items:center; gap:4px; font-size:0.68rem; font-weight:700; color:#15419c; margin-top:3px; cursor:pointer; white-space:nowrap;"><input type="checkbox" id="stockNoMrp"${isEdit && !s.mrp ? ' checked' : ''} style="width:auto; margin:0;"> No MRP</label></div>
             <div class="modal-field"><label>Pcs/Bag</label><div class="input-wrap"><input type="number" id="stockPpb" min="0" step="1" placeholder="40" value="${isEdit && s.pcsPerBag ? s.pcsPerBag : ''}"></div><div class="stock-hint" id="stockBagKg" style="text-align:center; min-height:1em;"></div></div>
@@ -12787,7 +12807,7 @@ function pfParseMeta(items) {
           if (dup) return fail('⚠️ This item (same name and size) is already in the stock list. Use ± Update Stock to change its quantity.', nameEl);
           const typedCat = content.querySelector('#stockCategory').value.trim().replace(/\s+/g, ' ');
           const category = (stockItems.find(i => i.category && i.category.toLowerCase() === typedCat.toLowerCase()) || { category: typedCat }).category;   // reuse an existing spelling
-          const payload = { name, size: sizeRaw, sizeUnit: sizeUnitSel, pcsPerBag: ppb, bags, pcs, totalKg: kg, mrp, category };
+          const payload = { name, size: sizeRaw, sizeUnit: sizeUnitSel, baseUnit: content.querySelector('#stockBaseUnitItem').value, pcsPerBag: ppb, bags, pcs, totalKg: kg, mrp, category };
           saveBtn.disabled = true;
           saveBtn.textContent = isEdit ? '⏳ Updating…' : '⏳ Saving…';
           try {
@@ -12958,6 +12978,16 @@ function pfParseMeta(items) {
       });
       clearStockSearchBtn.addEventListener('click', () => { stockSearchInput.value = ''; applyStockFilters(); stockSearchInput.focus(); });
       stockCategoryFilter.addEventListener('change', applyStockFilters);
+      (function () {
+        const sel = document.getElementById('stockBaseUnit'), th = document.getElementById('stockTotalTh');
+        const sync = () => { sel.value = stockBaseUnit; if (th) th.textContent = stockTotalHead(); };
+        sel.addEventListener('change', () => {
+          stockBaseUnit = sel.value === 'kg' || sel.value === 'pcs' ? sel.value : 'auto';
+          try { localStorage.setItem('stock_base_unit', stockBaseUnit); } catch (e) {}
+          sync(); renderStockTable();
+        });
+        sync();
+      })();
       stockSearchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
 
       clearAllStockBtn.addEventListener('click', async () => {
@@ -13091,7 +13121,7 @@ function pfParseMeta(items) {
         const hasCat = poList.some(x => x.category);
         poList.forEach((s, i) => {
           totBags += s.bags; totPcs += s.pcs;
-          if (isLiquidUnit(s.sizeUnit)) totLiquidPcs += stockTotalPcs(s); else totKg += s.totalKg;
+          const tp = stockTotalParts(s); if (tp.u === 'pcs') totLiquidPcs += tp.v; else totKg += tp.v;
           rows += `<tr>
             <td>${i + 1}</td><td>${escapeHtml(s.name)}</td>${hasCat ? `<td>${escapeHtml(s.category || '')}</td>` : ''}
             <td style="text-align:center;">${s.size ? escapeHtml(s.size + ' ' + s.sizeUnit) : '—'}</td>
@@ -13099,7 +13129,7 @@ function pfParseMeta(items) {
             <td style="text-align:center;">${s.pcsPerBag || '—'}${bagKgText(s.size, s.sizeUnit, s.pcsPerBag) ? `<br><small style="color:#4a6a8a;">${bagKgText(s.size, s.sizeUnit, s.pcsPerBag)}</small>` : ''}</td>
             <td style="text-align:center;">${s.bags || '-'}</td>
             <td style="text-align:center;">${s.pcs || '-'}</td>
-            <td style="text-align:right;">${isLiquidUnit(s.sizeUnit) ? stockTotalPcs(s) + ' pcs' : formatQty(s.totalKg)}</td>
+            <td style="text-align:right;">${stockCellText(s)}</td>
           </tr>`;
         });
         const printWindow = window.open('', '_blank', 'width=900,height=700');
@@ -13133,7 +13163,7 @@ function pfParseMeta(items) {
               ${showMrp ? '<th style="text-align:right; width:80px;">MRP</th>' : ''}
               <th style="text-align:center; width:90px;">Pcs/Bag</th>
               <th style="text-align:center; width:80px;">Bag</th><th style="text-align:center; width:80px;">Pcs</th>
-              <th style="text-align:right; width:110px;">Total kg / Pcs</th>
+              <th style="text-align:right; width:110px;">${stockTotalHead()}</th>
             </tr></thead><tbody>
               ${rows}
               <tr class="total-row"><td colspan="${(showMrp ? 5 : 4) + (hasCat ? 1 : 0)}" style="text-align:right;">Total:</td>
@@ -13216,16 +13246,16 @@ function pfParseMeta(items) {
         const exHasCat = exList.some(x => x.category);
         const rows = exList.map((s, i) => {
           totBags += s.bags; totPcs += s.pcs;
-          const liquid = isLiquidUnit(s.sizeUnit);
-          if (liquid) totLiquidPcs += stockTotalPcs(s); else totKg += s.totalKg;
+          const tp = stockTotalParts(s);
+          if (tp.u === 'pcs') totLiquidPcs += tp.v; else totKg += tp.v;
           return [
             i + 1, s.name,
             s.size ? `${s.size} ${s.sizeUnit}` : '',
             s.mrp || 'No MRP',
             s.pcsPerBag || '',
             s.bags, s.pcs,
-            liquid ? stockTotalPcs(s) : Number(parseFloat((Number(s.totalKg) || 0).toFixed(3))),
-            liquid ? 'pcs' : 'kg'
+            tp.u === 'pcs' ? tp.v : Number(parseFloat((Number(tp.v) || 0).toFixed(3))),
+            tp.u
           ];
         });
         rows.push(['', 'TOTAL', '', '', '', totBags, totPcs,
