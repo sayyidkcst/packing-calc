@@ -10468,8 +10468,10 @@
       const stockTotalText = (i, kg) => { const p = stockTotalParts(i, kg); return p.u === 'pcs' ? `${p.v} pcs` : `${formatQty(p.v)} kg`; };
       const stockCellText = (i) => { const p = stockTotalParts(i); return p.u === 'pcs' ? p.v + ' pcs' : formatQty(p.v); };   // list and print cell
       const stockTotalHead = () => 'Total kg / Pcs';
+      // Items whose extra always stays in Pcs, whatever the size
+      const OB_ALWAYS_PCS = /q\s*&\s*q\s*pathiri\s*podi\s*loose/i;
       // LOOSE items: the part of a bag is shown as weight, e.g. 0.4 pcs of 5 kg = "2 kg"
-      const isLooseStock = (i) => sizeToKg(i.size, i.sizeUnit) > 0 && (/\bloose\b/i.test(i.name + ' ' + (i.category || '')) || sizeToKg(i.size, i.sizeUnit) >= 5);
+      const isLooseStock = (i) => !OB_ALWAYS_PCS.test(i.name) && i.baseUnit !== 'pcs' && sizeToKg(i.size, i.sizeUnit) > 0 && (/\bloose\b/i.test(i.name + ' ' + (i.category || '')) || sizeToKg(i.size, i.sizeUnit) >= 5);
       const stockPcsText = (i) => {
         if (!i.pcs) return '-';
         if (!isLooseStock(i)) return i.pcs;
@@ -13311,7 +13313,8 @@ function pfParseMeta(items) {
 
       // LOOSE items: extra is weight = order qty - (full bags x kg per bag), e.g. 17 - (3 x 5) = 2 kg
       function obExtraText(r) {
-        if (!(r.countUnit === 'pcs' && r.sizeKg > 0 && (/\bloose\b/i.test(r.name) || r.sizeKg >= 5))) return fmtQtyU(r.extra, r.countUnit);
+        if (OB_ALWAYS_PCS.test(r.name)) return fmtQtyU(r.extra, r.countUnit);
+        if ((r.item && r.item.baseUnit === 'pcs') || /^(PCS|PC|NOS|NO|PIECE|PIECES)$/.test(r.unit) || !(r.countUnit === 'pcs' && r.sizeKg > 0 && (/\bloose\b/i.test(r.name) || r.sizeKg >= 5))) return fmtQtyU(r.extra, r.countUnit);
         const w = parseFloat((r.extra * r.sizeKg).toFixed(3));
         return w ? w + (r.item && /^(ml|ltr)$/.test(r.item.sizeUnit) ? ' ltr' : ' kg') : '-';
       }
@@ -13589,6 +13592,77 @@ function pfParseMeta(items) {
           showToast('Could not read Excel: ' + (err.message || err), 'warning');
         } finally { hideLoading('stock'); }
       });
+
+      // ==================== UPDATE STOCK FROM ITEM WISE ORDER EXCEL ====================
+      (function () {
+        const btn = document.createElement('button');
+        btn.className = 'aero-btn'; btn.type = 'button'; btn.innerHTML = '<span>📤</span> Update Stock (Excel)';
+        const input = document.createElement('input');
+        input.type = 'file'; input.accept = '.xlsx,.xls,.csv'; input.style.display = 'none';
+        document.getElementById('bulkStockBtn').after(btn, input);
+        const allowed = () => { if (window.kcstPerm.stockWin) return true; showToast('🔒 Bulk Update is not allowed for your account — ask the admin', 'warning'); return false; };
+        btn.addEventListener('click', () => { if (allowed()) input.click(); });
+        input.addEventListener('change', async () => {
+          const file = input.files && input.files[0];
+          input.value = '';
+          if (!file) return;
+          try {
+            const X = await loadXlsxLib();
+            const wb = X.read(await file.arrayBuffer(), { type: 'array' });
+            const aoa = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+            const { rows } = obBuildRows(aoa, obBuildIndex(stockItems), obBuildIndex([]));
+            const found = new Map(), skipped = [];
+            rows.forEach(r => {
+              if (!r.item || r.countUnit !== 'pcs') return skipped.push(r.name);
+              found.set(r.item.id, { it: r.item, qty: (found.has(r.item.id) ? found.get(r.item.id).qty : 0) + r.total });
+            });
+            if (!found.size) return showToast('No items in this Excel match the Stock List', 'warning');
+            const plan = [...found.values()];
+            const show = (it, bags, pcs) => `${bags} bag + ${stockPcsText({ ...it, pcs })}`;
+            const html = `
+              <div class="modal-error" id="xlErr"></div>
+              <select id="xlMode" style="margin-bottom:8px;">
+                <option value="">Choose action…</option><option value="less">Less from stock (order sent)</option>
+                <option value="add">Add to stock (goods received)</option><option value="set">Set stock to Excel quantity</option>
+              </select>
+              <div style="max-height:45vh; overflow:auto;">${plan.map(x => `<div style="padding:3px 0;"><b>${escapeHtml(x.it.name)}</b><br>Stock: ${show(x.it, x.it.bags, x.it.pcs)} · Excel: ${parseFloat(x.qty.toFixed(3))} pcs</div>`).join('')}
+              ${skipped.length ? `<div style="margin-top:8px;">⚠️ Not updated (not in Stock List or no size): ${skipped.map(escapeHtml).join(', ')}</div>` : ''}</div>
+              <div class="modal-actions"><button class="aero-btn" id="modalCancelBtn" type="button">Cancel</button>
+              <button class="aero-btn primary" id="modalSaveBtn" type="button">💾 Update Stock</button></div>`;
+            openModal(stockWindow, '📤 Update Stock from Excel', html, async (content) => {
+              const err = content.querySelector('#xlErr'), mode = content.querySelector('#xlMode').value;
+              const fail = (m) => { err.textContent = m; err.classList.add('show'); return false; };
+              if (!mode) return fail('⚠️ Choose an action first.');
+              const steps = plan.map(x => {
+                const it = stockItems.find(i => i.id === x.it.id) || x.it, ppb = it.pcsPerBag || 0, old = stockTotalPcs(it);
+                const total = parseFloat((mode === 'set' ? x.qty : old + (mode === 'add' ? x.qty : -x.qty)).toFixed(3));
+                const bags = ppb > 0 ? Math.floor(total / ppb) : 0, pcs = parseFloat((total - bags * ppb).toFixed(3));
+                const w = sizeToKg(it.size, it.sizeUnit);
+                const kg = w > 0 ? total * w : (old > 0 ? it.totalKg * total / old : it.totalKg);
+                return { x, it, total, bags, pcs, kg: parseFloat(kg.toFixed(3)) };
+              });
+              const short = steps.filter(t => t.total < 0);
+              if (short.length) return fail('⚠️ Not enough stock, nothing saved: ' + short.map(t => t.it.name).join(', '));
+              const save = content.querySelector('#modalSaveBtn');
+              save.disabled = true; save.textContent = '⏳ Updating…';
+              for (const t of steps) {
+                try {
+                  const updated = await updateStockQty(t.it.id, t.bags, t.pcs, t.kg);
+                  const idx = stockItems.findIndex(i => i.id === t.it.id);
+                  if (idx !== -1) stockItems[idx] = updated;
+                  plan.splice(plan.indexOf(t.x), 1);   // a retry never applies a saved item twice
+                } catch (e) {
+                  applyStockFilters(); save.disabled = false; save.textContent = '💾 Update Stock';
+                  return fail(`❌ ${t.it.name} failed (${e.message || 'Unknown error'}). Earlier items are saved; press Update Stock for the rest.`);
+                }
+              }
+              applyStockFilters();
+              showToast('Stock updated from Excel', 'success');
+              return true;
+            });
+          } catch (e) { showToast('Could not read Excel: ' + (e.message || e), 'warning'); }
+        });
+      })();
 
       // ==================== PRODUCT TABLE CLICKS ====================
       priceTableBody.addEventListener('click', async (e) => {
