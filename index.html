@@ -13641,23 +13641,40 @@ function pfParseMeta(items) {
                 const kg = w > 0 ? total * w : (old > 0 ? it.totalKg * total / old : it.totalKg);
                 return { x, it, total, bags, pcs, kg: parseFloat(kg.toFixed(3)) };
               });
-              const short = steps.filter(t => t.total < 0);
-              if (short.length) return fail('⚠️ Not enough stock, nothing saved: ' + short.map(t => t.it.name).join(', '));
+              // Not enough stock: skip those items and update the others
+              const short = steps.filter(t => t.total < 0), ready = steps.filter(t => t.total >= 0);
+              const shortNames = short.map(t => t.it.name).join(', ');
+              const errors = [
+                ...skipped.map(n => n + ' - not in Stock List or no size'),
+                ...short.map(t => t.it.name + ' - not enough stock')
+              ];
               const save = content.querySelector('#modalSaveBtn');
               save.disabled = true; save.textContent = '⏳ Updating…';
-              for (const t of steps) {
+              let done = 0;
+              for (const t of ready) {
                 try {
                   const updated = await updateStockQty(t.it.id, t.bags, t.pcs, t.kg);
                   const idx = stockItems.findIndex(i => i.id === t.it.id);
                   if (idx !== -1) stockItems[idx] = updated;
-                  plan.splice(plan.indexOf(t.x), 1);   // a retry never applies a saved item twice
+                  done++;
                 } catch (e) {
-                  applyStockFilters(); save.disabled = false; save.textContent = '💾 Update Stock';
-                  return fail(`❌ ${t.it.name} failed (${e.message || 'Unknown error'}). Earlier items are saved; press Update Stock for the rest.`);
+                  errors.push(t.it.name + ' - save failed: ' + (e.message || 'Unknown error'));
                 }
               }
               applyStockFilters();
-              showToast('Stock updated from Excel', 'success');
+              showToast(`Stock updated: ${done} item(s), skipped: ${errors.length}`, errors.length ? 'warning' : 'success');
+              if (errors.length) setTimeout(() => openModal(stockWindow, '⚠️ Skipped Items (' + errors.length + ')', `
+                <div style="max-height:50vh; overflow:auto;">${errors.map((m, i) => `<div style="padding:3px 0;">${i + 1}. ${escapeHtml(m)}</div>`).join('')}</div>
+                <div class="modal-actions"><button class="aero-btn" id="modalCancelBtn" type="button">Close</button>
+                <button class="aero-btn primary" id="modalSaveBtn" type="button">💾 Save as Text File</button></div>`, async () => {
+                  const text = 'Skipped Items - ' + new Date().toLocaleString('en-IN') + '\r\n' + file.name + '\r\n\r\n' + errors.map((m, i) => `${i + 1}. ${m}`).join('\r\n');
+                  const a = document.createElement('a');
+                  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+                  a.download = 'skipped-items-' + new Date().toISOString().slice(0, 10) + '.txt';
+                  document.body.appendChild(a); a.click(); a.remove();
+                  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                  return false;   // keep the list open after saving
+                }), 300);
               return true;
             });
           } catch (e) { showToast('Could not read Excel: ' + (e.message || e), 'warning'); }
